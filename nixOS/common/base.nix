@@ -38,7 +38,8 @@
     {
       isNormalUser = true;
       description = "Media server admin";
-      extraGroups = ["wheel" "jellyfin" "docker" "media"];
+      # dialout: serial boards (/dev/ttyACM*, /dev/ttyUSB*) open without sudo.
+      extraGroups = ["wheel" "jellyfin" "docker" "media" "dialout"];
       shell = pkgs.bash;
       openssh.authorizedKeys.keys = vars.sshAuthorizedKeys;
     }

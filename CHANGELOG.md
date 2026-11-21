@@ -15,6 +15,13 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ## Unreleased
 
+## [0.12.1] — 2026-11-21
+
+### Changed
+- The main user is in `dialout` on every host, not only on WSL hosts with
+  `usbipAutoAttach`, so USB serial boards open without sudo. Log out and
+  back in after the rebuild.
+
 ## [0.12.0] — 2026-11-21
 
 ### Added

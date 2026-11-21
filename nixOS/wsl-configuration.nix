@@ -25,7 +25,4 @@
       autoAttach = vars.usbipAutoAttach;
     };
   };
-
-  # Serial devices (/dev/ttyUSB*, /dev/ttyACM*) are group dialout.
-  users.users.${vars.username}.extraGroups = lib.mkIf (vars.usbipAutoAttach != []) ["dialout"];
 }

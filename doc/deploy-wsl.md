@@ -35,7 +35,7 @@ Your **existing** WSL distro (the Ubuntu-or-whatever one you were using before, 
 
 ## USB devices from Windows (usbip)
 
-A WSL host can attach USB devices plugged into Windows, such as proteus's T-Beam Supreme, by listing their usbipd bus IDs in `usbipAutoAttach` (`vars.nix`; proteus: `["2-1"]`). This turns on NixOS-WSL's `wsl.usbip` and adds the user to `dialout` so serial ports (`/dev/ttyACM*`, `/dev/ttyUSB*`) open without sudo.
+A WSL host can attach USB devices plugged into Windows, such as proteus's T-Beam Supreme, by listing their usbipd bus IDs in `usbipAutoAttach` (`vars.nix`; proteus: `["2-1"]`). This turns on NixOS-WSL's `wsl.usbip`. The user is in `dialout` on every host (`common/base.nix`), so serial ports (`/dev/ttyACM*`, `/dev/ttyUSB*`) open without sudo.
 
 On Windows, once: install [usbipd-win](https://github.com/dorssel/usbipd-win) (`winget install usbipd`), find the bus ID with `usbipd list`, and share it from an admin PowerShell with `usbipd bind --busid 2-1`. The bus ID follows the physical port, so plugging the device into another port changes it. Log out and back in after the first rebuild to pick up `dialout`.
 
