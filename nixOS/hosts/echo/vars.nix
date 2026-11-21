@@ -19,6 +19,8 @@
   gamingEnable = false;
   herdrEnable = true;
 
+  extraPackages = ["godot"];
+
   backupEnable = false;
 
   projectRepos = [];
