@@ -15,6 +15,12 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ## Unreleased
 
+## [0.13.1] — 2026-11-22
+
+### Fixed
+- Hyprland: region screenshot moved from `Delete` to `Print` and
+  `Super + Shift + S`, so the Delete key works in apps again.
+
 ## [0.13.0] — 2026-11-22
 
 ### Added

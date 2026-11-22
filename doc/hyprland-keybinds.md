@@ -60,7 +60,7 @@ Workspace keys are bound to the physical number row, so on AZERTY press the `& �
 | Shortcut | Action |
 |---|---|
 | `Super + Delete` | Full screenshot → `~/Pictures/` |
-| `Delete` | Region screenshot (drag-select) → `~/Pictures/` |
+| `Print` or `Super + Shift + S` | Region screenshot (drag-select) → `~/Pictures/` |
 
 ## Media keys
 No modifier — the actual hardware keys.
