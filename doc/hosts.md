@@ -140,7 +140,7 @@ Desktop plumbing on top of that: Bluetooth (BlueZ + `blueman`), `hyprpolkitagent
 The controllers, all reachable from waybar and from a shortcut (see [hyprland-keybinds.md](./hyprland-keybinds.md)):
 - **WiFi** — waybar's network module; click opens `hypr/scripts/wifi-menu.sh` (a `rofi -dmenu` network picker over `nmcli`, prompts for the password on new secured networks), right-click opens `nm-connection-editor`. `nm-applet --indicator` also sits in the tray.
 - **Audio** — waybar's volume module; scroll = ±5%, right-click = mute, click = `pavucontrol`. Media/volume/mic-mute hardware keys go through `wpctl`/`playerctl`.
-- **Bluetooth** — waybar's bluetooth module and `blueman-applet` in the tray; click opens `blueman-manager`.
+- **Bluetooth** — waybar's bluetooth module and `blueman-applet` in the tray; click opens `blueman-manager`. WirePlumber only takes the sending side of Bluetooth audio (`bluez5.roles` without `a2dp_sink`/`hfp_hf`): headphones that also advertise Audio Source would otherwise connect as an input with no output. A phone can't stream audio to a desktop host.
 - **Launcher / dmenu** — `rofi -show drun` for apps, `rofi -dmenu` for the clipboard, opacity and WiFi pickers.
 
 ## NVIDIA and gaming (janus)

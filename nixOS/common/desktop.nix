@@ -84,6 +84,15 @@ lib.mkIf vars.desktopEnable {
     alsa.support32Bit = true;
     pulse.enable = true;
     wireplumber.enable = true;
+    # Without a2dp_sink/hfp_hf, headphones that also advertise Audio Source
+    # (Rêve gris) can't connect as a phone-style source with no output.
+    # Cost: no streaming from a phone to this machine.
+    wireplumber.extraConfig."51-bluez-roles"."monitor.bluez.properties"."bluez5.roles" = [
+      "a2dp_source"
+      "bap_source"
+      "bap_sink"
+      "hfp_ag"
+    ];
   };
 
   environment.systemPackages = with pkgs; [

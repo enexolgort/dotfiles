@@ -15,6 +15,13 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ## Unreleased
 
+## [0.13.2] — 2026-11-22
+
+### Fixed
+- Desktop hosts: Bluetooth headphones that can also send audio (e.g. Rêve
+  gris) connected as an input with no sound output. WirePlumber no longer
+  takes the receiving roles, so phones can't stream audio to the desktop.
+
 ## [0.13.1] — 2026-11-22
 
 ### Fixed
