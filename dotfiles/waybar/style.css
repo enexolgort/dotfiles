@@ -73,6 +73,12 @@ window#waybar {
 #mpris        { color: @pink; min-width: 0; }
 #network      { color: @sapphire; }
 #bluetooth    { color: @blue; }
+
+/* Short status modules get less padding than the rest */
+#network,
+#bluetooth,
+#pulseaudio,
+#battery      { padding: 0 6px; margin: 0; }
 #pulseaudio   { color: @peach; }
 #battery      { color: @green; }
 
