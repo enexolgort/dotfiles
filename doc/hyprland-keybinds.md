@@ -73,6 +73,11 @@ No modifier — the actual hardware keys.
 | Brightness Up / Down | ±5% backlight (via `brightnessctl`) |
 | Play/Pause, Next, Previous | Media control (via `playerctl`) |
 
+## Touchpad gestures
+| Gesture | Action |
+|---|---|
+| 4-finger swipe left / right | Previous / next workspace |
+
 ## Waybar clicks
 | Module | Click | Right-click | Scroll |
 |---|---|---|---|

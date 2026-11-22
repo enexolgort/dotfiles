@@ -15,6 +15,14 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ## Unreleased
 
+## [0.13.0] — 2026-11-22
+
+### Added
+- Hyprland: 4-finger horizontal touchpad swipe switches workspace.
+
+### Fixed
+- `scripts/install.sh` is executable again.
+
 ## [0.12.1] — 2026-11-21
 
 ### Changed

@@ -56,6 +56,12 @@ hl.config({
     },
 })
 
+hl.gesture({
+    fingers = 4,
+    direction = "horizontal",
+    action = "workspace",
+})
+
 ---- LOOK AND FEEL ----
 
 hl.config({
