@@ -191,7 +191,7 @@ if [ "$DESKTOP_ENABLE" = "true" ]; then
 
     RULES_CONF_FILE="$HOME/.config/hypr/rules.lua"
     if [ -f "$RULES_CONF_FILE" ]; then
-      sed -i 's/thunar|brave-browser/dolphin|firefox/' "$RULES_CONF_FILE"
+      sed -i 's/|thunar|/|dolphin|/' "$RULES_CONF_FILE"
     fi
 
     # --- Wallpaper. Override with WALLPAPER=pine.jpg; falls back to the

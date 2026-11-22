@@ -15,6 +15,11 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ## Unreleased
 
+## [0.13.4] — 2026-11-22
+
+### Changed
+- Hyprland: Firefox windows are no longer transparent.
+
 ## [0.13.3] — 2026-11-22
 
 ### Changed
