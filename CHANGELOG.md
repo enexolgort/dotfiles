@@ -15,6 +15,12 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ## Unreleased
 
+## [0.13.7] — 2026-11-22
+
+### Changed
+- SearXNG: back to Bing only. Google returns no results from athena and
+  DuckDuckGo, Startpage and Brave block it; Qwant, Yahoo and Mojeek fail too.
+
 ## [0.13.6] — 2026-11-22
 
 ### Changed
