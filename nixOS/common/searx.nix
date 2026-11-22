@@ -28,31 +28,12 @@ in
         # No default_lang: with any language set ("en", "en-US"), Bing
         # returns unrelated pages or nothing; unset, it answers correctly.
         search.formats = ["html" "json"];
-        # Merged by name into SearXNG's default engine list. From athena,
-        # Google returns nothing, DuckDuckGo/Startpage answer with CAPTCHAs
-        # and Brave rate-limits, so they're off and Bing does the searching.
-        engines = [
-          {
-            name = "bing";
-            disabled = false;
-          }
-          {
-            name = "google";
-            disabled = true;
-          }
-          {
-            name = "duckduckgo";
-            disabled = true;
-          }
-          {
-            name = "startpage";
-            disabled = true;
-          }
-          {
-            name = "brave";
-            disabled = true;
-          }
-        ];
+        # Merged by name into SearXNG's default engine list. Bing is off by
+        # default upstream; the others are listed so none stays disabled.
+        engines = map (name: {
+          inherit name;
+          disabled = false;
+        }) ["bing" "google" "duckduckgo" "startpage" "brave"];
       };
     };
 

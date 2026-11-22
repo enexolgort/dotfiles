@@ -15,6 +15,12 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ## Unreleased
 
+## [0.13.6] — 2026-11-22
+
+### Changed
+- SearXNG: Google, DuckDuckGo, Startpage and Brave are enabled again next to
+  Bing. From athena they may still return nothing or CAPTCHAs.
+
 ## [0.13.5] — 2026-11-22
 
 ### Fixed
