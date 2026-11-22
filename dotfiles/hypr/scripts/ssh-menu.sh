@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Pick a Linux machine on the tailnet with rofi, SSH into it in kitty.
 
 ONLINE=$'\U000f0318'  # nf-md-lan_connect

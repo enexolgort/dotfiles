@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Pick a homelab service from the Homepage dashboard with rofi, open it.
 
 HOMEPAGE_URL="${HOMEPAGE_URL:-http://mnemosyne:8082}"

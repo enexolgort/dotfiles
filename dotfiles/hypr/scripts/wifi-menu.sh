@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Pick a WiFi network with rofi, connect via nmcli.
 
 # Nerd Font glyphs, spelled as escapes so they survive any editor

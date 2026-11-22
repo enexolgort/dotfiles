@@ -15,6 +15,13 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ## Unreleased
 
+## [0.13.5] — 2026-11-22
+
+### Fixed
+- Hyprland: the SSH (Super+S), services (Super+H), Wi-Fi (Super+N) and
+  opacity (Super+O) menus did nothing when opened from their shortcut. Their
+  scripts pointed at `/bin/bash`, which NixOS doesn't have.
+
 ## [0.13.4] — 2026-11-22
 
 ### Changed
