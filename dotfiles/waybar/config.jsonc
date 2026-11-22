@@ -37,7 +37,7 @@
     },
 
     "network": {
-        "format-wifi": "󰖩  {essid}",
+        "format-wifi": "󰖩",
         "format-ethernet": "󰈀  {ipaddr}",
         "format-disconnected": "󰖪  Offline",
         "format-disabled": "󰖪  Off",
@@ -55,8 +55,8 @@
         "format-off": "󰂲",
         "format-disabled": "󰂲",
         "format-no-controller": "󰂲",
-        "format-connected": "󰂱  {device_alias}",
-        "format-connected-battery": "󰂱  {device_alias} {device_battery_percentage}%",
+        "format-connected": "󰂱",
+        "format-connected-battery": "󰂱  {device_battery_percentage}%",
         "tooltip-format": "{controller_alias}  {status}\nClick: devices · Right-click: power",
         "tooltip-format-connected": "{controller_alias}  {num_connections} connected\n\n{device_enumerate}",
         "tooltip-format-enumerate-connected": "{device_alias}",
