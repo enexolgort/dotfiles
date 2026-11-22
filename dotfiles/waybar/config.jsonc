@@ -8,7 +8,7 @@
     // custom/gpu needs nvtop (not installed), so it's left off the bar.
     "modules-left": ["hyprland/workspaces", "cpu", "memory", "temperature"],
     "modules-center": ["clock", "custom/weather"],
-    "modules-right": ["mpris", "custom/fleet", "network", "bluetooth", "pulseaudio", "battery", "tray", "custom/power"],
+    "modules-right": ["custom/fleet", "network", "bluetooth", "pulseaudio", "battery", "tray", "custom/power"],
 
     "hyprland/workspaces": {
         "format": "{id}",
@@ -56,7 +56,7 @@
         "format-disabled": "󰂲",
         "format-no-controller": "󰂲",
         "format-connected": "󰂱",
-        "format-connected-battery": "󰂱  {device_battery_percentage}%",
+        "format-connected-battery": "󰂱 {device_battery_percentage}%",
         "tooltip-format": "{controller_alias}  {status}\nClick: devices · Right-click: power",
         "tooltip-format-connected": "{controller_alias}  {num_connections} connected\n\n{device_enumerate}",
         "tooltip-format-enumerate-connected": "{device_alias}",
@@ -68,8 +68,8 @@
 
     "battery": {
         "states": { "warning": 25, "critical": 10 },
-        "format": "{icon}  {capacity}%",
-        "format-charging": "󰂄  {capacity}%",
+        "format": "{icon} {capacity}%",
+        "format-charging": "󰂄 {capacity}%",
         "format-icons": ["󰁺", "󰁼", "󰁾", "󱊣", "󰁹"]
     },
 
@@ -111,16 +111,8 @@
         "on-click": "pkill -x gsimplecal || gsimplecal"
     },
 
-    "mpris": {
-        "format": "{title} - {artist}",
-        "format-paused": "{title} - {artist}",
-        "max-length": 50,
-        "tooltip": false,
-        "interval": 2
-    },
-
     "pulseaudio": {
-        "format": "{icon}  {volume}%",
+        "format": "{icon} {volume}%",
         "format-muted": "Muted",
         "format-icons": {
             "default": ["", "", ""]

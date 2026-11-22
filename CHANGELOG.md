@@ -15,11 +15,16 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ## Unreleased
 
+## [0.13.3] — 2026-11-22
+
 ### Changed
 - Waybar: the network and Bluetooth modules show only their icon (plus
-  headphone battery), not the Wi-Fi or device name. They and the volume and
-  battery modules have tighter
-  spacing. Names stay in the tooltips.
+  headphone battery), not the Wi-Fi or device name. Names stay in the
+  tooltips. These and the volume and battery modules have tighter padding,
+  and a single space between icon and percentage.
+
+### Removed
+- Waybar: the now-playing media module.
 
 ## [0.13.2] — 2026-11-22
 

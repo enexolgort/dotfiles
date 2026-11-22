@@ -55,7 +55,6 @@ window#waybar {
 #tray,
 #clock,
 #pulseaudio,
-#mpris,
 #custom-power,
 #custom-fleet,
 #custom-weather,
@@ -70,7 +69,6 @@ window#waybar {
 #custom-gpu   { color: @teal; }
 #temperature  { color: @yellow; }
 #clock        { color: @mauve; font-weight: bold; }
-#mpris        { color: @pink; min-width: 0; }
 #network      { color: @sapphire; }
 #bluetooth    { color: @blue; }
 
@@ -184,7 +182,6 @@ tooltip label {
 #temperature,
 #clock,
 #pulseaudio,
-#mpris,
 #custom-power {
     transition: font-size 0.15s ease, background-color 0.15s ease;
     border-radius: 8px;
@@ -199,7 +196,6 @@ tooltip label {
 #temperature:hover,
 #clock:hover,
 #pulseaudio:hover,
-#mpris:hover,
 #custom-power:hover {
     font-size: 14px;
     background-color: @surface0;
