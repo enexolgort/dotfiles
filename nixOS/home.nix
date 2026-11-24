@@ -252,5 +252,9 @@ in {
       name = vars.username;
       email = vars.gitEmail;
     };
+    # Remembers HTTP logins (Forgejo on mnemosyne) after the first push:
+    # saved in plain text in ~/.git-credentials (mode 600). Use a Forgejo
+    # access token as the password, not the account password.
+    settings.credential.helper = "store";
   };
 }

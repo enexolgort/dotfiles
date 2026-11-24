@@ -15,6 +15,13 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ## Unreleased
 
+## [0.16.3] — 2026-11-24
+
+### Changed
+- Every host: Git remembers HTTP logins (Forgejo on mnemosyne) after the
+  first push, in `~/.git-credentials`. Use a Forgejo access token as the
+  password.
+
 ## [0.16.2] — 2026-11-24
 
 ### Fixed
