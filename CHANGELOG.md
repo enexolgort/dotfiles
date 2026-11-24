@@ -15,6 +15,12 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ## Unreleased
 
+## [0.14.1] — 2026-11-24
+
+### Fixed
+- Hyprland: Obsidian is translucent like the other apps. The rule matched
+  `obsidian`, but its window class is `md.obsidian.Obsidian`.
+
 ## [0.14.0] — 2026-11-24
 
 ### Added
