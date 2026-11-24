@@ -15,6 +15,13 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ## Unreleased
 
+## [0.14.0] — 2026-11-24
+
+### Added
+- Hyprland: Super+W opens a rofi menu of the images in `~/Pictures/Wallpapers`
+  and switches the wallpaper. The choice is kept for the next login. It
+  replaces the quickshell picker, which wasn't installed.
+
 ## [0.13.7] — 2026-11-22
 
 ### Changed

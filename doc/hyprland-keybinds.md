@@ -51,7 +51,7 @@ Workspace keys are bound to the physical number row, so on AZERTY press the `& Ã
 | `Super + L` | Lock screen (hyprlock; swaylock inside VirtualBox) |
 | `Super + Escape` | Logout menu (wlogout) |
 | `Super + Shift + E` | Exit Hyprland session |
-| `Super + W` | Wallpaper picker (quickshell) |
+| `Super + W` | Wallpaper picker (rofi, from `~/Pictures/Wallpapers`) |
 | `Super + Shift + W` | Toggle waybar on/off |
 | `Super + Z` | Cycle keyboard layout |
 | `Super + V` | Clipboard history picker |
