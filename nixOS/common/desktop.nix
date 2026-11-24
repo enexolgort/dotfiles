@@ -93,6 +93,17 @@ lib.mkIf vars.desktopEnable {
       "bap_sink"
       "hfp_ag"
     ];
+    # No AAC: Rêve gris connects with it but plays silence; SBC works.
+    wireplumber.extraConfig."52-bluez-codecs"."monitor.bluez.properties"."bluez5.codecs" = [
+      "sbc"
+      "sbc_xq"
+      "ldac"
+      "aptx"
+      "aptx_hd"
+      "lc3"
+      "msbc"
+      "cvsd"
+    ];
   };
 
   environment.systemPackages = with pkgs; [

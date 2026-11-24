@@ -15,6 +15,12 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ## Unreleased
 
+## [0.16.1] — 2026-11-24
+
+### Fixed
+- Desktop hosts: Bluetooth headphones (Rêve gris) played no sound over AAC.
+  WirePlumber no longer offers AAC, so they connect with SBC.
+
 ## [0.16.0] — 2026-11-24
 
 ### Added
