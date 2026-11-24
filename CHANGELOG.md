@@ -15,6 +15,12 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ## Unreleased
 
+## [0.15.1] — 2026-11-24
+
+### Fixed
+- Waybar: no longer crashes when a wireless mouse's receiver is unplugged. The
+  battery module only reads the laptop battery instead of every power supply.
+
 ## [0.15.0] — 2026-11-24
 
 ### Changed
