@@ -64,3 +64,11 @@ hl.window_rule({
     match = { title = "^(Save File)$" },
     float = true,
 })
+-- The game sizes itself for XWayland's primary screen (the laptop's); on the
+-- external screen, or tiled at another size, its clicks miss.
+hl.window_rule({
+    name = "oxygen-not-included",
+    match = { class = "^(OxygenNotIncluded)$" },
+    monitor = "eDP-1",
+    fullscreen = true,
+})

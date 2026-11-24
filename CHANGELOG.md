@@ -15,6 +15,12 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ## Unreleased
 
+## [0.16.2] — 2026-11-24
+
+### Fixed
+- Hyprland: Oxygen Not Included opens fullscreen on the laptop screen. On the
+  external screen, or tiled, its mouse clicks didn't register.
+
 ## [0.16.1] — 2026-11-24
 
 ### Fixed
