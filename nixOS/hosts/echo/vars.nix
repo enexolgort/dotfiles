@@ -5,7 +5,7 @@
   targetType = "real";
   bootloader = "systemd-boot";
 
-  # Second Hyprland desktop client, like janus but without NVIDIA or Steam.
+  # Second Hyprland desktop client, like janus but without NVIDIA.
   jellyfinEnable = false;
   obsidianEnable = false;
   gitServerEnable = false;
@@ -16,7 +16,7 @@
   dockhandEnable = false;
   desktopEnable = true;
   nvidiaEnable = false;
-  gamingEnable = false;
+  gamingEnable = true;
   herdrEnable = true;
 
   extraPackages = ["godot"];

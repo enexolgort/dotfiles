@@ -15,6 +15,11 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ## Unreleased
 
+## [0.16.0] — 2026-11-24
+
+### Added
+- echo: Steam with Proton and GE-Proton, plus GameMode (`gamingEnable`).
+
 ## [0.15.1] — 2026-11-24
 
 ### Fixed

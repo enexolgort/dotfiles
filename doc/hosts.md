@@ -13,7 +13,7 @@ Current hosts:
 | `athena` | `real` | Ollama + Open WebUI (local AI), SearXNG, n8n (Docker), openwebui-usage (Docker) | — |
 | `janus` | `real` | None — the Hyprland desktop client (`desktopEnable = true`): browser + SSH into the rest over Tailscale | — |
 | `janus-vm` | `real` | Same as `janus`, as a VirtualBox VM (BIOS/GRUB, label-based `hardware-configuration.nix` committed for real) | — |
-| `echo` | `real` | None — second Hyprland desktop client, like `janus` without NVIDIA or Steam (placeholder `hardware-configuration.nix`) | — |
+| `echo` | `real` | Steam — second Hyprland desktop client, like `janus` without NVIDIA (placeholder `hardware-configuration.nix`) | — |
 
 ## Installing/updating a specific host
 ```bash
