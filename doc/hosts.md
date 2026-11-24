@@ -74,7 +74,7 @@ herdrEnable = true | false;      # optional (default false): herdr desktop app, 
                                  # herdr-core (hc) is installed by post-install.sh on every host, toggle or not
                                  # herdrEnable also copies dotfiles/herdr/config.toml (Catppuccin Mocha theme) to ~/.config/herdr
 claudeEnable = true | false;     # optional (default true): Claude Code, installed by post-install.sh (claude.ai/install.sh) into ~/.local/bin, self-updating (nix-ld on)
-hermesAgentEnable = true | false; # optional (default false): Nous Research Hermes Agent, installed by post-install.sh into ~/.hermes (nix-ld on)
+hermesAgentEnable = true | false; # optional (default false): Nous Research Hermes Agent, installed by post-install.sh into ~/.hermes (nix-ld on), plus the hermes-man-page image (common/hermes-tools.nix)
 ```
 `common/backups.nix`'s restic paths are conditional on these too — a host with `jellyfinEnable = false` won't try backing up `/var/lib/jellyfin`, since it wouldn't exist there anyway.
 
@@ -84,7 +84,7 @@ projectRepos = [
   "http://mnemosyne:3000/enexolgort/transmission-webUi"
 ];
 ```
-`install.sh` clones each of these into `projectsDir` (read only from `hosts/defaults.nix`, so a per-host override is ignored; default `/data/projects`) — only for the host you're actually installing, not every host's repos on every machine.
+`install.sh` clones each of these into `projectsDir` (read only from `hosts/defaults.nix`, so a per-host override is ignored; default `/data/projects`) — only for the host you're actually installing, not every host's repos on every machine. A repo with a Compose file is then (re)built and started with `docker compose up -d --build`; one without is only cloned or pulled.
 
 ## Local AI (athena) specifically
 `common/ai.nix` enables `services.ollama` (the model runner, port `11434`) and `services.open-webui` (the ChatGPT-style frontend for it, default port `8080`) — both real, existing NixOS modules, not something built from scratch. Reachable at `http://<tailscale-ip>:8080` once `aiEnable = true` and rebuilt.
@@ -125,6 +125,35 @@ Every `aiEnable` host also runs SearXNG on `:8888` (`common/searx.nix`), a self-
 athena's `projectRepos` has [openwebui-usage](http://mnemosyne:3000/enexolgort/openwebui-usage), a dashboard on `:3007` that graphs token usage over time from Open WebUI's database (Ollama itself keeps no history). `install.sh` clones it into `/data/projects` and starts it with Docker Compose; it mounts Open WebUI's data directory read-only. The *AI usage* tile on Homepage shows its last-24-hour totals.
 
 athena sets `hermesAgentEnable = true`: `post-install.sh` runs [Hermes Agent](https://github.com/NousResearch/hermes-agent)'s installer non-interactively, without its Chromium browser or computer-use driver. Configure it once with `hermes setup`: custom endpoint `http://127.0.0.1:11434/v1`, no API key, context length `65536` (it rejects models under 64K, and Ollama's `/api/show` reports the model's maximum, not the configured context). `hermes gateway setup` connects it to Telegram, Discord and other chat apps. It runs commands as your user on athena.
+
+### Hermes Agent's writer profile (vault-gardener)
+vault-gardener talks to the `writer` profile (`~/.hermes/profiles/writer/`) through its API server. It has two MCP servers, Node scripts with no npm dependencies, cloned by `install.sh` from athena's `projectRepos` into `/data/projects`:
+
+- [man-page](http://mnemosyne:3000/Hermes-tools/man-page): `man_page`, a command's manual page (or `--help`) from a throwaway, network-less `hermes-man-page` container. `common/hermes-tools.nix` builds that image, gated on `hermesAgentEnable`: the `hermes-man-page-image` oneshot runs at boot and on rebuild, and a path unit reruns it when `install.sh`'s pull changes `Dockerfile` or `lookup.sh`. It only builds when the image is missing or the hash of those two files differs from its `hermes.src-hash` label, so the first build makes that `nixos-rebuild switch` wait a few minutes, and later runs are no-ops.
+- [vault-search](http://mnemosyne:3000/Hermes-tools/vault-search): `vault_search`, `vault_read`, `vault_list` on the Obsidian vault in Forgejo, read-only. The vault is public, so no token is set; private folders are skipped by its `VAULT_EXCLUDE`.
+
+`node` (`nodejs` in `common/packages.nix`) and `docker` (`common/docker.nix`, user in the `docker` group) come from the system on every host, and the gateway's PATH includes `/run/current-system/sw/bin`. Hermes rewrites its own `config.yaml`, so Nix doesn't manage it. Set these once in the writer profile's `config.yaml`:
+
+```yaml
+mcp_servers:
+  man-page:
+    command: node
+    args: ["/data/projects/man-page/server.mjs"]
+    timeout: 60
+  vault-search:
+    command: node
+    args: ["/data/projects/vault-search/server.mjs"]
+    timeout: 60
+platform_toolsets:
+  api_server: [mcp-man-page, mcp-vault-search]   # each server becomes an mcp-<name> toolset
+tools:
+  tool_search:
+    enabled: off   # only 4 tools: show them directly, no tool_search round trips
+agent:
+  max_turns: 6     # a few tool calls, then the answer
+```
+
+The model needs at least 64K context for tool use: the profile's Ollama model has `context_length: 65536`, matching athena's `OLLAMA_CONTEXT_LENGTH`. Then `systemctl --user restart hermes-gateway`. The model sees the tools as `mcp__man_page__man_page`, `mcp__vault_search__vault_search` and so on; a 9B model calls them reliably only when the prompt names the exact tool.
 
 ## Desktop (`desktopEnable`) specifically
 Only `janus`, `janus-vm` and `echo` set `desktopEnable = true` — this describes what the toggle does on any host that turns it on.

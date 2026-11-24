@@ -30,7 +30,7 @@
   ytdlpEnable = false;
   herdrEnable = false; # herdr desktop app via its upstream installer (post-install.sh)
   claudeEnable = true; # Claude Code via its native installer (post-install.sh)
-  hermesAgentEnable = false; # Nous Research Hermes Agent via its installer (post-install.sh)
+  hermesAgentEnable = false; # Nous Research Hermes Agent via its installer (post-install.sh), plus the hermes-man-page image (common/hermes-tools.nix)
   forgejoRunnerEnable = false; # Forgejo Actions runner for this repo's CI; needs gitServerEnable
   bc250Enable = false; # AMD BC-250 board support (common/bc250.nix), real hosts only
   usbipAutoAttach = []; # WSL only: usbipd bus IDs to attach from Windows (wsl-configuration.nix)

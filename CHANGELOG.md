@@ -15,6 +15,15 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ## Unreleased
 
+## [0.17.0] — 2026-11-24
+
+### Added
+- athena: clones the man-page and vault-search MCP servers for Hermes Agent's
+  writer profile, and builds the `hermes-man-page` sandbox image
+  (`common/hermes-tools.nix`, `hermesAgentEnable`) only when it's missing or
+  its Dockerfile/lookup.sh changed. The writer profile setup is in
+  `doc/hosts.md`.
+
 ## [0.16.3] — 2026-11-24
 
 ### Changed

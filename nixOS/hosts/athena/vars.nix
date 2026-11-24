@@ -50,5 +50,8 @@
 
   projectRepos = [
     "http://mnemosyne:3000/enexolgort/openwebui-usage"
+    # MCP servers for Hermes Agent's writer profile (no compose file: clone only).
+    "http://mnemosyne:3000/Hermes-tools/man-page"
+    "http://mnemosyne:3000/Hermes-tools/vault-search"
   ];
 }
