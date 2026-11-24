@@ -4,10 +4,30 @@
 DIR="$HOME/Pictures/Wallpapers"
 CONF="$HOME/.config/hypr/hyprpaper.conf"
 
+THUMBS="${XDG_CACHE_HOME:-$HOME/.cache}/wallpaper-menu"
+
 notify() { notify-send -a "Wallpaper" "$1" "${2:-}"; }
 
-choice="$(find "$DIR" -maxdepth 1 -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \) -printf '%f\n' 2>/dev/null |
-    sort | rofi -dmenu -i -p "Wallpaper")"
+mkdir -p "$THUMBS"
+
+# Small cached thumbnails: rofi decodes full-size images (some are 15 MB) slowly.
+entries() {
+    find "$DIR" -maxdepth 1 -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \) -printf '%f\n' 2>/dev/null |
+        sort | while IFS= read -r name; do
+            thumb="$THUMBS/$name.png"
+            if [ ! -f "$thumb" ] || [ "$DIR/$name" -nt "$thumb" ]; then
+                magick "${DIR}/${name}[0]" -thumbnail 320x200^ -gravity center -extent 320x200 "$thumb" 2>/dev/null
+            fi
+            printf '%s\0icon\x1f%s\n' "$name" "$thumb"
+        done
+}
+
+choice="$(entries | rofi -dmenu -i -p "Wallpaper" -show-icons -theme-str '
+    window { width: 1000px; }
+    listview { columns: 4; lines: 3; }
+    element { orientation: vertical; children: [element-icon, element-text]; }
+    element-icon { size: 200px; }
+    element-text { horizontal-align: 0.5; }')"
 [ -z "$choice" ] && exit 0
 
 img="$DIR/$choice"

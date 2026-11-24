@@ -15,6 +15,12 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ## Unreleased
 
+## [0.15.0] — 2026-11-24
+
+### Changed
+- Hyprland: the Super+W wallpaper menu shows a grid of thumbnails. They're
+  cached in `~/.cache/wallpaper-menu`, so only new images slow down opening.
+
 ## [0.14.1] — 2026-11-24
 
 ### Fixed
