@@ -11,6 +11,7 @@
   # Test copy of janus: keep toggles in sync with hosts/janus/vars.nix.
   # Needs 3D acceleration on in VirtualBox's Display settings.
   jellyfinEnable = false;
+  immichEnable = false;
   obsidianEnable = false;
   gitServerEnable = false;
   aiEnable = false;

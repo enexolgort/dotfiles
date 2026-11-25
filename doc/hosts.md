@@ -7,7 +7,7 @@ Current hosts:
 
 | Host | targetType | Services | Project repos |
 |---|---|---|---|
-| `mnemosyne` | `real` | Jellyfin, Forgejo (:3000, data on the media drive), SFTP, Homepage dashboard (:8082), Dockhand (Docker UI, :3006) | `transmission-webUi`, `yt-dlp-webUi`, `git-dashboard` (:3004), `backup-health` (:3005) |
+| `mnemosyne` | `real` | Jellyfin, Immich (:2283, library on the media drive), Forgejo (:3000, data on the media drive), SFTP, Homepage dashboard (:8082), Dockhand (Docker UI, :3006) | `transmission-webUi`, `yt-dlp-webUi`, `git-dashboard` (:3004), `backup-health` (:3005) |
 | `hermes` | `wsl` | — (Transmission + yt-dlp-API run from its project repos) | `transmission-API` (runs Transmission + its API), `yt-dlp-API` |
 | `proteus` | `wsl` | None — second main laptop, NixOS-WSL dev client | — |
 | `athena` | `real` | Ollama + Open WebUI (local AI), SearXNG, n8n (Docker), openwebui-usage (Docker) | — |
@@ -40,6 +40,7 @@ sudo nixos-rebuild switch --flake /etc/nixos#mnemosyne
      targetType = "real"; # or "wsl"
 
      jellyfinEnable = false;
+     immichEnable = false;
      obsidianEnable = false;
      gitServerEnable = false;
      aiEnable = false;
@@ -60,6 +61,7 @@ sudo nixos-rebuild switch --flake /etc/nixos#mnemosyne
 Each host's `vars.nix` sets these directly — no interactive prompting, no shared on/off switch affecting every machine:
 ```nix
 jellyfinEnable = true | false;
+immichEnable = true | false;     # Immich photos and videos on :2283 (common/immich.nix)
 obsidianEnable = true | false;   # CouchDB backend for Obsidian Self-hosted LiveSync
 gitServerEnable = true | false;  # Forgejo
 aiEnable = true | false;         # Ollama + Open WebUI, see common/ai.nix
@@ -77,6 +79,11 @@ claudeEnable = true | false;     # optional (default true): Claude Code, install
 hermesAgentEnable = true | false; # optional (default false): Nous Research Hermes Agent, installed by post-install.sh into ~/.hermes (nix-ld on), plus the hermes-man-page image (common/hermes-tools.nix)
 ```
 `common/backups.nix`'s restic paths are conditional on these too — a host with `jellyfinEnable = false` won't try backing up `/var/lib/jellyfin`, since it wouldn't exist there anyway.
+
+## Immich (mnemosyne)
+`common/immich.nix` runs Immich 3 on `:2283`. NixOS 26.05 only has Immich 2.x, which is end-of-life and marked insecure, so the package and its matching NixOS module both come from the `nixpkgs-unstable` flake input until the 26.11 upgrade; then drop the input and the module swap. It's reachable over the tailnet only. It listens on every interface, and only `tailscale0` is trusted. It brings its own PostgreSQL and Redis, plus the machine-learning service for face recognition and smart search, which runs on the CPU. The library is `<mediaDir>/immich` (`/data/media/immich`), so the daily restic backup covers it. Immich also dumps its database into `<library>/backups` every night, which makes the backup restorable without copying PostgreSQL's own files. `immich-server` won't start if the media drive isn't mounted, rather than filling the root disk.
+
+On first visit, `http://mnemosyne:2283` asks you to create the admin account. Phones use the Immich app with the same address, through Tailscale.
 
 ## Project repos per host
 ```nix

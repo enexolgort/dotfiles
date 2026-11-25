@@ -7,6 +7,7 @@
 
   # Second Hyprland desktop client, like janus but without NVIDIA.
   jellyfinEnable = false;
+  immichEnable = false;
   obsidianEnable = false;
   gitServerEnable = false;
   aiEnable = false;

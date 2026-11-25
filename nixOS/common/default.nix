@@ -4,6 +4,7 @@
     ./storage.nix
     ./networking.nix
     ./jellyfin.nix
+    ./immich.nix
     ./couchdb.nix
     ./forgejo.nix
     ./forgejo-runner.nix

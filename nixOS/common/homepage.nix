@@ -144,6 +144,13 @@ in
               icon = "jellyfin.png";
             })
             (tile {
+              name = "Immich";
+              host = "mnemosyne";
+              port = 2283;
+              description = "Photos and videos";
+              icon = "immich.png";
+            })
+            (tile {
               name = "Torrent UI";
               host = "mnemosyne";
               port = 4173;

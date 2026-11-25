@@ -7,6 +7,7 @@
 
   # Desktop client: no services of its own.
   jellyfinEnable = false;
+  immichEnable = false;
   obsidianEnable = false;
   gitServerEnable = false;
   aiEnable = false;

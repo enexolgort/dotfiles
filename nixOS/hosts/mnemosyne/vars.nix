@@ -6,6 +6,8 @@
   bootloader = "systemd-boot";
 
   jellyfinEnable = true;
+
+  immichEnable = true;
   obsidianEnable = false;
   gitServerEnable = true;
   aiEnable = false;

@@ -3,6 +3,8 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    # Only for packages 26.05 can't provide (common/immich.nix).
+    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     home-manager = {
       url = "github:nix-community/home-manager/release-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -25,6 +27,7 @@
   outputs = {
     self,
     nixpkgs,
+    nixpkgs-unstable,
     home-manager,
     nixos-wsl,
     sops-nix,
@@ -60,7 +63,7 @@
       nixpkgs.lib.nixosSystem {
         inherit (vars) system;
         specialArgs =
-          {inherit vars;}
+          {inherit vars nixpkgs-unstable;}
           // lib.optionalAttrs (vars.targetType == "wsl") {inherit nixos-wsl;};
         modules =
           [

@@ -15,6 +15,15 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ## Unreleased
 
+## [0.21.0] — 2026-11-25
+
+### Added
+- mnemosyne: Immich 3 photo and video library on `:2283` (`immichEnable`),
+  tailnet-only, with its library on the media drive so the daily backup
+  covers it. Homepage has an Immich tile. Immich and its NixOS module come
+  from a new `nixpkgs-unstable` input, since 26.05's Immich 2.x is end-of-life
+  and marked insecure.
+
 ## [0.20.0] — 2026-11-25
 
 ### Added
