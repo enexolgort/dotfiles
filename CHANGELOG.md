@@ -15,6 +15,11 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ## Unreleased
 
+## [0.18.0] — 2026-11-25
+
+### Added
+- echo and janus: OrcaSlicer, the 3D-printer slicer.
+
 ## [0.17.0] — 2026-11-24
 
 ### Added

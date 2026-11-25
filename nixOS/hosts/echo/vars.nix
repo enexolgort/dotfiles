@@ -19,7 +19,7 @@
   gamingEnable = true;
   herdrEnable = true;
 
-  extraPackages = ["godot"];
+  extraPackages = ["godot" "orca-slicer"];
 
   backupEnable = false;
 
