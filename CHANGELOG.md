@@ -15,6 +15,13 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ## Unreleased
 
+## [0.18.1] — 2026-11-25
+
+### Fixed
+- Desktop hosts: hypridle ran twice (the hyprlock module's user service and
+  hyprland.lua's), so the laptop screen could stay dimmed to black and a
+  monitor could stay off after idle. Only hyprland.lua's copy runs now.
+
 ## [0.18.0] — 2026-11-25
 
 ### Added

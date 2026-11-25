@@ -16,6 +16,10 @@ lib.mkIf vars.desktopEnable {
 
   # The module (not just the package) adds the PAM service hyprlock needs to unlock.
   programs.hyprlock.enable = true;
+  # The hyprlock module also starts hypridle as a user service, with a PATH
+  # missing brightnessctl. hyprland.lua already runs hypridle; two copies dim
+  # and blank the screens twice.
+  services.hypridle.enable = lib.mkForce false;
 
   # The Catppuccin theme is Qt6, so SDDM must be the Qt6 build. The module
   # asserts xserver or wayland is enabled; there is no X server here.
