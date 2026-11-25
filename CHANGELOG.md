@@ -15,6 +15,11 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ## Unreleased
 
+## [0.21.1] — 2026-11-25
+
+### Changed
+- Host vars: removed a stray blank line before `immichEnable`.
+
 ## [0.21.0] — 2026-11-25
 
 ### Added

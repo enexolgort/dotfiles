@@ -14,7 +14,6 @@
   extraPackages = ["amdgpu_top" "pciutils" "lm_sensors"];
 
   jellyfinEnable = false;
-
   immichEnable = false;
   obsidianEnable = false;
   gitServerEnable = false;

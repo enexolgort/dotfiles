@@ -5,7 +5,6 @@
   targetType = "wsl";
 
   jellyfinEnable = false;
-
   immichEnable = false;
   obsidianEnable = false;
   gitServerEnable = false;
