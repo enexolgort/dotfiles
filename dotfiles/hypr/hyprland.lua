@@ -1,10 +1,6 @@
 -- Docs: https://wiki.hypr.land/Configuring/Start/
 
-hl.monitor({ output = "HDMI-A-1", mode = "preferred", position = "auto", scale = 1 })
--- janus-vm. Wildcard outputs are ignored by the Lua API, and without a
--- rule Hyprland picks scale 2 here.
-hl.monitor({ output = "Virtual-1", mode = "preferred", position = "auto", scale = 1 })
-hl.monitor({ output = "eDP-1", mode = "preferred", position = "auto", scale = 1.25 })
+require("monitors")
 ---- MY PROGRAMS ----
 
 mainMod    = "SUPER"

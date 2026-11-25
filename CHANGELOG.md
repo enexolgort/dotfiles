@@ -15,6 +15,14 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ## Unreleased
 
+## [0.20.0] — 2026-11-25
+
+### Added
+- Hyprland: screen layout in `hypr/monitors.lua`. The laptop stays on the left
+  and the HDMI screen on its right, even after reconnecting. Workspaces 1–5
+  belong to the laptop and 6–10 to the external screen, and they move back
+  when it returns, along with the wallpaper.
+
 ## [0.19.0] — 2026-11-25
 
 ### Added

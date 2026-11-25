@@ -45,6 +45,8 @@ Pulled directly from the [43PR/dotfiles](https://github.com/43PR/dotfiles) `hypr
 
 Workspace keys are bound to the physical number row, so on AZERTY press the `& é " ' ( - è _ ç à` keys without Shift.
 
+With an external screen on HDMI, workspaces 1–5 open on the laptop and 6–10 on the external screen, which sits to the laptop's right (`dotfiles/hypr/monitors.lua`). Without it, they all open on the laptop. When the external screen reconnects, its workspaces move back to it and the wallpaper is painted again (`hypr/scripts/wallpaper-apply.sh`).
+
 ## System / session
 | Shortcut | Action |
 |---|---|
