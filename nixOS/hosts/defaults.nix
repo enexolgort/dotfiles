@@ -76,6 +76,7 @@
   # n8nNpmPackages    = [ "lodash" "axios" ];         # optional, if n8nEnable: npm packages for the Code node
   # n8nCatppuccin     = true;                         # optional, if n8nEnable: Catppuccin Mocha dark theme
   # n8nCommunityNodes = [ "n8n-nodes-forgejo@0.2.0" ];  # optional, if n8nEnable: pinned community node packages
+  # n8nPublicUrl      = "https://<host>.<tailnet>.ts.net/";  # optional, if n8nEnable: WEBHOOK_URL + Tailscale Funnel on /webhook only
   # nvidiaPrime       = { intelBusId = "PCI:0:2:0"; nvidiaBusId = "PCI:1:0:0"; };  # optional, hybrid laptops (amdgpuBusId for AMD)
   # backupEnable      = true | false;
   # backupRepo        = "/mnt/backup/restic-repo";        # if backupEnable

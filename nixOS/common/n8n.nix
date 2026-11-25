@@ -23,6 +23,11 @@
   communityNodes = vars.n8nCommunityNodes or [];
   communityNodesDir = "/opt/n8n-community-nodes";
   catppuccin = vars.n8nCatppuccin or false;
+  # Public HTTPS address for webhooks (Telegram Trigger and the like), e.g.
+  # "https://athena.<tailnet>.ts.net/": sets WEBHOOK_URL and opens a Tailscale
+  # Funnel for n8n's /webhook and /webhook-test paths only. The editor and
+  # the rest of n8n stay tailnet-only.
+  publicUrl = vars.n8nPublicUrl or null;
   customImage = npmPackages != [] || communityNodes != [] || catppuccin;
 
   # n8n has no theme setting; the stylesheet is linked into the editor UI's
@@ -69,6 +74,9 @@ in
           # left out on purpose: they'd allow arbitrary shell execution.
           NODE_FUNCTION_ALLOW_BUILTIN = "net,crypto,fs,path,util,querystring,url,os,stream,zlib,dns,http,https,buffer,assert";
         }
+        // lib.optionalAttrs (publicUrl != null) {
+          WEBHOOK_URL = publicUrl;
+        }
         // lib.optionalAttrs (npmPackages != []) {
           NODE_FUNCTION_ALLOW_EXTERNAL = lib.concatStringsSep "," npmPackages;
         }
@@ -86,6 +94,25 @@ in
       after = ["network-online.target" "docker.service"];
       wants = ["network-online.target"];
       restartTriggers = lib.optional customImage buildContext;
+    };
+
+    # Funnel (public HTTPS through Tailscale) for the webhook paths only. Needs
+    # the "funnel" node attribute for this machine in the tailnet policy.
+    # Stored by tailscaled; this re-applies it at boot. Undo: tailscale funnel reset.
+    systemd.services.n8n-funnel = lib.mkIf (publicUrl != null) {
+      description = "Tailscale Funnel for n8n webhooks";
+      after = ["tailscaled.service" "network-online.target"];
+      wants = ["tailscaled.service" "network-online.target"];
+      wantedBy = ["multi-user.target"];
+      path = [pkgs.tailscale];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+      };
+      script = ''
+        tailscale funnel --bg --set-path /webhook http://127.0.0.1:5678/webhook
+        tailscale funnel --bg --set-path /webhook-test http://127.0.0.1:5678/webhook-test
+      '';
     };
 
     # Builds n8n-custom:latest before the container starts. Docker's layer

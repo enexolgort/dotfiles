@@ -22,6 +22,8 @@
   n8nNpmPackages = ["papaparse" "fast-xml-parser" "cheerio" "turndown" "rss-parser"];
   n8nCatppuccin = true;
   n8nCommunityNodes = ["n8n-nodes-forgejo@0.2.0"];
+  # Telegram Trigger (vault-gardener): webhooks public through Tailscale Funnel.
+  n8nPublicUrl = "https://athena.tailf126c6.ts.net/";
   homepageEnable = false;
   dockhandEnable = false;
   desktopEnable = false;

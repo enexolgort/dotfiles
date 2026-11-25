@@ -15,6 +15,15 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ## Unreleased
 
+## [0.19.0] — 2026-11-25
+
+### Added
+- n8n: optional `n8nPublicUrl` (athena: `https://athena.tailf126c6.ts.net/`).
+  It sets n8n's `WEBHOOK_URL` and opens a Tailscale Funnel for the `/webhook`
+  and `/webhook-test` paths only, so services like Telegram can reach n8n
+  triggers; the editor stays tailnet-only. Needs the `funnel` node attribute
+  for the host in the tailnet policy. Undo with `tailscale funnel reset`.
+
 ## [0.18.1] — 2026-11-25
 
 ### Fixed
