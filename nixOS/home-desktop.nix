@@ -101,6 +101,8 @@
   };
   # libadwaita/GTK4 apps ignore GTK themes but follow this dark preference.
   dconf.settings."org/gnome/desktop/interface".color-scheme = "prefer-dark";
+  # Waybar's bluetooth module replaces blueman's tray icon.
+  dconf.settings."org/blueman/general".plugin-list = ["!StatusNotifierItem"];
 
   # force: apps rewrite mimeapps.list, which would otherwise break activation.
   xdg.mimeApps = {

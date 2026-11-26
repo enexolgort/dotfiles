@@ -15,6 +15,11 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ## Unreleased
 
+## [0.24.0] — 2026-11-26
+
+### Changed
+- Desktop hosts: the wifi and Bluetooth icons are gone from the waybar tray, since the network and bluetooth modules already show them. `nm-applet` no longer runs (`programs.nm-applet` is off; `nm-connection-editor` stays). `blueman-applet` still runs as the pairing agent, with its StatusNotifierItem plugin disabled.
+
 ## [0.23.1] — 2026-11-26
 
 ### Fixed

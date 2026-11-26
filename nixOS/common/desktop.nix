@@ -60,10 +60,6 @@ lib.mkIf vars.desktopEnable {
   # Electron apps: native Wayland instead of XWayland.
   environment.sessionVariables.NIXOS_OZONE_WL = "1";
 
-  # Autostart is unreliable under Hyprland+SDDM; if the applet is missing,
-  # start `nm-applet --indicator` from hyprland.lua instead.
-  programs.nm-applet.enable = true;
-
   # WiFi changes without a polkit prompt; backlight without sudo.
   users.users.${vars.username}.extraGroups = ["networkmanager" "video"];
 

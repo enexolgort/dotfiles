@@ -18,8 +18,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("waybar")
     hl.exec_cmd("mako")
     hl.exec_cmd("swayosd-server")
-    -- --indicator: waybar's tray only shows StatusNotifierItem icons
-    hl.exec_cmd("nm-applet --indicator")
+    -- Kept for its pairing agent; its tray icon is off (home-desktop.nix).
     hl.exec_cmd("blueman-applet")
     hl.exec_cmd("wl-paste --type text --watch cliphist store")
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
