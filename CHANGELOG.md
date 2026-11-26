@@ -15,6 +15,11 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ## Unreleased
 
+## [0.23.1] — 2026-11-26
+
+### Fixed
+- hypridle: the screen no longer goes black right after waking from suspend (lid close/open). The DPMS calls passed a bare string to `hl.dsp.dpms`, which Hyprland's Lua API ignores and treats as a toggle, so "screen on" after sleep turned the screen off. They now pass `{ action = "on" | "off" }`.
+
 ## [0.23.0] — 2026-11-26
 
 ### Added
