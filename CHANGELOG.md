@@ -15,6 +15,11 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ## Unreleased
 
+## [0.23.0] — 2026-11-26
+
+### Added
+- athena: Ollama also pulls `qwen3:14b` (~9 GiB) alongside `qwen3.5:9b`.
+
 ## [0.22.0] — 2026-11-26
 
 ### Changed

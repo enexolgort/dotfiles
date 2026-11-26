@@ -35,8 +35,8 @@
 
   # AMD BC-250 (gfx1013): ROCm doesn't support it, Mesa's RADV Vulkan does.
   aiBackend = "vulkan";
-  # Pulled on rebuild. ~6 GiB on the GPU, ~38 tok/s on the BC-250.
-  aiModels = ["qwen3.5:9b"];
+  # Pulled on rebuild. qwen3.5:9b ~6 GiB on the GPU (~38 tok/s), qwen3:14b ~9 GiB.
+  aiModels = ["qwen3.5:9b" "qwen3:14b"];
   openWebuiCatppuccin = true;
   # One model at a time: RAM is shared with n8n and Open WebUI.
   aiEnvironment = {
