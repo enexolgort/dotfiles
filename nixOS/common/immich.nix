@@ -8,7 +8,7 @@
   nixpkgs-unstable,
   ...
 }: let
-  library = "${vars.mediaDir}/immich";
+  library = "${vars.mediaDir}/Photo";
   unstable = nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system};
 in {
   # 26.05's Immich 2.x is end-of-life and marked insecure. Take Immich 3 and

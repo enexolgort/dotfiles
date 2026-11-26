@@ -41,7 +41,7 @@
   # gitEmail          = "...";
   # targetType        = "real" | "wsl";
   # jellyfinEnable    = true | false;
-  # immichEnable      = true | false;  # Immich photos on :2283, library in mediaDir/immich
+  # immichEnable      = true | false;  # Immich photos on :2283, library in mediaDir/Photo
   # obsidianEnable    = true | false;
   # gitServerEnable   = true | false;
   # aiEnable          = true | false;

@@ -15,6 +15,14 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ## Unreleased
 
+## [0.22.0] — 2026-11-26
+
+### Changed
+- **Breaking:** mnemosyne: Immich's library moved from `/data/media/immich`
+  to `/data/media/Photo`, which Immich now owns (Jellyfin and SFTP can no
+  longer use it). Move existing files over before deploying (see
+  `doc/hosts.md`).
+
 ## [0.21.1] — 2026-11-25
 
 ### Changed
