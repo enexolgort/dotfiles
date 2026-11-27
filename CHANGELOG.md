@@ -15,6 +15,16 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ## Unreleased
 
+## [Unreleased]
+
+## [0.25.0] - 2026-11-27
+
+### Added
+- athena runs vault-gardener (vaultGardenerEnable, common/vault-gardener.nix): its Telegram bot as a service and its weekly run on a timer (Monday 07:00, vaultGardenerSchedule), from the repo install.sh clones into /data/projects; settings in /etc/vault-gardener/config.toml, secrets in ~/.config/vault-gardener
+
+### Removed
+- The previous vault-gardener's pieces on athena: n8nPublicUrl (no more Tailscale Funnel for n8n's webhooks), the man-page and vault-search repos in projectRepos, and common/hermes-tools.nix with the hermes-man-page image
+
 ## [0.24.0] — 2026-11-26
 
 ### Changed

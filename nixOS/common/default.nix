@@ -10,8 +10,8 @@
     ./forgejo-runner.nix
     ./ai.nix
     ./searx.nix
-    ./hermes-tools.nix
     ./n8n.nix
+    ./vault-gardener.nix
     ./dockhand.nix
     ./homepage.nix
     ./desktop.nix

@@ -23,8 +23,6 @@
   n8nNpmPackages = ["papaparse" "fast-xml-parser" "cheerio" "turndown" "rss-parser"];
   n8nCatppuccin = true;
   n8nCommunityNodes = ["n8n-nodes-forgejo@0.2.0"];
-  # Telegram Trigger (vault-gardener): webhooks public through Tailscale Funnel.
-  n8nPublicUrl = "https://athena.tailf126c6.ts.net/";
   homepageEnable = false;
   dockhandEnable = false;
   desktopEnable = false;
@@ -53,8 +51,10 @@
 
   projectRepos = [
     "http://mnemosyne:3000/enexolgort/openwebui-usage"
-    # MCP servers for Hermes Agent's writer profile (no compose file: clone only).
-    "http://mnemosyne:3000/Hermes-tools/man-page"
-    "http://mnemosyne:3000/Hermes-tools/vault-search"
+    # No compose file: clone only; common/vault-gardener.nix runs it.
+    "http://mnemosyne:3000/enexolgort/vault-gardener"
   ];
+  # Telegram bot + weekly run (common/vault-gardener.nix); uses qwen3:14b (aiModels).
+  vaultGardenerEnable = true;
+  vaultGardenerSchedule = "Mon *-*-* 07:00:00";
 }

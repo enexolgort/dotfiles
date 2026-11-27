@@ -30,7 +30,8 @@
   ytdlpEnable = false;
   herdrEnable = false; # herdr desktop app via its upstream installer (post-install.sh)
   claudeEnable = true; # Claude Code via its native installer (post-install.sh)
-  hermesAgentEnable = false; # Nous Research Hermes Agent via its installer (post-install.sh), plus the hermes-man-page image (common/hermes-tools.nix)
+  hermesAgentEnable = false; # Nous Research Hermes Agent via its installer (post-install.sh)
+  vaultGardenerEnable = false; # vault-gardener Telegram bot + weekly run (common/vault-gardener.nix); repo in projectRepos
   forgejoRunnerEnable = false; # Forgejo Actions runner for this repo's CI; needs gitServerEnable
   bc250Enable = false; # AMD BC-250 board support (common/bc250.nix), real hosts only
   usbipAutoAttach = []; # WSL only: usbipd bus IDs to attach from Windows (wsl-configuration.nix)
@@ -78,6 +79,9 @@
   # n8nCatppuccin     = true;                         # optional, if n8nEnable: Catppuccin Mocha dark theme
   # n8nCommunityNodes = [ "n8n-nodes-forgejo@0.2.0" ];  # optional, if n8nEnable: pinned community node packages
   # n8nPublicUrl      = "https://<host>.<tailnet>.ts.net/";  # optional, if n8nEnable: WEBHOOK_URL + Tailscale Funnel on /webhook only
+  # vaultGardenerSchedule = "Mon *-*-* 07:00:00";  # optional, systemd OnCalendar for the weekly run
+  # vaultGardenerSource   = "http://mnemosyne:3000/<user>/Vault";  # optional, the vault repo
+  # vaultGardenerModel    = "qwen3:14b";  # optional, an Ollama model in aiModels
   # nvidiaPrime       = { intelBusId = "PCI:0:2:0"; nvidiaBusId = "PCI:1:0:0"; };  # optional, hybrid laptops (amdgpuBusId for AMD)
   # backupEnable      = true | false;
   # backupRepo        = "/mnt/backup/restic-repo";        # if backupEnable

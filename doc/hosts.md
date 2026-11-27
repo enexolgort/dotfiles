@@ -76,7 +76,11 @@ herdrEnable = true | false;      # optional (default false): herdr desktop app, 
                                  # herdr-core (hc) is installed by post-install.sh on every host, toggle or not
                                  # herdrEnable also copies dotfiles/herdr/config.toml (Catppuccin Mocha theme) to ~/.config/herdr
 claudeEnable = true | false;     # optional (default true): Claude Code, installed by post-install.sh (claude.ai/install.sh) into ~/.local/bin, self-updating (nix-ld on)
-hermesAgentEnable = true | false; # optional (default false): Nous Research Hermes Agent, installed by post-install.sh into ~/.hermes (nix-ld on), plus the hermes-man-page image (common/hermes-tools.nix)
+hermesAgentEnable = true | false; # optional (default false): Nous Research Hermes Agent, installed by post-install.sh into ~/.hermes (nix-ld on)
+vaultGardenerEnable = true | false; # optional (default false): vault-gardener Telegram bot + weekly run (common/vault-gardener.nix); its repo goes in projectRepos
+vaultGardenerSchedule = "Mon *-*-* 07:00:00"; # optional: systemd OnCalendar for the weekly run
+vaultGardenerSource = "http://mnemosyne:3000/<user>/Vault"; # optional: the vault repo it clones and pushes to
+vaultGardenerModel = "qwen3:14b"; # optional: an Ollama model listed in aiModels
 ```
 `common/backups.nix`'s restic paths are conditional on these too — a host with `jellyfinEnable = false` won't try backing up `/var/lib/jellyfin`, since it wouldn't exist there anyway.
 
@@ -135,34 +139,27 @@ athena's `projectRepos` has [openwebui-usage](http://mnemosyne:3000/enexolgort/o
 
 athena sets `hermesAgentEnable = true`: `post-install.sh` runs [Hermes Agent](https://github.com/NousResearch/hermes-agent)'s installer non-interactively, without its Chromium browser or computer-use driver. Configure it once with `hermes setup`: custom endpoint `http://127.0.0.1:11434/v1`, no API key, context length `65536` (it rejects models under 64K, and Ollama's `/api/show` reports the model's maximum, not the configured context). `hermes gateway setup` connects it to Telegram, Discord and other chat apps. It runs commands as your user on athena.
 
-### Hermes Agent's writer profile (vault-gardener)
-vault-gardener talks to the `writer` profile (`~/.hermes/profiles/writer/`) through its API server. It has two MCP servers, Node scripts with no npm dependencies, cloned by `install.sh` from athena's `projectRepos` into `/data/projects`:
+### vault-gardener (athena)
+athena sets `vaultGardenerEnable = true`: `common/vault-gardener.nix` runs [vault-gardener](http://mnemosyne:3000/enexolgort/vault-gardener), which keeps the Obsidian vault tidy and edits it on request, with every change approved on Telegram first. `install.sh` clones it from `projectRepos` into `/data/projects/vault-gardener`; it needs nothing beyond the system Python and git. Two units:
 
-- [man-page](http://mnemosyne:3000/Hermes-tools/man-page): `man_page`, a command's manual page (or `--help`) from a throwaway, network-less `hermes-man-page` container. `common/hermes-tools.nix` builds that image, gated on `hermesAgentEnable`: the `hermes-man-page-image` oneshot runs at boot and on rebuild, and a path unit reruns it when `install.sh`'s pull changes `Dockerfile` or `lookup.sh`. It only builds when the image is missing or the hash of those two files differs from its `hermes.src-hash` label, so the first build makes that `nixos-rebuild switch` wait a few minutes, and later runs are no-ops.
-- [vault-search](http://mnemosyne:3000/Hermes-tools/vault-search): `vault_search`, `vault_read`, `vault_list` on the Obsidian vault in Forgejo, read-only. The vault is public, so no token is set; private folders are skipped by its `VAULT_EXCLUDE`.
+- `vault-gardener-bot`: the Telegram bot, always on (`Restart=always`).
+- `vault-gardener-run`, started by its timer every Monday at 07:00 (`vaultGardenerSchedule`, a systemd `OnCalendar`; `Persistent`, so a run missed while athena was off starts at the next boot). Its recap waits in Telegram.
 
-`node` (`nodejs` in `common/packages.nix`) and `docker` (`common/docker.nix`, user in the `docker` group) come from the system on every host, and the gateway's PATH includes `/run/current-system/sw/bin`. Hermes rewrites its own `config.yaml`, so Nix doesn't manage it. Set these once in the writer profile's `config.yaml`:
+Settings are generated into `/etc/vault-gardener/config.toml`: the vault repo (`vaultGardenerSource`, by default the user's `Vault` on mnemosyne), the gardener's own clone in `~/.cache/vault-gardener/vault`, Ollama on `127.0.0.1:11434` with `qwen3:14b` (`vaultGardenerModel`, which must be in `aiModels`) at a 16K context. Both units start only once the repo and two secret files exist; create them once, outside the repo and the Nix store:
 
-```yaml
-mcp_servers:
-  man-page:
-    command: node
-    args: ["/data/projects/man-page/server.mjs"]
-    timeout: 60
-  vault-search:
-    command: node
-    args: ["/data/projects/vault-search/server.mjs"]
-    timeout: 60
-platform_toolsets:
-  api_server: [mcp-man-page, mcp-vault-search]   # each server becomes an mcp-<name> toolset
-tools:
-  tool_search:
-    enabled: off   # only 4 tools: show them directly, no tool_search round trips
-agent:
-  max_turns: 6     # a few tool calls, then the answer
+```bash
+mkdir -p ~/.config/vault-gardener && chmod 700 ~/.config/vault-gardener
+# The bot's token (from @BotFather) and the one chat it answers.
+printf 'TELEGRAM_BOT_TOKEN=%s\nTELEGRAM_CHAT_ID=%s\n' '<token>' '<chat id>' > ~/.config/vault-gardener/telegram.env
+# A Forgejo token with write access to the vault repo (Settings → Applications), for pushing accepted changes.
+printf 'http://%s:%s@mnemosyne:3000\n' '<user>' '<token>' > ~/.config/vault-gardener/git-credentials
+chmod 600 ~/.config/vault-gardener/*
+sudo systemctl start vault-gardener-bot   # or rebuild; it also starts at boot
 ```
 
-The model needs at least 64K context for tool use: the profile's Ollama model has `context_length: 65536`, matching athena's `OLLAMA_CONTEXT_LENGTH`. Then `systemctl --user restart hermes-gateway`. The model sees the tools as `mcp__man_page__man_page`, `mcp__vault_search__vault_search` and so on; a 9B model calls them reliably only when the prompt names the exact tool.
+Only one process may poll a bot token, so stop any other copy of the bot first. Check it with `systemctl status vault-gardener-bot` and `journalctl -u vault-gardener-bot`; send it `/garden` to run now. `systemctl list-timers vault-gardener-run` shows the next scheduled run.
+
+The previous vault-gardener (a nightly n8n workflow talking to Hermes Agent's `writer` profile through its MCP servers) is gone: athena no longer sets `n8nPublicUrl` (no Funnel for n8n's webhooks), the `man-page` and `vault-search` repos left `projectRepos`, and `common/hermes-tools.nix` (the `hermes-man-page` image) was removed. Three leftovers live in state Nix doesn't manage; clear them once on athena: deactivate the old workflow in n8n's editor, delete the old profiles with `rm -r ~/.hermes/profiles/{writer,gardener}` (then `systemctl --user restart hermes-gateway`), and optionally `docker image rm hermes-man-page` and `rm -r /data/projects/{man-page,vault-search}`.
 
 ## Desktop (`desktopEnable`) specifically
 Only `janus`, `janus-vm` and `echo` set `desktopEnable = true` — this describes what the toggle does on any host that turns it on.
