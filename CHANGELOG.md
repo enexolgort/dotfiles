@@ -17,6 +17,11 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ## [Unreleased]
 
+## [0.25.1] - 2026-11-27
+
+### Fixed
+- vault-gardener couldn't push accepted changes on athena ("could not read Username"): the unit's git credentials setting was split at its space by systemd, so git looked for ~/.git-credentials instead of ~/.config/vault-gardener/git-credentials; the value is now quoted
+
 ## [0.25.0] - 2026-11-27
 
 ### Added

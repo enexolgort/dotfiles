@@ -54,7 +54,9 @@
       # Pushes authenticate with the token in git-credentials, nothing else.
       "GIT_CONFIG_COUNT=1"
       "GIT_CONFIG_KEY_0=credential.helper"
-      "GIT_CONFIG_VALUE_0=store --file ${secrets}/git-credentials"
+      # Quoted: systemd splits Environment= values at spaces, which would leave just
+      # "store" (the default ~/.git-credentials) and make every push ask for a login.
+      ''"GIT_CONFIG_VALUE_0=store --file ${secrets}/git-credentials"''
       "GIT_TERMINAL_PROMPT=0"
     ];
   };
