@@ -135,6 +135,15 @@
   };
   xdg.configFile."mimeapps.list".force = true;
 
+  # networkmanagerapplet stays for nm-connection-editor, but its tray icon
+  # duplicates waybar's network module.
+  xdg.configFile."autostart/nm-applet.desktop".text = ''
+    [Desktop Entry]
+    Type=Application
+    Name=NetworkManager Applet
+    Hidden=true
+  '';
+
   # Never overwrites an existing ~/.config/nvim.
   home.activation.installLazyVim = lib.hm.dag.entryAfter ["writeBoundary"] ''
     NVIM_CONF="$HOME/.config/nvim"

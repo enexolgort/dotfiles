@@ -188,7 +188,7 @@ janus is a hybrid laptop (iGPU + RTX 5070). `common/nvidia.nix` loads the NVIDIA
 - janus also installs the Modrinth App (Minecraft launcher), Godot and OrcaSlicer (3D-printer slicer) through `extraPackages`. Since they aren't launched by Steam, run them with `nvidia-offload ModrinthApp` / `nvidia-offload godot` / `nvidia-offload orca-slicer` to use the NVIDIA GPU.
 - echo installs Godot and OrcaSlicer through `extraPackages` too (no NVIDIA there, so just run `godot` / `orca-slicer`).
 
-Waybar also gained Hyprland workspaces, battery (hidden on machines without one) and a system tray — without the tray nm-applet/blueman-applet had nowhere to appear. The GPU module is defined but left off the bar (its script needs `nvtop`, not installed).
+Waybar also gained Hyprland workspaces, battery (hidden on machines without one) and a system tray. nm-applet's autostart is hidden (`home-desktop.nix`): its tray icon duplicated waybar's network module, and `nm-connection-editor` from the same package is still installed. The GPU module is defined but left off the bar (its script needs `nvtop`, not installed).
 
 **Genuine uncertainty flagged in the code itself**: Dolphin's "open with" file-association suggestions are known not to work correctly on non-Plasma window managers (an open nixpkgs issue), Hyprland included — it browses/launches files fine regardless.
 

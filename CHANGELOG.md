@@ -15,6 +15,12 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ## Unreleased
 
+## [0.25.2] — 2026-11-28
+
+### Removed
+- Desktop hosts: nm-applet's tray icon, a second network indicator next to
+  waybar's network module. `nm-connection-editor` is still installed.
+
 ## [Unreleased]
 
 ## [0.25.1] - 2026-11-27
