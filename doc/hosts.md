@@ -157,6 +157,8 @@ chmod 600 ~/.config/vault-gardener/*
 sudo systemctl start vault-gardener-bot   # or rebuild; it also starts at boot
 ```
 
+mnemosyne's Homepage has a *Vault gardener* tile in athena's group: it links to the gardener's web page (http://athena:3010) and its widget reads `/api/summary` (what's waiting for you, the next run, notes to fix, the model's state).
+
 Only one process may poll a bot token, so stop any other copy of the bot first. Check it with `systemctl status vault-gardener-bot` and `journalctl -u vault-gardener-bot`; send it `/garden` to run now. `systemctl list-timers vault-gardener-run` shows the next scheduled run.
 
 The previous vault-gardener (a nightly n8n workflow talking to Hermes Agent's `writer` profile through its MCP servers) is gone: athena no longer sets `n8nPublicUrl` (no Funnel for n8n's webhooks), the `man-page` and `vault-search` repos left `projectRepos`, and `common/hermes-tools.nix` (the `hermes-man-page` image) was removed. Three leftovers live in state Nix doesn't manage; clear them once on athena: deactivate the old workflow in n8n's editor, delete the old profiles with `rm -r ~/.hermes/profiles/{writer,gardener}` (then `systemctl --user restart hermes-gateway`), and optionally `docker image rm hermes-man-page` and `rm -r /data/projects/{man-page,vault-search}`.

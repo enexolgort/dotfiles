@@ -52,6 +52,35 @@
     ];
   };
 
+  # vault-gardener on athena (common/vault-gardener.nix): its /api/summary is flat
+  # numbers and ISO dates, made for this widget.
+  gardenerWidget = {
+    type = "customapi";
+    url = "http://athena:3010/api/summary";
+    refreshInterval = 60000;
+    mappings = [
+      {
+        field = "waiting";
+        label = "Waiting";
+        format = "number";
+      }
+      {
+        field = "nextRun";
+        label = "Next run";
+        format = "relativeDate";
+      }
+      {
+        field = "toFix";
+        label = "To fix";
+        format = "number";
+      }
+      {
+        field = "model";
+        label = "Model";
+      }
+    ];
+  };
+
   # backup-health project; its /health answers 503 when the backup is broken.
   backupWidget = {
     type = "customapi";
@@ -260,6 +289,14 @@ in
               icon = "mdi-chart-bar";
               monitorPath = "/health";
               widget = usageWidget;
+            })
+            (tile {
+              name = "Vault gardener";
+              host = "athena";
+              port = 3010;
+              description = "Tends the vault; review and requests";
+              icon = "mdi-sprout";
+              widget = gardenerWidget;
             })
           ];
         }

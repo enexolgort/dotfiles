@@ -23,6 +23,11 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ## [Unreleased]
 
+## [0.26.0] - 2026-11-28
+
+### Added
+- Homepage on mnemosyne: a Vault gardener tile in athena's group, linking to its web page (:3010), with a widget showing what's waiting, the next run, notes to fix and the model's state (from vault-gardener's /api/summary, v0.10.0)
+
 ## [0.25.1] - 2026-11-27
 
 ### Fixed
