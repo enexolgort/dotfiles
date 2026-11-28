@@ -40,6 +40,9 @@
     [telegram]
     env_file = "${secrets}/telegram.env"
 
+    [clip]
+    ytdlp_url = "${vars.vaultGardenerYtdlpUrl or ""}"
+
     [model]
     url = "http://127.0.0.1:11434"
     name = "${vars.vaultGardenerModel or "qwen3:14b"}"

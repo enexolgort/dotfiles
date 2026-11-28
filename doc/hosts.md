@@ -81,6 +81,7 @@ vaultGardenerEnable = true | false; # optional (default false): vault-gardener: 
 vaultGardenerSchedule = "Mon *-*-* 07:00:00"; # optional: systemd OnCalendar for the weekly run
 vaultGardenerSource = "http://mnemosyne:3000/<user>/Vault"; # optional: the vault repo it clones and pushes to
 vaultGardenerModel = "qwen3:14b"; # optional: an Ollama model listed in aiModels
+vaultGardenerYtdlpUrl = "http://<host>:3003"; # optional: yt-dlp-API, for video details and transcripts when a YouTube link is clipped
 ```
 `common/backups.nix`'s restic paths are conditional on these too — a host with `jellyfinEnable = false` won't try backing up `/var/lib/jellyfin`, since it wouldn't exist there anyway.
 
@@ -145,7 +146,7 @@ athena sets `vaultGardenerEnable = true`: `common/vault-gardener.nix` runs [vaul
 - `vault-gardener-bot`: the Telegram bot and the web page on `:3010` (tailnet only, like every service here: http://athena:3010), always on (`Restart=always`). Telegram and the page share the same state: answer in either.
 - `vault-gardener-run`, started by its timer every Monday at 07:00 (`vaultGardenerSchedule`, a systemd `OnCalendar`; `Persistent`, so a run missed while athena was off starts at the next boot). Its recap waits in Telegram.
 
-Settings are generated into `/etc/vault-gardener/config.toml`: the vault repo (`vaultGardenerSource`, by default the user's `Vault` on mnemosyne), the gardener's own clone in `~/.cache/vault-gardener/vault`, Ollama on `127.0.0.1:11434` with `qwen3:14b` (`vaultGardenerModel`, which must be in `aiModels`) at a 16K context. The page's Settings save changes to `~/.config/vault-gardener/overrides.toml` on top of that file (jobs, model, expiry…; never secrets or paths); the schedule stays here in the dotfiles. Both units start only once the repo and two secret files exist; create them once, outside the repo and the Nix store:
+Settings are generated into `/etc/vault-gardener/config.toml`: the vault repo (`vaultGardenerSource`, by default the user's `Vault` on mnemosyne), the gardener's own clone in `~/.cache/vault-gardener/vault`, Ollama on `127.0.0.1:11434` with `qwen3:14b` (`vaultGardenerModel`, which must be in `aiModels`) at a 16K context, and the yt-dlp-API on hermes (`vaultGardenerYtdlpUrl`) for clipping YouTube links. Each model answer adds a line to `~/.local/state/vault-gardener/usage.jsonl`, which openwebui-usage reads for the *AI usage* dashboard. The page's Settings save changes to `~/.config/vault-gardener/overrides.toml` on top of that file (jobs, model, expiry…; never secrets or paths); the schedule stays here in the dotfiles. Both units start only once the repo and two secret files exist; create them once, outside the repo and the Nix store:
 
 ```bash
 mkdir -p ~/.config/vault-gardener && chmod 700 ~/.config/vault-gardener

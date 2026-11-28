@@ -57,4 +57,6 @@
   # Telegram bot, web page on :3010 and weekly run (common/vault-gardener.nix); uses qwen3:14b (aiModels).
   vaultGardenerEnable = true;
   vaultGardenerSchedule = "Mon *-*-* 07:00:00";
+  # yt-dlp-API on hermes: video details and transcripts when a YouTube link is clipped.
+  vaultGardenerYtdlpUrl = "http://hermes:3003";
 }

@@ -23,6 +23,11 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-11-28
+
+### Added
+- vaultGardenerYtdlpUrl: where vault-gardener finds the yt-dlp-API to clip YouTube links (athena: http://hermes:3003); the docs note its usage log, read by the AI usage dashboard
+
 ## [0.26.1] - 2026-11-28
 
 ### Changed

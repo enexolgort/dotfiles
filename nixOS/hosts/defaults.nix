@@ -82,6 +82,7 @@
   # vaultGardenerSchedule = "Mon *-*-* 07:00:00";  # optional, systemd OnCalendar for the weekly run
   # vaultGardenerSource   = "http://mnemosyne:3000/<user>/Vault";  # optional, the vault repo
   # vaultGardenerModel    = "qwen3:14b";  # optional, an Ollama model in aiModels
+  # vaultGardenerYtdlpUrl = "http://<host>:3003";  # optional, yt-dlp-API for clipping YouTube links
   # nvidiaPrime       = { intelBusId = "PCI:0:2:0"; nvidiaBusId = "PCI:1:0:0"; };  # optional, hybrid laptops (amdgpuBusId for AMD)
   # backupEnable      = true | false;
   # backupRepo        = "/mnt/backup/restic-repo";        # if backupEnable
