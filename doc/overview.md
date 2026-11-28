@@ -5,7 +5,7 @@ This flake builds a **separate NixOS system for every machine profile** under `n
 - **`mnemosyne`** — real machine. Jellyfin, self-hosted git server (Forgejo, data on the backed-up media drive), SFTP, Homepage dashboard (:8082), Dockhand Docker UI (:3006), clones `transmission-webUi`, `yt-dlp-webUi`, `git-dashboard` (:3004) and `backup-health` (:3005, see [backups.md](./backups.md)).
 - **`hermes`** — NixOS-WSL. Transmission + its API (clones `transmission-API`), yt-dlp-API (clones `yt-dlp-API`).
 - **`proteus`** — NixOS-WSL on the second main laptop. A dev client with no services of its own.
-- **`athena`** — real machine. Local AI models (Ollama) + a web UI (Open WebUI), plus n8n workflow automation.
+- **`athena`** — real machine. Local AI models (Ollama) + a web UI (Open WebUI), n8n workflow automation, and vault-gardener (keeps the Obsidian vault tidy; Telegram bot and web page on :3010).
 
 Adding another machine means adding another `hosts/<name>/` directory — nothing else changes. See [hosts.md](./hosts.md) for the full reference.
 

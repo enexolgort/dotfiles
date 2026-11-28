@@ -23,7 +23,7 @@
   communityNodes = vars.n8nCommunityNodes or [];
   communityNodesDir = "/opt/n8n-community-nodes";
   catppuccin = vars.n8nCatppuccin or false;
-  # Public HTTPS address for webhooks (Telegram Trigger and the like), e.g.
+  # Public HTTPS address for webhooks from outside services (trigger nodes), e.g.
   # "https://athena.<tailnet>.ts.net/": sets WEBHOOK_URL and opens a Tailscale
   # Funnel for n8n's /webhook and /webhook-test paths only. The editor and
   # the rest of n8n stay tailnet-only.

@@ -54,7 +54,7 @@
     # No compose file: clone only; common/vault-gardener.nix runs it.
     "http://mnemosyne:3000/enexolgort/vault-gardener"
   ];
-  # Telegram bot + weekly run (common/vault-gardener.nix); uses qwen3:14b (aiModels).
+  # Telegram bot, web page on :3010 and weekly run (common/vault-gardener.nix); uses qwen3:14b (aiModels).
   vaultGardenerEnable = true;
   vaultGardenerSchedule = "Mon *-*-* 07:00:00";
 }

@@ -23,6 +23,15 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ## [Unreleased]
 
+## [0.26.1] - 2026-11-28
+
+### Changed
+- vault-gardener's docs, descriptions and unit name now say what it runs today: the Telegram bot and its web page on :3010, sharing the same state; the Settings overrides file and the restart after updating are documented; doc/overview.md lists it on athena
+- n8n's optional public-webhook comment uses a neutral example instead of the old gardener's Telegram Trigger
+
+### Removed
+- The doc paragraph about the previous gardener (its n8n workflow, Hermes profiles and one-time cleanup steps)
+
 ## [0.26.0] - 2026-11-28
 
 ### Added

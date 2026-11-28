@@ -77,7 +77,7 @@ herdrEnable = true | false;      # optional (default false): herdr desktop app, 
                                  # herdrEnable also copies dotfiles/herdr/config.toml (Catppuccin Mocha theme) to ~/.config/herdr
 claudeEnable = true | false;     # optional (default true): Claude Code, installed by post-install.sh (claude.ai/install.sh) into ~/.local/bin, self-updating (nix-ld on)
 hermesAgentEnable = true | false; # optional (default false): Nous Research Hermes Agent, installed by post-install.sh into ~/.hermes (nix-ld on)
-vaultGardenerEnable = true | false; # optional (default false): vault-gardener Telegram bot + weekly run (common/vault-gardener.nix); its repo goes in projectRepos
+vaultGardenerEnable = true | false; # optional (default false): vault-gardener: Telegram bot, web page on :3010 and weekly run (common/vault-gardener.nix); its repo goes in projectRepos
 vaultGardenerSchedule = "Mon *-*-* 07:00:00"; # optional: systemd OnCalendar for the weekly run
 vaultGardenerSource = "http://mnemosyne:3000/<user>/Vault"; # optional: the vault repo it clones and pushes to
 vaultGardenerModel = "qwen3:14b"; # optional: an Ollama model listed in aiModels
@@ -140,12 +140,12 @@ athena's `projectRepos` has [openwebui-usage](http://mnemosyne:3000/enexolgort/o
 athena sets `hermesAgentEnable = true`: `post-install.sh` runs [Hermes Agent](https://github.com/NousResearch/hermes-agent)'s installer non-interactively, without its Chromium browser or computer-use driver. Configure it once with `hermes setup`: custom endpoint `http://127.0.0.1:11434/v1`, no API key, context length `65536` (it rejects models under 64K, and Ollama's `/api/show` reports the model's maximum, not the configured context). `hermes gateway setup` connects it to Telegram, Discord and other chat apps. It runs commands as your user on athena.
 
 ### vault-gardener (athena)
-athena sets `vaultGardenerEnable = true`: `common/vault-gardener.nix` runs [vault-gardener](http://mnemosyne:3000/enexolgort/vault-gardener), which keeps the Obsidian vault tidy and edits it on request, with every change approved on Telegram first. `install.sh` clones it from `projectRepos` into `/data/projects/vault-gardener`; it needs nothing beyond the system Python and git. Two units:
+athena sets `vaultGardenerEnable = true`: `common/vault-gardener.nix` runs [vault-gardener](http://mnemosyne:3000/enexolgort/vault-gardener), which keeps the Obsidian vault tidy and edits it on request, with every change approved first, on Telegram or on its web page. `install.sh` clones it from `projectRepos` into `/data/projects/vault-gardener`; it needs nothing beyond the system Python and git (the page is built into the repo). Two units:
 
-- `vault-gardener-bot`: the Telegram bot, always on (`Restart=always`).
+- `vault-gardener-bot`: the Telegram bot and the web page on `:3010` (tailnet only, like every service here: http://athena:3010), always on (`Restart=always`). Telegram and the page share the same state: answer in either.
 - `vault-gardener-run`, started by its timer every Monday at 07:00 (`vaultGardenerSchedule`, a systemd `OnCalendar`; `Persistent`, so a run missed while athena was off starts at the next boot). Its recap waits in Telegram.
 
-Settings are generated into `/etc/vault-gardener/config.toml`: the vault repo (`vaultGardenerSource`, by default the user's `Vault` on mnemosyne), the gardener's own clone in `~/.cache/vault-gardener/vault`, Ollama on `127.0.0.1:11434` with `qwen3:14b` (`vaultGardenerModel`, which must be in `aiModels`) at a 16K context. Both units start only once the repo and two secret files exist; create them once, outside the repo and the Nix store:
+Settings are generated into `/etc/vault-gardener/config.toml`: the vault repo (`vaultGardenerSource`, by default the user's `Vault` on mnemosyne), the gardener's own clone in `~/.cache/vault-gardener/vault`, Ollama on `127.0.0.1:11434` with `qwen3:14b` (`vaultGardenerModel`, which must be in `aiModels`) at a 16K context. The page's Settings save changes to `~/.config/vault-gardener/overrides.toml` on top of that file (jobs, model, expiry…; never secrets or paths); the schedule stays here in the dotfiles. Both units start only once the repo and two secret files exist; create them once, outside the repo and the Nix store:
 
 ```bash
 mkdir -p ~/.config/vault-gardener && chmod 700 ~/.config/vault-gardener
@@ -159,9 +159,7 @@ sudo systemctl start vault-gardener-bot   # or rebuild; it also starts at boot
 
 mnemosyne's Homepage has a *Vault gardener* tile in athena's group: it links to the gardener's web page (http://athena:3010) and its widget reads `/api/summary` (what's waiting for you, the next run, notes to fix, the model's state).
 
-Only one process may poll a bot token, so stop any other copy of the bot first. Check it with `systemctl status vault-gardener-bot` and `journalctl -u vault-gardener-bot`; send it `/garden` to run now. `systemctl list-timers vault-gardener-run` shows the next scheduled run.
-
-The previous vault-gardener (a nightly n8n workflow talking to Hermes Agent's `writer` profile through its MCP servers) is gone: athena no longer sets `n8nPublicUrl` (no Funnel for n8n's webhooks), the `man-page` and `vault-search` repos left `projectRepos`, and `common/hermes-tools.nix` (the `hermes-man-page` image) was removed. Three leftovers live in state Nix doesn't manage; clear them once on athena: deactivate the old workflow in n8n's editor, delete the old profiles with `rm -r ~/.hermes/profiles/{writer,gardener}` (then `systemctl --user restart hermes-gateway`), and optionally `docker image rm hermes-man-page` and `rm -r /data/projects/{man-page,vault-search}`.
+Only one process may poll a bot token, so stop any other copy of the bot first. Check it with `systemctl status vault-gardener-bot` and `journalctl -u vault-gardener-bot`; send it `/garden` (or press Run now on the page) to run now. `systemctl list-timers vault-gardener-run` shows the next scheduled run. After updating the repo (`install.sh`, or `git pull` in `/data/projects/vault-gardener`), `sudo systemctl restart vault-gardener-bot`: the service doesn't reload code on its own.
 
 ## Desktop (`desktopEnable`) specifically
 Only `janus`, `janus-vm` and `echo` set `desktopEnable = true` — this describes what the toggle does on any host that turns it on.

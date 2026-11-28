@@ -1,9 +1,11 @@
 # vault-gardener (vaultGardenerEnable): keeps the Obsidian vault tidy and edits it
-# on request, every change approved on Telegram first. install.sh clones the repo
+# on request, every change approved first, on Telegram or on its web page. install.sh clones the repo
 # (athena's projectRepos) into projectsDir; this runs it from there with the system
 # Python (it has no dependencies beyond the standard library) and git.
 #
-# - vault-gardener-bot: the Telegram bot, always on.
+# - vault-gardener-bot: the Telegram bot and the web page on :3010 (tailnet only),
+#   always on. The page's Settings write ~/.config/vault-gardener/overrides.toml on
+#   top of the generated config.
 # - vault-gardener-run (+ timer): the scheduled pass, recap sent on Telegram.
 #
 # Settings are generated into /etc/vault-gardener/config.toml. The two secrets stay
@@ -66,7 +68,7 @@ in
     environment.etc."vault-gardener/config.toml".source = configFile;
 
     systemd.services.vault-gardener-bot = {
-      description = "vault-gardener Telegram bot";
+      description = "vault-gardener: Telegram bot and web page";
       after = ["network-online.target" "ollama.service"];
       wants = ["network-online.target"];
       wantedBy = ["multi-user.target"];
