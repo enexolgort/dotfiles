@@ -5,10 +5,26 @@
 local laptop = "eDP-1"
 local external = "HDMI-A-1"
 
+local function read(path)
+    local f = io.open(path)
+    if not f then return nil end
+    local v = f:read("l")
+    f:close()
+    return v
+end
+
+-- Width/scale must be a whole number, or Hyprland rejects the scale.
+local hostname = read("/etc/hostname")
+local laptopWidth, laptopScale = 1920, 1.25
+if hostname == "janus" then
+    laptopWidth, laptopScale = 2560, 1.6
+end
+
 -- Fixed positions: with "auto", a screen that reconnects lands after the
--- others and the order flips. 1536 = 1920 / 1.25, the laptop's logical width.
-hl.monitor({ output = laptop, mode = "preferred", position = "0x0", scale = 1.25 })
-hl.monitor({ output = external, mode = "preferred", position = "1536x0", scale = 1 })
+-- others and the order flips. The external screen starts at the laptop's
+-- logical width.
+hl.monitor({ output = laptop, mode = "preferred", position = "0x0", scale = laptopScale })
+hl.monitor({ output = external, mode = "preferred", position = math.floor(laptopWidth / laptopScale) .. "x0", scale = 1 })
 -- janus-vm. Wildcard outputs are ignored by the Lua API, and without a
 -- rule Hyprland picks scale 2 here.
 hl.monitor({ output = "Virtual-1", mode = "preferred", position = "auto", scale = 1 })

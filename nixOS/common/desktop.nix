@@ -72,6 +72,8 @@ lib.mkIf vars.desktopEnable {
   systemd.packages = [pkgs.hyprpolkitagent];
 
   services.upower.enable = true;
+  # Performance / balanced / power saver, switched from waybar or powerprofilesctl.
+  services.power-profiles-daemon.enable = true;
 
   # Known issue (NixOS/nixpkgs#409986): Dolphin's "Open with" suggestions
   # are empty outside Plasma.

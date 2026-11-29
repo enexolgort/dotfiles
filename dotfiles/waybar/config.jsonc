@@ -8,7 +8,7 @@
     // custom/gpu needs nvtop (not installed), so it's left off the bar.
     "modules-left": ["hyprland/workspaces", "cpu", "memory", "temperature"],
     "modules-center": ["clock", "custom/weather"],
-    "modules-right": ["custom/fleet", "network", "bluetooth", "pulseaudio", "battery", "tray", "custom/power"],
+    "modules-right": ["custom/fleet", "network", "bluetooth", "pulseaudio", "power-profiles-daemon", "battery", "tray", "custom/power"],
 
     "hyprland/workspaces": {
         "format": "{id}",
@@ -68,6 +68,7 @@
 
     // Pinned to the laptop battery: scanning every power supply crashes
     // waybar when a wireless mouse's battery disappears mid-read.
+    // post-install.sh swaps in each machine's battery/adapter names.
     "battery": {
         "bat": "BAT0",
         "adapter": "AC",
@@ -75,6 +76,17 @@
         "format": "{icon} {capacity}%",
         "format-charging": "󰂄 {capacity}%",
         "format-icons": ["󰁺", "󰁼", "󰁾", "󱊣", "󰁹"]
+    },
+
+    // Click cycles the profiles.
+    "power-profiles-daemon": {
+        "format": "{icon}",
+        "tooltip-format": "Power profile: {profile}\nClick: next profile",
+        "format-icons": {
+            "performance": "󰓅",
+            "balanced": "󰾅",
+            "power-saver": "󰾆"
+        }
     },
 
     "tray": {

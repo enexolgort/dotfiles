@@ -15,6 +15,20 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ## Unreleased
 
+### Added
+
+- **desktop**: power profiles (performance, balanced, power saver) through power-profiles-daemon, with a waybar button that cycles them.
+
+### Fixed
+
+- **desktop**: the external screen started at x=1536, inside janus's 2048-wide laptop screen. Its position now follows the laptop's width and scale.
+- **desktop**: waybar's battery module showed nothing on laptops whose battery isn't `BAT0` (janus has `BAT1`/`ACAD`). `post-install.sh` now fills in the detected battery and adapter names.
+
+### Changed
+
+- **janus**: laptop screen scale 1.25 → 1.6 (bigger text and UI); other hosts keep 1.25.
+- **janus**: the Modrinth App comes from Flathub through the new optional `flatpakApps` key (`common/flatpak.nix`), instead of `extraPackages`, whose source build kept timing out on npm downloads.
+
 ## [0.25.2] — 2026-11-28
 
 ### Removed

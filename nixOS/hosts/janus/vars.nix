@@ -20,7 +20,9 @@
   gamingEnable = true;
   herdrEnable = true;
 
-  extraPackages = ["modrinth-app" "godot" "orca-slicer"];
+  extraPackages = ["godot" "orca-slicer"];
+  # The nixpkgs build times out fetching its npm dependencies.
+  flatpakApps = ["com.modrinth.ModrinthApp"];
 
   # Placeholders: replace with `lspci | grep -E "VGA|3D"` on janus, in
   # PCI:bus:device:function form (decimal). Use amdgpuBusId for an AMD CPU.

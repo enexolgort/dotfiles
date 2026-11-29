@@ -52,6 +52,7 @@ window#waybar {
 #network,
 #bluetooth,
 #battery,
+#power-profiles-daemon,
 #tray,
 #clock,
 #pulseaudio,
@@ -76,9 +77,13 @@ window#waybar {
 #network,
 #bluetooth,
 #pulseaudio,
+#power-profiles-daemon,
 #battery      { padding: 0 6px; margin: 0; }
 #pulseaudio   { color: @peach; }
 #battery      { color: @green; }
+#power-profiles-daemon             { color: @blue; }
+#power-profiles-daemon.performance { color: @red; }
+#power-profiles-daemon.power-saver { color: @green; }
 
 /* Fleet status */
 #custom-fleet.ok          { color: @green; }
@@ -179,6 +184,7 @@ tooltip label {
 #network,
 #bluetooth,
 #battery,
+#power-profiles-daemon,
 #temperature,
 #clock,
 #pulseaudio,
@@ -193,6 +199,7 @@ tooltip label {
 #network:hover,
 #bluetooth:hover,
 #battery:hover,
+#power-profiles-daemon:hover,
 #temperature:hover,
 #clock:hover,
 #pulseaudio:hover,

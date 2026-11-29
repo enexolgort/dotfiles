@@ -176,6 +176,27 @@ if [ "$DESKTOP_ENABLE" = "true" ]; then
       sed -i "s|/home/rp34|$HOME|g" "$f"
     done
 
+    # The battery module is pinned to one device (see config.jsonc), and
+    # laptops name it differently (BAT0/BAT1, AC/ACAD).
+    WAYBAR_CONF_FILE="$HOME/.config/waybar/config.jsonc"
+    if [ -f "$WAYBAR_CONF_FILE" ]; then
+      bat="" adapter=""
+      for ps in /sys/class/power_supply/*; do
+        [ -r "$ps/type" ] || continue
+        case "$(cat "$ps/type")" in
+          Battery) case "$(basename "$ps")" in BAT*) [ -n "$bat" ] || bat="$(basename "$ps")" ;; esac ;;
+          Mains) [ -n "$adapter" ] || adapter="$(basename "$ps")" ;;
+        esac
+      done
+      if [ -n "$bat" ]; then
+        sed -i "s|\"bat\": \"[^\"]*\"|\"bat\": \"$bat\"|" "$WAYBAR_CONF_FILE"
+        echo "    waybar battery: $bat"
+      fi
+      if [ -n "$adapter" ]; then
+        sed -i "s|\"adapter\": \"[^\"]*\"|\"adapter\": \"$adapter\"|" "$WAYBAR_CONF_FILE"
+      fi
+    fi
+
     HYPR_CONF_FILE="$HOME/.config/hypr/hyprland.lua"
     if [ -f "$HYPR_CONF_FILE" ]; then
       sed -i 's/fileManager = "thunar"/fileManager = "dolphin"/' "$HYPR_CONF_FILE"

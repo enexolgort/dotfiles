@@ -17,6 +17,7 @@
     ./desktop.nix
     ./nvidia.nix
     ./gaming.nix
+    ./flatpak.nix
     ./bc250.nix
     ./docker.nix
     ./sftp.nix
