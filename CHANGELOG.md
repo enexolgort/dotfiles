@@ -96,6 +96,7 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 - **desktop**: `Super + Enter` opens kitty instead of `Super + T`, which is now free.
 - **desktop**: the external screen now sits to the left of the laptop by default instead of the right.
 - **janus**: the Zed editor and BeeRef via `extraPackages`.
+- **mnemosyne** (breaking): Immich's storage moves back to `/data/media/immich` and `/data/media/Photo` returns to Jellyfin (`0775 jellyfin:media`). Add `Photo` in Immich as an External Library (see `doc/hosts.md`). Stop `immich-server` and move its six storage folders back before deploying.
 - **janus**: laptop screen scale 1.25 → 1.6 (bigger text and UI); other hosts keep 1.25.
 - **janus**: the Modrinth App comes from Flathub through the new optional `flatpakApps` key (`common/flatpak.nix`), instead of `extraPackages`, whose source build kept timing out on npm downloads.
 
