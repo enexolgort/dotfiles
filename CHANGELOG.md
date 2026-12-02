@@ -18,6 +18,7 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 ### Added
 
 - **desktop**: power profiles (performance, balanced, power saver) through power-profiles-daemon, with a waybar button that cycles them.
+- **hosts**: janus's SSH key is in `sshAuthorizedKeys`, so herdr on janus can add any host with `hc machine add`.
 
 ### Fixed
 

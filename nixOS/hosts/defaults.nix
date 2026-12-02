@@ -13,6 +13,7 @@
   # (key-only logins are what herdr's `hc machine add` needs).
   sshAuthorizedKeys = [
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPfCPT1zuWITFVKSAOmkLAr4wpXkHLDxzNUVptgI88lf sftp-laptop" # Windows desktop-nd37gjk
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII1Deytu7/yjgFnYM27B46Ddzs21a9ngaJLggaz4TD+t enexolgort@janus" # janus
   ];
 
   mediaDir = "/data/media";
