@@ -150,6 +150,7 @@ lib.mkIf vars.desktopEnable {
     spotify
     neovim
     kdePackages.gwenview
+    tev # HDR/EXR: exposure, layers and channels, which Gwenview lacks
     mpv
     gsimplecal
     hoppscotch

@@ -125,6 +125,7 @@
       "image/gif" = images;
       "image/webp" = images;
       "image/svg+xml" = images;
+      "image/x-exr" = "tev.desktop";
       "video/mp4" = media;
       "video/webm" = media;
       "video/x-matroska" = media;
