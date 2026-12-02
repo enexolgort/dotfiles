@@ -75,9 +75,6 @@ lib.mkIf vars.desktopEnable {
   # Performance / balanced / power saver, switched from waybar or powerprofilesctl.
   services.power-profiles-daemon.enable = true;
 
-  # Known issue (NixOS/nixpkgs#409986): Dolphin's "Open with" suggestions
-  # are empty outside Plasma.
-
   security.rtkit.enable = true;
   services.pulseaudio.enable = false; # conflicts with PipeWire's pulse emulation
   services.pipewire = {

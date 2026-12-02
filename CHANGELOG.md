@@ -23,6 +23,7 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ### Fixed
 
+- **desktop**: double-clicking a file in Dolphin did nothing and "Open with" was empty: outside Plasma there was no `applications.menu` for KDE to list apps from. `home-desktop.nix` now provides one.
 - **desktop**: the external screen started at x=1536, inside janus's 2048-wide laptop screen. Its position now follows the laptop's width and scale.
 - **desktop**: waybar's battery module showed nothing on laptops whose battery isn't `BAT0` (janus has `BAT1`/`ACAD`). `post-install.sh` now fills in the detected battery and adapter names.
 

@@ -136,6 +136,22 @@
   };
   xdg.configFile."mimeapps.list".force = true;
 
+  # KService builds its app list from applications.menu, which only Plasma
+  # ships; without it Dolphin can't open files or offer "Open with"
+  # (NixOS/nixpkgs#409986).
+  xdg.configFile."menus/applications.menu" = {
+    force = true;
+    text = ''
+      <!DOCTYPE Menu PUBLIC "-//freedesktop//DTD Menu 1.0//EN" "http://www.freedesktop.org/standards/menu-spec/menu-1.0.dtd">
+      <Menu>
+        <Name>Applications</Name>
+        <DefaultAppDirs/>
+        <DefaultDirectoryDirs/>
+        <Include><All/></Include>
+      </Menu>
+    '';
+  };
+
   # networkmanagerapplet stays for nm-connection-editor, but its tray icon
   # duplicates waybar's network module.
   xdg.configFile."autostart/nm-applet.desktop".text = ''

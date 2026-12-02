@@ -191,6 +191,6 @@ janus is a hybrid laptop (iGPU + RTX 5070). `common/nvidia.nix` loads the NVIDIA
 
 Waybar also gained Hyprland workspaces, battery (hidden on machines without one; `post-install.sh` writes the machine's battery and adapter names into the copied config, since the module is pinned to one device), a power profile button (power-profiles-daemon: click cycles performance → balanced → power saver; `powerprofilesctl set <profile>` from a shell) and a system tray. nm-applet's autostart is hidden (`home-desktop.nix`): its tray icon duplicated waybar's network module, and `nm-connection-editor` from the same package is still installed. The GPU module is defined but left off the bar (its script needs `nvtop`, not installed).
 
-**Genuine uncertainty flagged in the code itself**: Dolphin's "open with" file-association suggestions are known not to work correctly on non-Plasma window managers (an open nixpkgs issue), Hyprland included — it browses/launches files fine regardless.
+Dolphin finds apps (double-click, "Open with") through `~/.config/menus/applications.menu`, which `home-desktop.nix` writes because only Plasma ships one (NixOS/nixpkgs#409986).
 
 [← back to overview](./overview.md)
