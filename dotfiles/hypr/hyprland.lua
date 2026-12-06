@@ -20,6 +20,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("swayosd-server")
     -- Kept for its pairing agent; its tray icon is off (home-desktop.nix).
     hl.exec_cmd("blueman-applet")
+    hl.exec_cmd("solaar --window=hide")
     hl.exec_cmd("wl-paste --type text --watch cliphist store")
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
     hl.exec_cmd("systemctl --user start hyprpolkitagent")

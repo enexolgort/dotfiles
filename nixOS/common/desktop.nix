@@ -71,6 +71,11 @@ lib.mkIf vars.desktopEnable {
   hardware.bluetooth.enable = true;
   hardware.bluetooth.powerOnBoot = true;
   services.blueman.enable = true;
+  # Solaar (MX Master buttons, gestures, battery) plus its hidraw udev rules.
+  hardware.logitech.wireless = {
+    enable = true;
+    enableGraphical = true;
+  };
 
   # programs.hyprland enables polkit but no auth agent; without one, GUI
   # admin actions fail silently. hyprland.lua starts this user unit.
