@@ -38,7 +38,12 @@ lib.mkIf vars.desktopEnable {
     };
   };
 
-  programs.obs-studio.enable = true;
+  programs.obs-studio = {
+    enable = true;
+    # Without cudaSupport the obs wrapper's LD_LIBRARY_PATH lacks the driver
+    # dir, so NVENC fails with "Cannot load libnvidia-encode.so.1".
+    package = lib.mkIf vars.nvidiaEnable (pkgs.obs-studio.override {cudaSupport = true;});
+  };
 
   # Without it, CSS-loaded SVGs (power menu icons) silently don't render.
   programs.gdk-pixbuf.modulePackages = [pkgs.librsvg];
