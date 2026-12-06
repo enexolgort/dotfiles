@@ -17,6 +17,7 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ### Added
 
+- **desktop**: `Super + Shift + L` opens a rofi menu to pick how long the screen stays on when idle (1–30 min); it edits `hypridle.conf` and restarts hypridle.
 - **desktop**: NVIDIA Dynamic Boost (`nvidia-powerd`) on hybrid laptops (`nvidiaPrime`), so janus's GPU can take power from the CPU under load.
 - **desktop**: power profiles (performance, balanced, power saver) through power-profiles-daemon, with a waybar button that cycles them.
 - **herdr**: the herdr desktop app uses a Catppuccin Mocha theme (`dotfiles/herdr-app/themes/catppuccin-mocha.json`). On `herdrEnable` hosts `post-install.sh` copies it to `~/.config/herdr-app` and sets `theme` in the app's `settings.json`.

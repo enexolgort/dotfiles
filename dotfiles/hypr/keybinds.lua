@@ -12,6 +12,7 @@ hl.bind(mainMod .. " + C", hl.dsp.exec_cmd(terminal .. " --class claude -e claud
 
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/lock.sh"))
+hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/screen-timeout-menu.sh"))
 -- Power menu (hypr/scripts/power-menu.sh + dotfiles/wlogout)
 hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/power-menu.sh"))
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/wallpaper-menu.sh"))

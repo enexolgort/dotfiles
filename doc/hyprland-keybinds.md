@@ -18,6 +18,7 @@ Pulled directly from the [43PR/dotfiles](https://github.com/43PR/dotfiles) `hypr
 | `Super + Shift + N` | Full network settings (`nm-connection-editor`) |
 | `Super + A` | Audio mixer (`pavucontrol`) |
 | `Super + Shift + B` | Bluetooth manager (`blueman-manager`) |
+| `Super + Shift + L` | Idle time before the screen turns off (rofi dmenu — `hypr/scripts/screen-timeout-menu.sh`) |
 
 ## Homelab
 | Shortcut | Action |
