@@ -17,6 +17,7 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ### Added
 
+- **desktop**: a `?` button left of the waybar clock opens a rofi list of every Hyprland shortcut, read live from `hypr/keybinds.lua` (`hypr/scripts/keybinds-menu.sh`).
 - **desktop**: `hypr/scripts/obs-stream.mjs`, a streaming daemon started by Hyprland: waybar stream pill (live status, viewers, mic), privacy cover over the OBS screen capture while a private window has focus, mako `stream` mode that hides non-Twitch notifications while live, Twitch notifications, OBS pause scene with muted mic while locked, audio levels and end-of-stream recap for the overlay. It also posts a thank-you message in Twitch chat for follows (grouped), subs, resubs, gifted subs, bits and raids (templates in the overlay's `config.js`); bits are also notified and counted in the recap. `Super + M` mutes the mic. The waybar right side is now two pills (`group/stream`, `group/status`).
 - **desktop**: `Super + Shift + G` opens the OBS control dashboard of the overlay project in a new browser window.
 - **desktop**: `Super + G` opens a rofi menu of OBS scenes and switches the live scene through obs-websocket (`hypr/scripts/obs-scene-menu.sh`).

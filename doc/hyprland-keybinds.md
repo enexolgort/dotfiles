@@ -105,6 +105,7 @@ No modifier — the actual hardware keys.
 | Module | Click | Right-click | Scroll |
 |---|---|---|---|
 | Workspaces | Switch to it | — | Next / previous workspace |
+| `?` (left of the clock) | Shortcut list in rofi, read from `hypr/keybinds.lua` (`hypr/scripts/keybinds-menu.sh`); click again to close | — | — |
 | Weather (wttr.in) | Full forecast in kitty | Refresh | — |
 | Network | WiFi picker | `nm-connection-editor` | — |
 | Bluetooth | `blueman-manager` | — | — |

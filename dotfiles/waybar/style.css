@@ -59,6 +59,7 @@ window#waybar {
 #custom-power,
 #custom-fleet,
 #custom-weather,
+#custom-keybinds,
 #temperature {
     padding: 0 10px;
     margin: 0 2px;
@@ -70,6 +71,7 @@ window#waybar {
 #custom-gpu   { color: @teal; }
 #temperature  { color: @yellow; }
 #clock        { color: @mauve; font-weight: bold; }
+#custom-keybinds { color: @lavender; }
 #network      { color: @sapphire; }
 #bluetooth    { color: @blue; }
 
@@ -211,6 +213,7 @@ tooltip label {
 #power-profiles-daemon,
 #temperature,
 #clock,
+#custom-keybinds,
 #pulseaudio,
 #custom-power {
     transition: font-size 0.15s ease, background-color 0.15s ease;
@@ -226,6 +229,7 @@ tooltip label {
 #power-profiles-daemon:hover,
 #temperature:hover,
 #clock:hover,
+#custom-keybinds:hover,
 #pulseaudio:hover,
 #custom-power:hover {
     font-size: 14px;

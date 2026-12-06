@@ -7,7 +7,7 @@
 
     // custom/gpu needs nvtop (not installed), so it's left off the bar.
     "modules-left": ["hyprland/workspaces", "cpu", "memory", "temperature"],
-    "modules-center": ["clock", "custom/weather"],
+    "modules-center": ["custom/keybinds", "clock", "custom/weather"],
     "modules-right": ["group/stream", "group/status"],
 
     // Two pills on the right: OBS stream status, then the usual status modules.
@@ -145,6 +145,13 @@
         "tooltip": true,
         "tooltip-format": "CPU Temp: {temperatureC}°C",
         "interval": 2
+    },
+
+    // Shortcut cheat sheet, read from hypr/keybinds.lua.
+    "custom/keybinds": {
+        "format": "\uf059",
+        "tooltip-format": "Keyboard shortcuts",
+        "on-click": "~/.config/hypr/scripts/keybinds-menu.sh"
     },
 
     "clock": {
