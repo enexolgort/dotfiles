@@ -19,6 +19,7 @@ Pulled directly from the [43PR/dotfiles](https://github.com/43PR/dotfiles) `hypr
 | `Super + A` | Audio mixer (`pavucontrol`) |
 | `Super + Shift + B` | Bluetooth manager (`blueman-manager`) |
 | `Super + Shift + L` | Idle time before the screen turns off (rofi dmenu — `hypr/scripts/screen-timeout-menu.sh`) |
+| `Super + P` | Put the external screen left, right, above or below the laptop (rofi dmenu — `hypr/scripts/screen-position-menu.sh`); the choice is kept in `~/.local/state/hypr/external-position` |
 
 ## Homelab
 | Shortcut | Action |
@@ -46,7 +47,7 @@ Pulled directly from the [43PR/dotfiles](https://github.com/43PR/dotfiles) `hypr
 
 Workspace keys are bound to the physical number row, so on AZERTY press the `& é " ' ( - è _ ç à` keys without Shift.
 
-With an external screen on HDMI, workspaces 1–5 open on the laptop and 6–10 on the external screen, which sits to the laptop's right (`dotfiles/hypr/monitors.lua`). Without it, they all open on the laptop. When the external screen reconnects, its workspaces move back to it and the wallpaper is painted again (`hypr/scripts/wallpaper-apply.sh`).
+With an external screen plugged in, workspaces 1–5 open on the laptop and 6–10 on the external screen, which sits to the laptop's left by default (`dotfiles/hypr/monitors.lua`; change it with `Super + P`). Without it, they all open on the laptop. When the external screen reconnects, its workspaces move back to it and the wallpaper is painted again (`hypr/scripts/wallpaper-apply.sh`).
 
 ## System / session
 | Shortcut | Action |

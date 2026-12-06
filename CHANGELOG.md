@@ -18,6 +18,7 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 ### Added
 
 - **desktop**: `Super + Shift + L` opens a rofi menu to pick how long the screen stays on when idle (1–30 min); it edits `hypridle.conf` and restarts hypridle.
+- **desktop**: `Super + P` opens a rofi menu to put the external screen left, right, above or below the laptop (`hypr/scripts/screen-position-menu.sh`). The choice is saved in `~/.local/state/hypr/external-position` and read by `monitors.lua`; waybar is restarted so its bar follows the screen.
 - **desktop**: NVIDIA Dynamic Boost (`nvidia-powerd`) on hybrid laptops (`nvidiaPrime`), so janus's GPU can take power from the CPU under load.
 - **desktop**: power profiles (performance, balanced, power saver) through power-profiles-daemon, with a waybar button that cycles them.
 - **herdr**: the herdr desktop app uses a Catppuccin Mocha theme (`dotfiles/herdr-app/themes/catppuccin-mocha.json`). On `herdrEnable` hosts `post-install.sh` copies it to `~/.config/herdr-app` and sets `theme` in the app's `settings.json`.
@@ -29,6 +30,7 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 - **janus**: `nvidiaPrime` still held placeholder bus IDs for an Intel iGPU. It now names the real AMD iGPU (`amdgpuBusId = "PCI:194:0:0"`) and the RTX 5070 (`PCI:193:0:0`).
 - **desktop**: OrcaSlicer's first-run setup wizard was a blank gray window on NVIDIA hosts. With `nvidiaEnable`, `orca-slicer` in `extraPackages` is now wrapped with `WEBKIT_DISABLE_DMABUF_RENDERER=1`.
+- **desktop**: on janus, `monitors.lua` now targets its real outputs: `eDP-2`, and the external screen on any USB-C port (`DP-1`–`DP-4`, each port gives it a different name). Before, its screen and workspace rules didn't apply there.
 - **desktop**: OBS couldn't use NVENC on NVIDIA hosts ("Cannot load libnvidia-encode.so.1"): its wrapper left the driver dir out of `LD_LIBRARY_PATH`. `nvidiaEnable` hosts now get OBS built with `cudaSupport`.
 - **desktop**: double-clicking a file in Dolphin did nothing and "Open with" was empty: outside Plasma there was no `applications.menu` for KDE to list apps from. `home-desktop.nix` now provides one.
 - **desktop**: the external screen started at x=1536, inside janus's 2048-wide laptop screen. Its position now follows the laptop's width and scale.
@@ -36,6 +38,7 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ### Changed
 
+- **desktop**: the external screen now sits to the left of the laptop by default instead of the right.
 - **janus**: the Zed editor and BeeRef via `extraPackages`.
 - **janus**: laptop screen scale 1.25 → 1.6 (bigger text and UI); other hosts keep 1.25.
 - **janus**: the Modrinth App comes from Flathub through the new optional `flatpakApps` key (`common/flatpak.nix`), instead of `extraPackages`, whose source build kept timing out on npm downloads.

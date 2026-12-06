@@ -1,9 +1,6 @@
--- Screens: the laptop on the left, an external screen (the Dell or the LG
--- ultrawide, both on HDMI-A-1) to its right. Workspaces 1-5 belong to the
+-- Screens: the laptop plus an external screen (the Dell or the LG ultrawide),
+-- left of the laptop by default. Workspaces 1-5 belong to the
 -- laptop, 6-10 to the external screen.
-
-local laptop = "eDP-1"
-local external = "HDMI-A-1"
 
 local function read(path)
     local f = io.open(path)
@@ -15,16 +12,40 @@ end
 
 -- Width/scale must be a whole number, or Hyprland rejects the scale.
 local hostname = read("/etc/hostname")
-local laptopWidth, laptopScale = 1920, 1.25
+local laptop, laptopScale, externals = "eDP-1", 1.25, { "HDMI-A-1" }
 if hostname == "janus" then
-    laptopWidth, laptopScale = 2560, 1.6
+    -- Each Framework USB-C port gives the screen a different DP-n name.
+    laptop, laptopScale = "eDP-2", 1.6
+    externals = { "DP-1", "DP-2", "DP-3", "DP-4", "HDMI-A-1" }
 end
 
--- Fixed positions: with "auto", a screen that reconnects lands after the
--- others and the order flips. The external screen starts at the laptop's
--- logical width.
+-- The connected external screen, or the first candidate when none is (or at
+-- startup, before outputs are known).
+local function connectedExternal()
+    local ok, monitors = pcall(hl.get_monitors)
+    if ok and monitors then
+        for _, m in ipairs(monitors) do
+            for _, name in ipairs(externals) do
+                if m.name == name then return name end
+            end
+        end
+    end
+    return externals[1]
+end
+local external = connectedExternal()
+
+-- Set by scripts/screen-position-menu.sh (Super + P).
+local positions = { left = "auto-left", right = "auto-right", above = "auto-up", below = "auto-down" }
+local stateDir = os.getenv("XDG_STATE_HOME") or (os.getenv("HOME") .. "/.local/state")
+local externalPosition = positions[read(stateDir .. "/hypr/external-position") or ""] or positions.left
+
+-- Plain "auto" puts a reconnecting screen after the others and flips the
+-- order; "auto-<side>" keeps the external screen on its side of the laptop
+-- whatever its size.
 hl.monitor({ output = laptop, mode = "preferred", position = "0x0", scale = laptopScale })
-hl.monitor({ output = external, mode = "preferred", position = math.floor(laptopWidth / laptopScale) .. "x0", scale = 1 })
+for _, name in ipairs(externals) do
+    hl.monitor({ output = name, mode = "preferred", position = externalPosition, scale = 1 })
+end
 -- janus-vm. Wildcard outputs are ignored by the Lua API, and without a
 -- rule Hyprland picks scale 2 here.
 hl.monitor({ output = "Virtual-1", mode = "preferred", position = "auto", scale = 1 })
@@ -42,6 +63,7 @@ end
 -- When a screen comes back, Hyprland leaves its workspaces where they went,
 -- and hyprpaper doesn't paint the new output.
 hl.on("monitor.added", function()
+    external = connectedExternal()
     local present = {}
     for _, m in ipairs(hl.get_monitors()) do
         present[m.name] = true
