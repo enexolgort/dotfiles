@@ -11,4 +11,8 @@ if [ "$(systemd-detect-virt 2>/dev/null)" = "oracle" ]; then
     exec swaylock -f
 fi
 
-exec hyprlock
+# While live or recording, OBS shows the pause scene with the mic muted until unlock.
+STREAM="$HOME/.config/hypr/scripts/obs-stream.mjs"
+"$STREAM" lock
+hyprlock
+"$STREAM" unlock

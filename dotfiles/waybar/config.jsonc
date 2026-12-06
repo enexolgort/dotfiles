@@ -8,7 +8,33 @@
     // custom/gpu needs nvtop (not installed), so it's left off the bar.
     "modules-left": ["hyprland/workspaces", "cpu", "memory", "temperature"],
     "modules-center": ["clock", "custom/weather"],
-    "modules-right": ["custom/fleet", "network", "bluetooth", "pulseaudio", "power-profiles-daemon", "battery", "tray", "custom/power"],
+    "modules-right": ["group/stream", "group/status"],
+
+    // Two pills on the right: OBS stream status, then the usual status modules.
+    "group/status": {
+        "orientation": "inherit",
+        "modules": ["custom/fleet", "network", "bluetooth", "pulseaudio", "power-profiles-daemon", "battery", "tray", "custom/power"]
+    },
+
+    // Written by hypr/scripts/obs-stream.mjs (daemon); empty, so hidden, while OBS is closed.
+    "group/stream": {
+        "orientation": "inherit",
+        "modules": ["custom/obs-live", "custom/obs-mic"]
+    },
+    "custom/obs-live": {
+        "exec": "cat \"$XDG_RUNTIME_DIR/obs-stream/live.json\" 2>/dev/null || echo '{\"text\":\"\"}'",
+        "return-type": "json",
+        "interval": 10,
+        "signal": 11,
+        "on-click": "~/.config/hypr/scripts/obs-stream.mjs live"
+    },
+    "custom/obs-mic": {
+        "exec": "cat \"$XDG_RUNTIME_DIR/obs-stream/mic.json\" 2>/dev/null || echo '{\"text\":\"\"}'",
+        "return-type": "json",
+        "interval": 10,
+        "signal": 11,
+        "on-click": "~/.config/hypr/scripts/obs-stream.mjs mic"
+    },
 
     "hyprland/workspaces": {
         "format": "{id}",

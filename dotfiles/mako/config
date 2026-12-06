@@ -22,3 +22,14 @@ border-color=#45475a
 [urgency=high]
 border-color=#f38ba8
 default-timeout=0
+
+# While live (set by hypr/scripts/obs-stream.mjs): hide everything but Twitch
+# and OBS, so DMs and mail never pop up on stream.
+[mode=stream]
+invisible=1
+
+[mode=stream app-name=Twitch]
+invisible=0
+
+[mode=stream app-name=OBS]
+invisible=0

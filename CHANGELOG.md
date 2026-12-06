@@ -17,6 +17,9 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ### Added
 
+- **desktop**: `hypr/scripts/obs-stream.mjs`, a streaming daemon started by Hyprland: waybar stream pill (live status, viewers, mic), privacy cover over the OBS screen capture while a private window has focus, mako `stream` mode that hides non-Twitch notifications while live, Twitch notifications, OBS pause scene with muted mic while locked, audio levels and end-of-stream recap for the overlay. It also posts a thank-you message in Twitch chat for follows (grouped), subs, resubs, gifted subs, bits and raids (templates in the overlay's `config.js`); bits are also notified and counted in the recap. `Super + M` mutes the mic. The waybar right side is now two pills (`group/stream`, `group/status`).
+- **desktop**: `Super + Shift + G` opens the OBS control dashboard of the overlay project in a new browser window.
+- **desktop**: `Super + G` opens a rofi menu of OBS scenes and switches the live scene through obs-websocket (`hypr/scripts/obs-scene-menu.sh`).
 - **desktop**: `Super + Shift + L` opens a rofi menu to pick how long the screen stays on when idle (1–30 min); it edits `hypridle.conf` and restarts hypridle.
 - **desktop**: `Super + P` opens a rofi menu to put the external screen left, right, above or below the laptop (`hypr/scripts/screen-position-menu.sh`). The choice is saved in `~/.local/state/hypr/external-position` and read by `monitors.lua`; waybar is restarted so its bar follows the screen.
 - **desktop**: NVIDIA Dynamic Boost (`nvidia-powerd`) on hybrid laptops (`nvidiaPrime`), so janus's GPU can take power from the CPU under load.

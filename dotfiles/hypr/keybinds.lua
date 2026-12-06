@@ -22,6 +22,12 @@ hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = 0 }))
 
 hl.bind(mainMod .. " + O", hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/opacity.sh"))
 
+-- OBS scene switcher, mic mute (state in waybar, via hypr/scripts/obs-stream.mjs)
+hl.bind(mainMod .. " + G", hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/obs-scene-menu.sh"))
+hl.bind(mainMod .. " + M", hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/obs-stream.mjs mic"))
+-- OBS control dashboard from the overlay project; OBS has no browser docks on Wayland.
+hl.bind(mainMod .. " + SHIFT + G", hl.dsp.exec_cmd(browser .. " --new-window " .. home .. "/Projects/OBS/dashboard.html"))
+
 -- Toggle waybar. Matched by command line: on NixOS the process is .waybar-wrapped.
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("sh -c 'pgrep -f \"^waybar( |$)\" >/dev/null && pkill -f \"^waybar( |$)\" || nohup waybar >/dev/null 2>&1 &'"))
 

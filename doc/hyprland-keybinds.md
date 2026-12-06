@@ -27,6 +27,25 @@ Pulled directly from the [43PR/dotfiles](https://github.com/43PR/dotfiles) `hypr
 | `Super + S` | SSH into a tailnet machine (rofi dmenu — `hypr/scripts/ssh-menu.sh`, opens in kitty) |
 | `Super + H` | Open a homelab service in the browser (rofi dmenu — `hypr/scripts/services-menu.sh`, list from Homepage on mnemosyne) |
 
+## Streaming
+| Shortcut | Action |
+|---|---|
+| `Super + G` | Switch the live OBS scene (rofi dmenu — `hypr/scripts/obs-scene-menu.sh`, via obs-websocket; needs OBS's WebSocket server on) |
+| `Super + Shift + G` | Open the OBS control dashboard (`~/Projects/OBS/dashboard.html`) in a new browser window; OBS can't dock it on Wayland |
+| `Super + M` | Mute / unmute the mic in OBS (`hypr/scripts/obs-stream.mjs mic`); state shown in waybar |
+
+`hypr/scripts/obs-stream.mjs daemon` (started by `hyprland.lua`) runs alongside OBS:
+
+- **Waybar stream pill**, between the clock and the status pill: `● LIVE` with duration and viewers (or `OFF`/`● REC`), then the mic. Click the first to start/stop the stream (asks first), the second to mute. Hidden while OBS is closed.
+- **Privacy cover**: while a private window has focus (Discord, Obsidian, FileZilla, nm-connection-editor, OBS, Claude Code, `ssh` kitty windows, Firefox private/mail/bank/Twitch-dev tabs) or rofi is open, OBS shows the `Néon · Confidentiel` source over the screen capture. The list is `PRIVATE` at the top of the script.
+- **Notifications while live**: mako's `stream` mode hides everything except Twitch and OBS; Twitch follows, subs, gifts and raids arrive as notifications.
+- **Locking** (`Super + L` or idle) while live or recording switches OBS to the pause scene with the mic muted; unlocking restores both.
+- **Overlay**: real audio levels for the equalizer, and `recap.json` (duration, peak viewers, follows, subs, raids) for the end scene.
+
+- **Phone dashboard**: serves only the overlay's `dashboard.html` and `config.js` on `127.0.0.1:4456`; `tailscale serve` (tailnet only) proxies `/control` to it and `/obs-ws` to OBS.
+
+It reads the Twitch token and writes `recap.json` in the overlay project (`$OBS_OVERLAY_DIR`, default `~/Projects/OBS`).
+
 ## Window management
 | Shortcut | Action |
 |---|---|

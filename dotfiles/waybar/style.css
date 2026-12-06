@@ -35,7 +35,7 @@ window#waybar {
 /* Module groups: three floating Mocha "pills" */
 .modules-left,
 .modules-center,
-.modules-right {
+#status {
     background-color: alpha(@base, 0.85);
     border: 1px solid alpha(@surface1, 0.8);
     border-radius: 10px;
@@ -93,6 +93,30 @@ window#waybar {
 
 #custom-weather             { color: @sapphire; }
 #custom-weather.unreachable { color: @red; }
+
+/* Stream pill (OBS): the modules carry the pill so it vanishes with OBS closed */
+#stream { margin-right: 6px; }
+#custom-obs-live,
+#custom-obs-mic {
+    background-color: alpha(@base, 0.85);
+    border-top: 1px solid alpha(@surface1, 0.8);
+    border-bottom: 1px solid alpha(@surface1, 0.8);
+    padding: 0 10px;
+}
+#custom-obs-live {
+    border-left: 1px solid alpha(@surface1, 0.8);
+    border-radius: 10px 0 0 10px;
+    color: @overlay0;
+}
+#custom-obs-mic {
+    border-right: 1px solid alpha(@surface1, 0.8);
+    border-radius: 0 10px 10px 0;
+    color: @green;
+}
+#custom-obs-live.live      { color: @crust; background-color: @red; font-weight: bold; }
+#custom-obs-live.live.warn { background-color: @peach; }
+#custom-obs-live.rec       { color: @red; }
+#custom-obs-mic.muted      { color: @crust; background-color: @red; font-weight: bold; }
 
 /* Power */
 #custom-power {
