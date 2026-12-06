@@ -152,6 +152,15 @@
     '';
   };
 
+  # The nixpkgs package ships no .desktop file, so rofi wouldn't list it.
+  xdg.desktopEntries.beeref = lib.mkIf (builtins.elem "beeref" (vars.extraPackages or [])) {
+    name = "BeeRef";
+    genericName = "Reference Image Viewer";
+    exec = "beeref %F";
+    icon = "${pkgs.beeref}/${pkgs.python3.sitePackages}/beeref/assets/logo.png";
+    categories = ["Graphics" "Viewer"];
+  };
+
   # networkmanagerapplet stays for nm-connection-editor, but its tray icon
   # duplicates waybar's network module.
   xdg.configFile."autostart/nm-applet.desktop".text = ''

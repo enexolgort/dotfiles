@@ -4,7 +4,20 @@
   lib,
   vars,
   ...
-}: {
+}: let
+  # OrcaSlicer's setup wizard (WebKitGTK) draws only a gray window with the
+  # NVIDIA driver unless the DMA-BUF renderer is off.
+  wrapped = lib.optionalAttrs vars.nvidiaEnable {
+    orca-slicer = pkgs.symlinkJoin {
+      name = "orca-slicer";
+      paths = [pkgs.orca-slicer];
+      nativeBuildInputs = [pkgs.makeWrapper];
+      postBuild = ''
+        wrapProgram $out/bin/orca-slicer --set WEBKIT_DISABLE_DMABUF_RENDERER 1
+      '';
+    };
+  };
+in {
   nix.gc = {
     automatic = true;
     dates = "weekly";
@@ -31,7 +44,7 @@
     ++ lib.optionals (vars.ytdlpEnable or false) [
       yt-dlp
     ]
-    ++ map (name: pkgs.${name}) (vars.extraPackages or []);
+    ++ map (name: wrapped.${name} or pkgs.${name}) (vars.extraPackages or []);
 
   # Claude Code (claudeEnable), the herdr desktop app (herdrEnable) and
   # Hermes Agent (hermesAgentEnable, with its uv-managed Python and Node)

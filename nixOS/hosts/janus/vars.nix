@@ -20,7 +20,7 @@
   gamingEnable = true;
   herdrEnable = true;
 
-  extraPackages = ["godot" "orca-slicer"];
+  extraPackages = ["godot" "orca-slicer" "zed-editor" "beeref"];
   # The nixpkgs build times out fetching its npm dependencies.
   flatpakApps = ["com.modrinth.ModrinthApp"];
 

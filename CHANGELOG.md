@@ -26,6 +26,7 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 ### Fixed
 
 - **janus**: `nvidiaPrime` still held placeholder bus IDs for an Intel iGPU. It now names the real AMD iGPU (`amdgpuBusId = "PCI:194:0:0"`) and the RTX 5070 (`PCI:193:0:0`).
+- **desktop**: OrcaSlicer's first-run setup wizard was a blank gray window on NVIDIA hosts. With `nvidiaEnable`, `orca-slicer` in `extraPackages` is now wrapped with `WEBKIT_DISABLE_DMABUF_RENDERER=1`.
 - **desktop**: OBS couldn't use NVENC on NVIDIA hosts ("Cannot load libnvidia-encode.so.1"): its wrapper left the driver dir out of `LD_LIBRARY_PATH`. `nvidiaEnable` hosts now get OBS built with `cudaSupport`.
 - **desktop**: double-clicking a file in Dolphin did nothing and "Open with" was empty: outside Plasma there was no `applications.menu` for KDE to list apps from. `home-desktop.nix` now provides one.
 - **desktop**: the external screen started at x=1536, inside janus's 2048-wide laptop screen. Its position now follows the laptop's width and scale.
@@ -33,6 +34,7 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ### Changed
 
+- **janus**: the Zed editor and BeeRef via `extraPackages`.
 - **janus**: laptop screen scale 1.25 → 1.6 (bigger text and UI); other hosts keep 1.25.
 - **janus**: the Modrinth App comes from Flathub through the new optional `flatpakApps` key (`common/flatpak.nix`), instead of `extraPackages`, whose source build kept timing out on npm downloads.
 
