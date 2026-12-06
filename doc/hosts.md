@@ -75,6 +75,7 @@ gamingEnable = true | false;     # Steam + Proton, see common/gaming.nix
 herdrEnable = true | false;      # optional (default false): herdr desktop app, installed by post-install.sh into ~/.local (nix-ld + graphics on)
                                  # herdr-core (hc) is installed by post-install.sh on every host, toggle or not
                                  # herdrEnable also copies dotfiles/herdr/config.toml (Catppuccin Mocha theme) to ~/.config/herdr
+                                 # and dotfiles/herdr-app (Catppuccin Mocha app theme) to ~/.config/herdr-app
 claudeEnable = true | false;     # optional (default true): Claude Code, installed by post-install.sh (claude.ai/install.sh) into ~/.local/bin, self-updating (nix-ld on)
 hermesAgentEnable = true | false; # optional (default false): Nous Research Hermes Agent, installed by post-install.sh into ~/.hermes (nix-ld on)
 vaultGardenerEnable = true | false; # optional (default false): vault-gardener: Telegram bot, web page on :3010 and weekly run (common/vault-gardener.nix); its repo goes in projectRepos

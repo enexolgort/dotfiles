@@ -91,6 +91,23 @@ if [ "$HERDR_ENABLE" = "true" ]; then
     cp -r "$REPO_ROOT/dotfiles/herdr/." "$HOME/.config/herdr/"
     echo "==> Deployed tracked herdr config to $HOME/.config/herdr"
   fi
+  # The app owns settings.json (Settings window writes it), so only the theme
+  # key is set; a theme picked in the app's theme menu still overrides it.
+  if [ -d "$REPO_ROOT/dotfiles/herdr-app" ]; then
+    HERDR_APP_DIR="$HOME/.config/herdr-app"
+    mkdir -p "$HERDR_APP_DIR"
+    cp -r "$REPO_ROOT/dotfiles/herdr-app/." "$HERDR_APP_DIR/"
+    HERDR_SETTINGS="$HERDR_APP_DIR/settings.json"
+    [ -s "$HERDR_SETTINGS" ] || echo '{}' >"$HERDR_SETTINGS"
+    tmp="$(mktemp)"
+    if jq '.theme = "catppuccin-mocha"' "$HERDR_SETTINGS" >"$tmp"; then
+      mv "$tmp" "$HERDR_SETTINGS"
+      echo "==> herdr app theme: catppuccin-mocha"
+    else
+      rm -f "$tmp"
+      echo "!! could not set the herdr app theme in $HERDR_SETTINGS"
+    fi
+  fi
   echo
 fi
 
@@ -155,7 +172,7 @@ if [ "$DESKTOP_ENABLE" = "true" ]; then
     for dir in "$DOTFILES_STAGING"/*/; do
       name="$(basename "$dir")"
       # Deployed above.
-      if [ "$name" = "doom" ] || [ "$name" = "herdr" ]; then
+      if [ "$name" = "doom" ] || [ "$name" = "herdr" ] || [ "$name" = "herdr-app" ]; then
         continue
       fi
       echo "==> Deploying tracked $name config from $dir to $HOME/.config/$name"
