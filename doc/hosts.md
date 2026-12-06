@@ -182,6 +182,8 @@ The controllers, all reachable from waybar and from a shortcut (see [hyprland-ke
 ## NVIDIA and gaming (janus)
 janus is a hybrid laptop (iGPU + RTX 5070). `common/nvidia.nix` loads the NVIDIA driver with the open kernel modules, which Blackwell cards require. When the host sets `nvidiaPrime`, it also turns on PRIME offload: the iGPU drives the screen and the NVIDIA GPU renders only what you ask it to. Leave `nvidiaPrime` out on a desktop with a single NVIDIA card.
 
+On hybrid laptops (`nvidiaPrime` set) it also runs `nvidia-powerd` (Dynamic Boost), which shifts power from the CPU to the GPU under load. The firmware still sets the ceiling: on janus the GPU only gets its full 100 W with the 240 W charger; on a 100 W USB-C charger it is capped at 50 W (`nvidia-smi -q -d POWER`, "Current Power Limit").
+
 `nvidiaPrime` in `hosts/janus/vars.nix` holds janus's bus IDs: the AMD iGPU (`amdgpuBusId`) and the RTX 5070 (`nvidiaBusId`). For another hybrid laptop, run `lspci | grep -E "VGA|3D"` and convert each address to decimal `PCI:bus:device:function`: `lspci` prints the bus in hex, so `c1:00.0` becomes `PCI:193:0:0`. Use `intelBusId` instead of `amdgpuBusId` on an Intel CPU.
 
 - Run any app on the NVIDIA GPU with `nvidia-offload <app>`, e.g. `nvidia-offload blender`.

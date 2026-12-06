@@ -18,6 +18,8 @@ lib.mkIf vars.nvidiaEnable {
     nvidiaSettings = true;
     powerManagement.enable = true;
     powerManagement.finegrained = vars ? nvidiaPrime;
+    # nvidia-powerd: laptop GPUs can borrow the CPU's power budget under load.
+    dynamicBoost.enable = vars ? nvidiaPrime;
 
     prime = lib.mkIf (vars ? nvidiaPrime) ({
         offload.enable = true;

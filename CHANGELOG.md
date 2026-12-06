@@ -17,6 +17,7 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ### Added
 
+- **desktop**: NVIDIA Dynamic Boost (`nvidia-powerd`) on hybrid laptops (`nvidiaPrime`), so janus's GPU can take power from the CPU under load.
 - **desktop**: power profiles (performance, balanced, power saver) through power-profiles-daemon, with a waybar button that cycles them.
 - **desktop**: tev, an HDR image viewer, opens `.exr` files.
 - **hosts**: janus's SSH key is in `sshAuthorizedKeys`, so herdr on janus can add any host with `hc machine add`.
