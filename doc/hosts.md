@@ -182,7 +182,7 @@ The controllers, all reachable from waybar and from a shortcut (see [hyprland-ke
 ## NVIDIA and gaming (janus)
 janus is a hybrid laptop (iGPU + RTX 5070). `common/nvidia.nix` loads the NVIDIA driver with the open kernel modules, which Blackwell cards require. When the host sets `nvidiaPrime`, it also turns on PRIME offload: the iGPU drives the screen and the NVIDIA GPU renders only what you ask it to. Leave `nvidiaPrime` out on a desktop with a single NVIDIA card.
 
-`nvidiaPrime` in `hosts/janus/vars.nix` holds **placeholder** bus IDs. Before the first rebuild, run `lspci | grep -E "VGA|3D"` on janus and convert each address to decimal `PCI:bus:device:function` (e.g. `01:00.0` → `PCI:1:0:0`). Use `amdgpuBusId` instead of `intelBusId` if the CPU is AMD.
+`nvidiaPrime` in `hosts/janus/vars.nix` holds janus's bus IDs: the AMD iGPU (`amdgpuBusId`) and the RTX 5070 (`nvidiaBusId`). For another hybrid laptop, run `lspci | grep -E "VGA|3D"` and convert each address to decimal `PCI:bus:device:function`: `lspci` prints the bus in hex, so `c1:00.0` becomes `PCI:193:0:0`. Use `intelBusId` instead of `amdgpuBusId` on an Intel CPU.
 
 - Run any app on the NVIDIA GPU with `nvidia-offload <app>`, e.g. `nvidia-offload blender`.
 - `common/gaming.nix` enables Steam with Valve's Proton built in, adds GE-Proton (`proton-ge-bin`), and enables `gamemode`. On a PRIME host, Steam starts with the offload variables set, so its games render on the NVIDIA GPU without per-game launch options. Pick GE-Proton per game under Properties → Compatibility.

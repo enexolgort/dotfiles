@@ -18,11 +18,12 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 ### Added
 
 - **desktop**: power profiles (performance, balanced, power saver) through power-profiles-daemon, with a waybar button that cycles them.
-- **hosts**: janus's SSH key is in `sshAuthorizedKeys`, so herdr on janus can add any host with `hc machine add`.
 - **desktop**: tev, an HDR image viewer, opens `.exr` files.
+- **hosts**: janus's SSH key is in `sshAuthorizedKeys`, so herdr on janus can add any host with `hc machine add`.
 
 ### Fixed
 
+- **janus**: `nvidiaPrime` still held placeholder bus IDs for an Intel iGPU. It now names the real AMD iGPU (`amdgpuBusId = "PCI:194:0:0"`) and the RTX 5070 (`PCI:193:0:0`).
 - **desktop**: double-clicking a file in Dolphin did nothing and "Open with" was empty: outside Plasma there was no `applications.menu` for KDE to list apps from. `home-desktop.nix` now provides one.
 - **desktop**: the external screen started at x=1536, inside janus's 2048-wide laptop screen. Its position now follows the laptop's width and scale.
 - **desktop**: waybar's battery module showed nothing on laptops whose battery isn't `BAT0` (janus has `BAT1`/`ACAD`). `post-install.sh` now fills in the detected battery and adapter names.

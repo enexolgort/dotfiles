@@ -24,11 +24,10 @@
   # The nixpkgs build times out fetching its npm dependencies.
   flatpakApps = ["com.modrinth.ModrinthApp"];
 
-  # Placeholders: replace with `lspci | grep -E "VGA|3D"` on janus, in
-  # PCI:bus:device:function form (decimal). Use amdgpuBusId for an AMD CPU.
+  # lspci prints bus numbers in hex (c1, c2); PRIME wants decimal.
   nvidiaPrime = {
-    intelBusId = "PCI:0:2:0";
-    nvidiaBusId = "PCI:1:0:0";
+    amdgpuBusId = "PCI:194:0:0";
+    nvidiaBusId = "PCI:193:0:0";
   };
 
   backupEnable = false;
