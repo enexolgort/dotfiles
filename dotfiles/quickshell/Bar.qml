@@ -36,6 +36,9 @@ PanelWindow {
 
         Workspaces {}
         SysStats {}
+        Dashboard {
+            screenName: bar.screen?.name ?? ""
+        }
     }
 
     Pill {

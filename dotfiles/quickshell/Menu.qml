@@ -59,6 +59,7 @@ Scope {
         if (entry?.app) {
             const a = entry.app;
             close(null);
+            Productivity.launched(a.id);
             // execute() ignores Terminal=true.
             if (a.runInTerminal)
                 Quickshell.execDetached(["kitty", "-e", ...a.command]);

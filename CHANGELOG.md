@@ -21,7 +21,7 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
   - **fleet constellation**: clicking the bar's fleet count opens a star map of the Linux tailnet hosts seen in the last week around this one. Each host glows with its Homepage health, its services orbit it as green/red moons, its link carries particles in step with its tailnet traffic (dashed when relayed), and this host breathes at its CPU load. Click a host for its services; middle-click the count for Homepage.
   - **backup heartbeat** along the bottom edge of the bar: one beat per restic snapshot over the past week, flat and red once the last one is over 26 h old. backup-health only reports the last snapshot, so `quickshell/scripts/backup-beats.sh` remembers each one; the trace fills in over the first week.
   - **stream cockpit** on `Super + Shift + G` instead of the browser dashboard (see `doc/hyprland-keybinds.md`). `obs-stream.mjs` gains a `scene` command and writes `cockpit.json` and, while the cockpit is open, `levels.json`.
-  - **wallpaper clock**: a large clock and date on the desktop layer of each screen. Its colour follows the time of day within the theme; it dims behind windows and hides under a fullscreen one.
+  - **wallpaper clock**: a large clock and date on a frosted glass pane (a blur layer rule in `hypr/rules.lua`), on the desktop layer of each screen. Its colour follows the time of day within the theme; it dims behind windows and hides under a fullscreen one.
   - **theme carousel**: `Super + T` shows one card per theme, a small desktop in its palette, and the picker takes the selected palette as you move. The old menu stays as the fallback.
   - **wallpaper carousel**: `Super + W` shows a card per wallpaper and previews the selected one full screen; Enter applies it. `wallpaper-menu.sh` gains `--list` and `--set`; the thumbnail grid stays as the fallback.
   - **now playing**: a pill in the bar's centre for any MPRIS player, with spinning cover art, a small visualiser (cava) and the cover's colour; click for the full card (cover, visualiser, seek bar, controls).
@@ -35,6 +35,7 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
   - a server or service down twice in a row sends a notification whose button opens the map on it, and its star collapses;
   - *Ask athena* sends a host's state to the local model;
   - the bar's fleet count becomes a miniature constellation.
+- **desktop**: productivity dashboard on `Super + K` and in the bar: a Pomodoro timer with focus time per day (`Super + Shift + K` starts or pauses it, the bar shows the countdown), tasks kept on the machine with optional reminders (`@18:30`), and quick access to the apps launched most from `Super + D`, recent launches weighing more.
 - **desktop**: btop follows the theme switcher (`btop/themes/palette.theme.tmpl`, reloaded with SIGUSR2).
 - **desktop**: more Quickshell widgets:
   - **workspace overview** on `Super + Tab`: live miniatures of every workspace on the screen. Click one to go there or a window to focus it, drag a window onto another workspace (or the empty one at the end) to move it, type to find a window and Enter to focus it.

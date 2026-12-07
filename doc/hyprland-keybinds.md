@@ -79,6 +79,8 @@ With an external screen plugged in, workspaces 1–5 open on the laptop and 6–
 | `Super + W` | Wallpaper carousel (`quickshell/WallpaperPicker.qml`): a card per image in `~/Pictures/Wallpapers`, the selected one previewed full screen behind them; arrows or scroll to move, Enter to apply (`hypr/scripts/wallpaper-menu.sh --set`). A thumbnail grid in the menu when the bar isn't running |
 | `Super + T` | Theme carousel (`quickshell/ThemePicker.qml`, `hypr/scripts/theme-menu.sh`): Catppuccin Mocha or Latte, Rosé Pine Main, Moon or Dawn, Tokyo Night, each card a small desktop in its palette; Enter applies it everywhere at once. A menu when the bar isn't running |
 | `Super + Tab` | Workspace overview (`quickshell/Overview.qml`): live miniatures of the screen's workspaces. Click a workspace to go there or a window to focus it; drag a window onto another workspace, or the empty one at the end, to move it; type to filter windows, Enter focuses the first match, Escape closes |
+| `Super + K` | Productivity dashboard (`quickshell/Dashboard.qml`, also the bar's checklist button): today's numbers, a Pomodoro timer (25 min focus, 5 min breaks, 15 after four) with the week's focus time, tasks (end one with `@18:30` for a reminder with Done/Snooze), and the apps you launch most from `Super + D`. Saved in `~/.local/state/quickshell/productivity.json` |
+| `Super + Shift + K` | Start/pause the focus timer (the bar's button shows the countdown) |
 | `Super + Shift + W` | Hide/show the bar (`hypr/scripts/bar.sh toggle`) |
 | `Super + Z` | Cycle keyboard layout |
 | `Super + V` | Clipboard history picker (menu) |

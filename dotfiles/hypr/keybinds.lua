@@ -19,6 +19,8 @@ hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/p
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/wallpaper-menu.sh"))
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/theme-menu.sh"))
 hl.bind(mainMod .. " + Tab", hl.dsp.exec_cmd("qs ipc call overview toggle")) -- Workspace overview
+hl.bind(mainMod .. " + K", hl.dsp.exec_cmd("qs ipc call focus toggle")) -- Productivity dashboard
+hl.bind(mainMod .. " + SHIFT + K", hl.dsp.exec_cmd("qs ipc call focus timer")) -- Start/pause the focus timer
 
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = 0 }))
 
