@@ -7,8 +7,8 @@ import Quickshell.Io
 // The tailnet's state, shared by the constellation (FleetMap.qml) and its
 // miniature in the bar (FleetDots.qml): hosts from `tailscale status`, their
 // services from Feeds.fleet, live activity (scripts/fleet-activity.sh), link
-// latency (scripts/fleet-ping.sh), recent events, and alerts when a server or
-// a service goes down. Everything polls faster while the map is open.
+// latency (scripts/fleet-ping.sh), load, memory and disks (scripts/fleet-metrics.sh),
+// recent events, and alerts when a server or a service goes down or a disk fills. Everything polls faster while the map is open.
 Singleton {
     id: fleet
 
@@ -17,6 +17,7 @@ Singleton {
     property var hosts: []              // { name, ip, online, lastSeen, direct, rate, self }
     property var activity: ({})
     property var pings: ({})            // name -> { ms, via }
+    property var metrics: ({})          // name -> { cpu, cpus, load, mem, temp, uptime, disks: [{ mount, size, used }] }
     property var events: []             // { host, icon, text, color, t }, newest first
     property var down: ({})             // name -> true while its star has collapsed
     readonly property var services: Feeds.fleet.data.services ?? []
@@ -42,7 +43,7 @@ Singleton {
         const out = [];
         if (a.ollama?.host === name && a.ollama.models.length > 0)
             out.push({ kind: "ollama", text: "Ollama: " + a.ollama.models.map(m => m.name + " (" + (m.vram / 1073741824).toFixed(1) + " GB)").join(", ")
-                + (a.ollama.used ? ", last answer " + ago(lastUse) + " ago" : ""), hot: Date.now() - lastUse < 30000 });
+                + (lastUse ? ", last answer " + ago(lastUse) + " ago" : ""), hot: Date.now() - lastUse < 30000 });
         if (a.jellyfin?.host === name)
             for (const s of a.jellyfin.sessions)
                 out.push({ kind: "stream", text: (s.paused ? "\u{f03e4} " : "\u{f040a} ") + s.title + " — " + s.user + " on " + s.device, hot: !s.paused });
@@ -214,9 +215,10 @@ Singleton {
                     return;
                 }
                 const old = fleet.lastActivity;
+                // expires_at moves on each request; a model loaded by the
+                // request (none in the last sample) counts too.
                 if (a.ollama?.used) {
-                    const used = Date.parse(a.ollama.used);
-                    if (old?.ollama?.used && a.ollama.used !== old.ollama.used) {
+                    if (old?.ollama && a.ollama.used !== old.ollama.used) {
                         fleet.lastUse = Date.now();
                         fleet.event(a.ollama.host, "\u{f06a9}", "Ollama answered", Theme.mauve);
                     }
@@ -244,6 +246,51 @@ Singleton {
         repeat: true
         triggeredOnStart: true
         onTriggered: act.running = true
+    }
+
+    // --- Load, memory, disks (node-exporter, metricsEnable hosts).
+    property var cpuPrev: ({})          // name -> { idle, total }
+    property var diskWarned: ({})       // "host:mount" -> true once over 90 %
+    Process {
+        id: met
+        command: [Run.scripts + "fleet-metrics.sh"].concat(fleet.hosts.filter(h => !h.self && h.online).map(h => h.name))
+        stdout: StdioCollector {
+            onStreamFinished: {
+                let m;
+                try {
+                    m = JSON.parse(text);
+                } catch (e) {
+                    return;
+                }
+                const prev = fleet.cpuPrev;
+                const next = {};
+                for (const name in m) {
+                    const x = m[name];
+                    const p = prev[name];
+                    const dt = p ? x.total - p.total : 0;
+                    x.cpu = dt > 0 ? Math.max(0, Math.min(1, 1 - (x.idle - p.idle) / dt)) : (fleet.metrics[name]?.cpu ?? null);
+                    next[name] = { idle: x.idle, total: x.total };
+                    for (const d of x.disks) {
+                        const key = name + ":" + d.mount;
+                        if (d.used > 0.9 && !fleet.diskWarned[key]) {
+                            fleet.diskWarned[key] = true;
+                            fleet.event(name, "\u{f02ca}", d.mount + " is " + Math.round(d.used * 100) + " % full", Theme.red);
+                        } else if (d.used < 0.85) {
+                            delete fleet.diskWarned[key];
+                        }
+                    }
+                }
+                fleet.cpuPrev = next;
+                fleet.metrics = m;
+            }
+        }
+    }
+    Timer {
+        interval: fleet.watching ? 3000 : 60000
+        running: true
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: if (fleet.hosts.length > 1) met.running = true
     }
 
     // --- Latency, only while someone looks.

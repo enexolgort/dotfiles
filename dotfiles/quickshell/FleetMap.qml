@@ -3,8 +3,8 @@
 // apart and drift; drag any node and the rest follow. State comes from
 // Fleet.qml. Links show latency (thicker is faster, dashed when relayed) and
 // traffic (particles); events travel to this host as pulses; activity rings
-// show Ollama, Jellyfin streams and downloads; a server that goes down
-// collapses. Click a host for its details and "Ask athena".
+// show Ollama, Jellyfin streams and downloads; two gauges around a star show
+// its CPU and memory (node-exporter); a server that goes down collapses. Click a host for its details and "Ask athena".
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
@@ -139,6 +139,15 @@ PopupPanel {
         const how = hh.direct ? "direct" : "relayed" + (p && p.via !== "direct" ? " via " + p.via : "");
         return how + (p?.ms != null ? ", " + Math.round(p.ms) + " ms" : "");
     }
+    function levelColor(v) {
+        return v > 0.9 ? Theme.red : v > 0.7 ? Theme.peach : v > 0.5 ? Theme.yellow : Theme.green;
+    }
+    function pct(v) {
+        return v === null || v === undefined ? "–" : Math.round(v * 100) + " %";
+    }
+    function size(b) {
+        return b >= 1e12 ? (b / 1e12).toFixed(1) + " TB" : Math.round(b / 1e9) + " GB";
+    }
     function related(id) {
         if (focus === "")
             return true;
@@ -149,8 +158,13 @@ PopupPanel {
     function askAthena(hh) {
         const svc = Fleet.servicesOf(hh.name).map(s => "- " + s.name + ": " + (s.up ? "up, " + s.latency + " ms" : "DOWN")).join("\n");
         const act = Fleet.busy(hh.name).map(b => "- " + b.text).join("\n");
+        const mt = Fleet.metrics[hh.name];
+        const load = !mt ? "" : "Load: CPU " + pct(mt.cpu) + " of " + mt.cpus + " cores (load average " + mt.load + "), memory " + pct(mt.mem)
+            + (mt.temp ? ", hottest sensor " + Math.round(mt.temp) + " °C" : "") + ", up " + Fleet.ago(Date.now() - mt.uptime * 1000) + "\n"
+            + mt.disks.map(d => "- disk " + d.mount + ": " + pct(d.used) + " of " + size(d.size)).join("\n") + "\n";
         const q = "This is the state of " + hh.name + " in my NixOS homelab, seen from my desktop over Tailscale:\n"
             + "- " + (hh.online ? "online, link " + linkText(hh) + ", traffic " + Fleet.human(hh.rate) : "offline, last seen " + Fleet.ago(hh.lastSeen) + " ago") + "\n"
+            + load
             + (svc !== "" ? "Services (Homepage checks):\n" + svc + "\n" : "")
             + (act !== "" ? "Activity:\n" + act + "\n" : "")
             + "Is anything wrong, and what should I check first? Answer briefly.";
@@ -317,6 +331,28 @@ PopupPanel {
                                 ctx.arc(sx + (px - sx) * f, sy + (py - sy) * f, 1.5 + level * 1.5, 0, 2 * Math.PI);
                                 ctx.fill();
                             }
+                        }
+
+                        // Load gauges, from the top clockwise: CPU outside, memory inside.
+                        const mt = Fleet.metrics[hh.name];
+                        if (mt && hh.online) {
+                            const gauge = (rad, v, w) => {
+                                if (v === null || v === undefined)
+                                    return;
+                                ctx.globalAlpha = rel ? 0.25 : 0.08;
+                                ctx.strokeStyle = String(Theme.overlay0);
+                                ctx.lineWidth = w;
+                                ctx.beginPath();
+                                ctx.arc(px, py, rad, 0, 2 * Math.PI);
+                                ctx.stroke();
+                                ctx.globalAlpha = rel ? 0.95 : 0.3;
+                                ctx.strokeStyle = String(map.levelColor(v));
+                                ctx.beginPath();
+                                ctx.arc(px, py, rad, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * Math.max(0.02, v));
+                                ctx.stroke();
+                            };
+                            gauge(17, mt.cpu, 2.5);
+                            gauge(13.5, mt.mem, 1.5);
                         }
 
                         // Activity around the star.
@@ -679,6 +715,74 @@ PopupPanel {
                         background: Theme.surface0
                         fontScale: 0.9
                         onLeftClicked: map.askAthena(map.focusHost)
+                    }
+                }
+                // Load, memory, disks: from its node-exporter, if it has one.
+                Flow {
+                    id: gauges
+                    readonly property var mt: map.focusHost ? Fleet.metrics[map.focusHost.name] ?? null : null
+                    visible: mt !== null
+                    width: parent.width
+                    spacing: 14
+                    component Gauge: Row {
+                        id: g
+                        required property string label
+                        required property var value
+                        property string extra: ""
+                        spacing: 6
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: g.label
+                            color: Theme.subtext0
+                            font.family: Theme.font
+                            font.pixelSize: Theme.fontSize - 2
+                        }
+                        Rectangle {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 56
+                            height: 5
+                            radius: 2.5
+                            color: Theme.surface1
+                            Rectangle {
+                                width: parent.width * Math.min(1, g.value ?? 0)
+                                height: parent.height
+                                radius: 2.5
+                                color: map.levelColor(g.value ?? 0)
+                                Behavior on width { NumberAnimation { duration: 600 } }
+                            }
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: map.pct(g.value) + (g.extra ? "  " + g.extra : "")
+                            color: Theme.text
+                            font.family: Theme.font
+                            font.pixelSize: Theme.fontSize - 2
+                        }
+                    }
+                    Gauge {
+                        label: "\u{f0ee0} CPU"
+                        value: gauges.mt?.cpu ?? null
+                        extra: gauges.mt ? "load " + gauges.mt.load : ""
+                    }
+                    Gauge {
+                        label: "\u{f035b} RAM"
+                        value: gauges.mt?.mem ?? null
+                    }
+                    Repeater {
+                        model: gauges.mt?.disks ?? []
+                        delegate: Gauge {
+                            required property var modelData
+                            label: "\u{f02ca} " + modelData.mount
+                            value: modelData.used
+                            extra: "of " + map.size(modelData.size)
+                        }
+                    }
+                    Text {
+                        text: (gauges.mt?.temp ? "\u{f050f} " + Math.round(gauges.mt.temp) + " °C   " : "")
+                            + (gauges.mt ? "\u{f0954} up " + Fleet.ago(Date.now() - gauges.mt.uptime * 1000) : "")
+                        color: (gauges.mt?.temp ?? 0) > 80 ? Theme.red : Theme.subtext0
+                        font.family: Theme.font
+                        font.pixelSize: Theme.fontSize - 2
                     }
                 }
                 Repeater {
