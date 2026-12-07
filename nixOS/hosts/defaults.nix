@@ -19,6 +19,7 @@
   mediaDir = "/data/media";
   projectsDir = "/data/projects"; # install.sh clones projectRepos here
   gitDataDir = "/var/lib/forgejo";
+  jellyfinDataDir = "/var/lib/jellyfin";
 
   sambaWorkgroup = "WORKGROUP";
 
@@ -67,6 +68,7 @@
   # flatpakApps       = [ "com.modrinth.ModrinthApp" ];  # optional, desktop hosts: Flathub app IDs
   #
   # --- Per-host, only needed if the matching *Enable above is true -------
+  # jellyfinDataDir   = "/data/media/jellyfin";           # optional, if jellyfinEnable
   # sftpDir           = "/data/sftp";                    # if sftpEnable
   # sftpPublicKeys    = [ "ssh-ed25519 ..." ];            # if sftpEnable
   # shareDir          = "/data/share";                   # if shareEnable

@@ -24,6 +24,10 @@ in {
     options = "--delete-generations +2";
   };
   nix.settings.auto-optimise-store = true;
+  # The weekly timer alone let CI builds fill mnemosyne's 24 GB root between runs.
+  nix.settings.min-free = 2 * 1024 * 1024 * 1024;
+  nix.settings.max-free = 6 * 1024 * 1024 * 1024;
+  services.journald.extraConfig = "SystemMaxUse=300M";
 
   environment.systemPackages = with pkgs;
     [

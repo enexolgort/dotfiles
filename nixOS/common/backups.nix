@@ -20,15 +20,15 @@
         vars.projectsDir
       ]
       ++ lib.optional vars.obsidianEnable "/var/lib/couchdb"
-      ++ lib.optional vars.jellyfinEnable "/var/lib/jellyfin"
+      ++ lib.optional (vars.jellyfinEnable && !lib.hasPrefix "${vars.mediaDir}/" vars.jellyfinDataDir) vars.jellyfinDataDir
       ++ lib.optional vars.dockhandEnable "/var/lib/dockhand"
       # Skipped when it already lives inside mediaDir.
       ++ lib.optional (vars.gitServerEnable && !lib.hasPrefix "${vars.mediaDir}/" vars.gitDataDir) vars.gitDataDir;
     exclude = lib.optionals vars.jellyfinEnable [
       # Regenerable and large.
-      "/var/lib/jellyfin/cache"
-      "/var/lib/jellyfin/metadata"
-      "/var/lib/jellyfin/transcodes"
+      "${vars.jellyfinDataDir}/cache"
+      "${vars.jellyfinDataDir}/metadata"
+      "${vars.jellyfinDataDir}/transcodes"
     ];
     timerConfig = {
       OnCalendar = "daily";

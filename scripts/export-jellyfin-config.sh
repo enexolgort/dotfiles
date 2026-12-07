@@ -11,7 +11,9 @@
 
 set -euo pipefail
 
-JELLYFIN_DATA_DIR="/var/lib/jellyfin"
+# The unit's WorkingDirectory is the module's dataDir (vars.jellyfinDataDir).
+JELLYFIN_DATA_DIR="$(systemctl show jellyfin -p WorkingDirectory --value)"
+JELLYFIN_DATA_DIR="${JELLYFIN_DATA_DIR:-/var/lib/jellyfin}"
 OUTPUT_DIR="./jellyfin"
 API_KEY=""
 JELLYFIN_URL="http://localhost:8096"

@@ -66,13 +66,13 @@ Once your libraries and users are set up the way you want, snapshot them into a 
 ```bash
 ./scripts/export-jellyfin-config.sh
 ```
-Grabs the raw config/database (excluding regenerable cache/metadata/transcodes), plus a plain-text `libraries.txt` listing each library's name and real path. Pass `--api-key <key>` (from Settings → API Keys → '+' in the Jellyfin dashboard) for a fuller JSON export of libraries and users too. Note: `/var/lib/jellyfin` is also now included in the restic backups if you've enabled those — this script is for a quick standalone snapshot/reference, not a replacement for the real backup.
+Grabs the raw config/database (excluding regenerable cache/metadata/transcodes), plus a plain-text `libraries.txt` listing each library's name and real path. Pass `--api-key <key>` (from Settings → API Keys → '+' in the Jellyfin dashboard) for a fuller JSON export of libraries and users too. Jellyfin's data lives in `jellyfinDataDir` (default `/var/lib/jellyfin`; on mnemosyne `/data/media/jellyfin`, on the media drive, because Jellyfin refuses to start with under 2 GiB free and the root disk is only 24 GB). When it isn't the default, `/var/lib/jellyfin` is a link to it, since Jellyfin's database stores absolute paths. The scripts find it from the running unit. It's included in the restic backups if you've enabled those — this script is for a quick standalone snapshot/reference, not a replacement for the real backup.
 
 **Restoring** a snapshot back:
 ```bash
 ./scripts/restore-jellyfin-config.sh
 ```
-Stops Jellyfin, backs up whatever's currently live (to `/var/lib/jellyfin.pre-restore.<timestamp>`, so the restore itself is undoable), restores from `./jellyfin/raw`, fixes ownership, and restarts Jellyfin. Prompts for confirmation before doing anything destructive — pass `--force` to skip that (still takes the safety backup regardless). Use `--input-dir`/`--output-dir` on the two scripts if you keep snapshots somewhere other than `./jellyfin`.
+Stops Jellyfin, backs up whatever's currently live (to `<jellyfinDataDir>.pre-restore.<timestamp>`, so the restore itself is undoable), restores from `./jellyfin/raw`, fixes ownership, and restarts Jellyfin. Prompts for confirmation before doing anything destructive — pass `--force` to skip that (still takes the safety backup regardless). Use `--input-dir`/`--output-dir` on the two scripts if you keep snapshots somewhere other than `./jellyfin`.
 
 ### Self-hosted git (Forgejo)
 Runs on `mnemosyne`. Browse to `http://mnemosyne:3000` (or `http://<tailscale-ip>:3000`) from a device in your tailnet. Log in with the `gitAdminUser`/`gitAdminPass` you set in `vars.nix` — that account already exists automatically (created declaratively on first boot), no setup wizard needed. The UI defaults to the Catppuccin Mocha (mauve) theme; the stock Forgejo themes stay selectable under Settings → Appearance. Public registration is off (`DISABLE_REGISTRATION = true`), since this is meant as your own private, tailnet-only git server, not a public one.

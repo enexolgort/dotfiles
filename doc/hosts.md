@@ -86,7 +86,7 @@ vaultGardenerSource = "http://mnemosyne:3000/<user>/Vault"; # optional: the vaul
 vaultGardenerModel = "qwen3:14b"; # optional: an Ollama model listed in aiModels
 vaultGardenerYtdlpUrl = "http://<host>:3003"; # optional: yt-dlp-API, for video details and transcripts when a YouTube link is clipped
 ```
-`common/backups.nix`'s restic paths are conditional on these too — a host with `jellyfinEnable = false` won't try backing up `/var/lib/jellyfin`, since it wouldn't exist there anyway.
+`common/backups.nix`'s restic paths are conditional on these too — a host with `jellyfinEnable = false` won't try backing up `jellyfinDataDir`, since it wouldn't exist there anyway.
 
 ## Immich (mnemosyne)
 `common/immich.nix` runs Immich 3 on `:2283`. NixOS 26.05 only has Immich 2.x, which is end-of-life and marked insecure, so the package and its matching NixOS module both come from the `nixpkgs-unstable` flake input until the 26.11 upgrade; then drop the input and the module swap. It's reachable over the tailnet only. It listens on every interface, and only `tailscale0` is trusted. It brings its own PostgreSQL and Redis, plus the machine-learning service for face recognition and smart search, which runs on the CPU. Immich's own storage (uploads, thumbnails, transcodes) is `<mediaDir>/immich` (`/data/media/immich`, `0700 immich`), so the daily restic backup covers it. Immich also dumps its database into `<library>/backups` every night, which makes the backup restorable without copying PostgreSQL's own files. `immich-server` won't start if the media drive isn't mounted, rather than filling the root disk.

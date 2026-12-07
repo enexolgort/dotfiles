@@ -6,6 +6,8 @@
   bootloader = "systemd-boot";
 
   jellyfinEnable = true;
+  # Off the 24 GB root disk; on the media drive it's covered by the mediaDir backup.
+  jellyfinDataDir = "/data/media/jellyfin";
   immichEnable = true;
   obsidianEnable = false;
   gitServerEnable = true;

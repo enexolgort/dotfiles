@@ -9,7 +9,9 @@
 
 set -euo pipefail
 
-JELLYFIN_DATA_DIR="/var/lib/jellyfin"
+# The unit's WorkingDirectory is the module's dataDir (vars.jellyfinDataDir).
+JELLYFIN_DATA_DIR="$(systemctl show jellyfin -p WorkingDirectory --value)"
+JELLYFIN_DATA_DIR="${JELLYFIN_DATA_DIR:-/var/lib/jellyfin}"
 INPUT_DIR="./jellyfin"
 FORCE=false
 
@@ -52,7 +54,7 @@ fi
 echo "==> Stopping Jellyfin"
 sudo systemctl stop jellyfin
 
-SAFETY_BACKUP="/var/lib/jellyfin.pre-restore.$(date +%Y%m%d-%H%M%S)"
+SAFETY_BACKUP="$JELLYFIN_DATA_DIR.pre-restore.$(date +%Y%m%d-%H%M%S)"
 echo "==> Backing up current live state to $SAFETY_BACKUP first"
 sudo cp -r "$JELLYFIN_DATA_DIR" "$SAFETY_BACKUP"
 echo "    (if anything goes wrong, restore it with: sudo systemctl stop jellyfin && sudo rm -rf $JELLYFIN_DATA_DIR && sudo mv $SAFETY_BACKUP $JELLYFIN_DATA_DIR && sudo systemctl start jellyfin)"
