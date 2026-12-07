@@ -1,5 +1,6 @@
 // A large clock drawn on the wallpaper, under every window: one per screen,
-// with the current weather (Weather.qml). The clock's colour follows the time
+// on a frosted glass pane (blurred by a layer rule in hypr/rules.lua), with
+// the current weather (Weather.qml). The clock's colour follows the time
 // of day within the current theme; both dim behind windows and stop under a
 // fullscreen one. Clicks go through.
 pragma ComponentBehavior: Bound
@@ -59,6 +60,32 @@ Variants {
                 height: time.implicitHeight + date.implicitHeight + 24
                 opacity: desk.fullscreen ? 0 : desk.busy ? 0.3 : 1
                 Behavior on opacity { NumberAnimation { duration: 600; easing.type: Easing.InOutQuad } }
+
+                // Frosted glass: the tint must stay above the layer rule's
+                // ignore_alpha (0.3) for Hyprland to blur behind it.
+                Rectangle {
+                    id: pane
+                    anchors.fill: parent
+                    anchors.leftMargin: -40
+                    anchors.rightMargin: -40
+                    anchors.topMargin: -18
+                    anchors.bottomMargin: -30
+                    radius: 28
+                    color: Qt.alpha(Theme.base, 0.42)
+                    border.width: 1
+                    border.color: Qt.alpha("white", 0.28)
+                    // Light catching the top edge.
+                    Rectangle {
+                        anchors.fill: parent
+                        anchors.margins: 1
+                        radius: parent.radius - 1
+                        gradient: Gradient {
+                            GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.16) }
+                            GradientStop { position: 0.35; color: Qt.rgba(1, 1, 1, 0.03) }
+                            GradientStop { position: 1; color: Qt.rgba(1, 1, 1, 0) }
+                        }
+                    }
+                }
 
                 // Soft shadow, so it reads on any wallpaper.
                 Text {

@@ -16,6 +16,13 @@ hl.layer_rule({
     blur = true,
     ignore_alpha = 0.15,
 })
+-- The wallpaper clock's glass pane (quickshell/Desk.qml): only the pane is
+-- opaque enough to blur, so the rest of that full-screen layer stays clear.
+hl.layer_rule({
+    match = { namespace = "quickshell-desk" },
+    blur = true,
+    ignore_alpha = 0.3,
+})
 
 -- Opacity for regular apps
 hl.window_rule({
