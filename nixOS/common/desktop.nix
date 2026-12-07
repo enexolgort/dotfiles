@@ -159,7 +159,12 @@ lib.mkIf vars.desktopEnable {
     mpv
     hoppscotch
     filezilla
-    blender
+    # The default build has no CUDA kernels: Cycles silently renders on the CPU.
+    (
+      if vars.nvidiaEnable
+      then blender.override {cudaSupport = true;}
+      else blender
+    )
     discord
   ];
 }

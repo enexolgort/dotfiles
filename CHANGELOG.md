@@ -43,6 +43,7 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 - **desktop**: OrcaSlicer's first-run setup wizard was a blank gray window on NVIDIA hosts. With `nvidiaEnable`, `orca-slicer` in `extraPackages` is now wrapped with `WEBKIT_DISABLE_DMABUF_RENDERER=1`.
 - **desktop**: on janus, `monitors.lua` now targets its real outputs: `eDP-2`, and the external screen on any USB-C port (`DP-1`–`DP-4`, each port gives it a different name). Before, its screen and workspace rules didn't apply there.
 - **desktop**: OBS couldn't use NVENC on NVIDIA hosts ("Cannot load libnvidia-encode.so.1"): its wrapper left the driver dir out of `LD_LIBRARY_PATH`. `nvidiaEnable` hosts now get OBS built with `cudaSupport`.
+- **desktop**: Blender's Cycles rendered on the CPU even with a GPU selected ("Neither precompiled kernels nor CUDA compiler was found, unable to use CUDA"): the nixpkgs build ships no CUDA kernels. `nvidiaEnable` hosts now get Blender built with `cudaSupport`.
 - **desktop**: double-clicking a file in Dolphin did nothing and "Open with" was empty: outside Plasma there was no `applications.menu` for KDE to list apps from. `home-desktop.nix` now provides one.
 - **desktop**: the external screen started at x=1536, inside janus's 2048-wide laptop screen. Its position now follows the laptop's width and scale.
 
