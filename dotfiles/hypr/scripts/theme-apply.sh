@@ -8,7 +8,7 @@ set -u
 
 THEMES="$HOME/.config/hypr/themes"
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}/theme"
-APPS="hypr quickshell rofi kitty"
+APPS="hypr quickshell rofi kitty btop"
 
 name="${1:-$(cat "$STATE" 2>/dev/null)}"
 name="${name:-catppuccin-mocha}"
@@ -102,6 +102,16 @@ if [ -f "$HERDR_SETTINGS" ] && command -v jq >/dev/null; then
     fi
 fi
 
+# btop writes btop.conf itself on exit, so only its theme lines change.
+BTOP_CONF="$HOME/.config/btop/btop.conf"
+if [ -f "$HOME/.config/btop/themes/palette.theme" ]; then
+    if [ -f "$BTOP_CONF" ]; then
+        sed -i 's|^color_theme = .*|color_theme = "palette"|; s|^theme_background = .*|theme_background = false|' "$BTOP_CONF"
+    else
+        printf 'color_theme = "palette"\ntheme_background = false\n' >"$BTOP_CONF"
+    fi
+fi
+
 mkdir -p "$(dirname "$STATE")"
 printf '%s\n' "$name" >"$STATE"
 
@@ -110,6 +120,8 @@ printf '%s\n' "$name" >"$STATE"
 # kitty rereads its config on SIGUSR1; NixOS wraps it (.kitty-wrapped), so
 # match the command line.
 pkill -USR1 -f '^(/[^ ]*/)?kitty( |$)'
+# btop rereads its config, theme included, on SIGUSR2.
+pkill -USR2 -x btop
 # Quickshell's own reload on file changes can run while Theme.qml.new is
 # being written and keep the old colours; this one runs after.
 qs ipc call shell reload >/dev/null 2>&1
