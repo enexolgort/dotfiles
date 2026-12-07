@@ -127,7 +127,7 @@ echo "==> Copying $NIXOS_SRC_DIR into $NIXOS_DIR"
 sudo mkdir -p "$NIXOS_DIR"
 
 # Keep real hardware-configuration.nix files over the repo's placeholders.
-# If the repo ships a real one (janus-vm), the repo wins.
+# If the repo ships a real one, the repo wins.
 HW_PLACEHOLDER_MARK="PLACEHOLDER — DO NOT USE AS-IS"
 is_placeholder() { [ -f "$1" ] && grep -q "$HW_PLACEHOLDER_MARK" "$1"; }
 

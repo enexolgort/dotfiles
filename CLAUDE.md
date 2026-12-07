@@ -9,13 +9,13 @@ Multi-host NixOS homelab config (flake) plus tracked desktop dotfiles. One repo 
 - `nixOS/common/` has one module per concern, all imported by `common/default.nix`. Every service is gated on a `vars.*Enable` toggle.
 - `nixOS/configuration.nix` (real machines) and `nixOS/wsl-configuration.nix` (NixOS-WSL) are the two bases; `targetType` picks one.
 - `nixOS/home.nix` is home-manager config shared by every host. `nixOS/home-desktop.nix` is added only when `desktopEnable = true`.
-- `dotfiles/` holds the app configs (hypr, quickshell, doom, kitty, rofi, mako…). They are **not** linked by Nix: `scripts/post-install.sh` copies them into `~/.config`.
+- `dotfiles/` holds the app configs (hypr, quickshell, doom, kitty, rofi…). They are **not** linked by Nix: `scripts/post-install.sh` copies them into `~/.config`.
 - `scripts/` holds install, post-install, health checks and Jellyfin export/restore.
 
 Note: the layout tree in `doc/overview.md` is out of date. It shows `doom/` and `hypr/` at the repo root, but they live under `dotfiles/`.
 
 ## Hosts
-`mnemosyne` (real: Jellyfin, Forgejo, SFTP, Homepage), `hermes` (WSL: Transmission, yt-dlp-API), `proteus` (WSL: second main laptop, no services), `athena` (real: Ollama + Open WebUI, n8n), `janus` (real: Hyprland desktop), `janus-vm` (VirtualBox copy of janus), `echo` (real: second Hyprland desktop, no NVIDIA).
+`mnemosyne` (real: Jellyfin, Forgejo, SFTP, Homepage), `hermes` (WSL: Transmission, yt-dlp-API), `athena` (real: Ollama + Open WebUI, n8n), `janus` (real: Hyprland desktop), `echo` (real: second Hyprland desktop, no NVIDIA).
 
 ## Commands
 ```bash

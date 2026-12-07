@@ -46,9 +46,6 @@ hl.monitor({ output = laptop, mode = "preferred", position = "0x0", scale = lapt
 for _, name in ipairs(externals) do
     hl.monitor({ output = name, mode = "preferred", position = externalPosition, scale = 1 })
 end
--- janus-vm. Wildcard outputs are ignored by the Lua API, and without a
--- rule Hyprland picks scale 2 here.
-hl.monitor({ output = "Virtual-1", mode = "preferred", position = "auto", scale = 1 })
 
 local function home(ws)
     return ws <= 5 and laptop or external

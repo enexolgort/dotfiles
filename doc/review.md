@@ -18,7 +18,7 @@
 - **Why incomplete:** Initial stub written but needs proper desktop compose (hyprland + wlogout integration, power menu scripts included in sessions).
 
 ### 3. `wsl-configuration.nix` missing entirely  
-- Referenced by flake.nix on line 57 for WSL targets; currently non-existent causing build failure when building janus-vm or any WSL host target.
+- Referenced by flake.nix on line 57 for WSL targets; currently non-existent causing build failure when building any WSL host target.
 - **Needed:** Base WSL package set, XWayland enablement, common tools (zsh/fzf/ripgrep), user account setup for non-NixOS laptop environment.
 
 ### 4. `treefmt.nix` missing  
