@@ -23,6 +23,12 @@ hl.layer_rule({
     blur = true,
     ignore_alpha = 0.3,
 })
+-- Sticky notes on the wallpaper (quickshell/Notes.qml), frosted the same way.
+hl.layer_rule({
+    match = { namespace = "quickshell-notes" },
+    blur = true,
+    ignore_alpha = 0.3,
+})
 
 -- Opacity for regular apps
 hl.window_rule({
