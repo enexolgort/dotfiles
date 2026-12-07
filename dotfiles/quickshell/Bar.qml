@@ -85,17 +85,22 @@ PanelWindow {
             BarButton {
                 id: fleetButton
                 visible: Feeds.fleet.text !== ""
-                text: Feeds.fleet.text
-                color: Feeds.fleet.hasClass("ok") ? Theme.green
-                     : Feeds.fleet.hasClass("degraded") ? Theme.peach : Theme.red
-                tooltip: fleetMap.open ? "" : Feeds.fleet.tooltip + "\n\nClick: constellation · Middle-click: Homepage · Right-click: refresh"
+                implicitWidth: fleetDots.implicitWidth + 12
+                tooltip: fleetMap.open ? "" : Feeds.fleet.text + " services up\n\n" + Feeds.fleet.tooltip + "\n\nClick: constellation · Middle-click: Homepage · Right-click: refresh"
                 onLeftClicked: fleetMap.open = !fleetMap.open
                 onMiddleClicked: Run.sh("xdg-open http://mnemosyne:8082")
                 onRightClicked: Feeds.fleet.refresh()
 
+                FleetDots {
+                    id: fleetDots
+                    anchors.centerIn: parent
+                    scale: fleetButton.containsMouse ? 1.12 : 1
+                    Behavior on scale { NumberAnimation { duration: Theme.anim; easing.type: Easing.OutBack } }
+                }
                 FleetMap {
                     id: fleetMap
                     target: fleetButton
+                    screenName: bar.screen?.name ?? ""
                 }
             }
             NetworkWidget {}

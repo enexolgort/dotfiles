@@ -141,12 +141,12 @@ Scope {
                         model: card.n.actions.filter(a => a.identifier !== "default")
                         delegate: BarButton {
                             required property NotificationAction modelData
-                            text: modelData.text
+                            text: modelData?.text ?? ""
                             implicitHeight: 24
                             color: Theme.text
                             background: Theme.surface0
                             fontScale: 0.9
-                            onLeftClicked: modelData.invoke()
+                            onLeftClicked: modelData?.invoke()
                         }
                     }
                 }

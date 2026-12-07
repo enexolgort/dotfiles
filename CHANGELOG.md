@@ -27,6 +27,15 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
   - **now playing**: a pill in the bar's centre for any MPRIS player, with spinning cover art, a small visualiser (cava) and the cover's colour; click for the full card (cover, visualiser, seek bar, controls).
   - **Ask athena** on `Super + I` / `Super + Shift + I` (see `doc/hyprland-keybinds.md`). Added to the OBS privacy cover.
   - **vault inbox**: a sprout with a count in the bar while vault-gardener waits for you; its popup accepts or rejects run groups and request previews.
+- **desktop**: the fleet constellation grows (`quickshell/Fleet.qml`, `scripts/fleet-activity.sh`, `scripts/fleet-ping.sh`):
+  - hosts and their services float as a graph like Obsidian's, and can be dragged;
+  - link width and label show `tailscale ping` latency;
+  - rings show live activity: Ollama models on athena, Jellyfin streams on mnemosyne, Transmission downloads on hermes;
+  - events (backup snapshot, Ollama answer, playback start, finished download, host or service down/up) pulse into this host and are listed under the map;
+  - a server or service down twice in a row sends a notification whose button opens the map on it, and its star collapses;
+  - *Ask athena* sends a host's state to the local model;
+  - the bar's fleet count becomes a miniature constellation.
+- **desktop**: btop follows the theme switcher (`btop/themes/palette.theme.tmpl`, reloaded with SIGUSR2).
 - **desktop**: more Quickshell widgets:
   - **workspace overview** on `Super + Tab`: live miniatures of every workspace on the screen. Click one to go there or a window to focus it, drag a window onto another workspace (or the empty one at the end) to move it, type to find a window and Enter to focus it.
   - **notification center** replaces mako: themed popups with a countdown that pauses on hover, action buttons, an animated card for Twitch alerts, and a drawer from the bar's bell with the history grouped by app, do not disturb (right-click the bell) and clear. While live, only Twitch and OBS pop up; the rest wait in the drawer.

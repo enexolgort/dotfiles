@@ -118,7 +118,7 @@ The bar is a Quickshell config in `dotfiles/quickshell/` (QML), started by `hypr
 | Clock | Month calendar (arrows or scroll change month) | — | — |
 | Weather (wttr.in) | Full forecast in kitty | Refresh | — |
 | OBS live / mic | Start/stop stream · mute | Switch scene | — |
-| Fleet | Constellation map of the tailnet (middle-click: Homepage) | Refresh | — |
+| Fleet (miniature constellation: a dot per host, blinking red when a server is down) | Constellation: hosts and services float like Obsidian's graph and can be dragged; link width and label give the latency (dashed: relayed), particles the traffic; rings show Ollama models, Jellyfin streams and downloads; events pulse into this host. Click a host for details and *Ask athena* (middle-click: Homepage) | Refresh | — |
 | Jellyfin (film) | Continue watching / Recently added; a poster opens it in Jellyfin. Needs `~/.config/quickshell/jellyfin.json`: `{"url": "http://mnemosyne:8096", "apiKey": "…", "user": "…"}` (key from Dashboard › API Keys) | Jellyfin web | — |
 | Bell | Notification drawer | Do not disturb | — |
 | Network | WiFi picker | `nm-connection-editor` | — |
