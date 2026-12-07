@@ -17,6 +17,7 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ### Added
 
+- **homepage**: an *OBS* tile, in a new janus group, links the overlay project's stream control panel through janus's `tailscale serve` (`homepageObsUrl` in mnemosyne's vars); its dot is green while the obs-stream service serves it. It also shows up in `Super + H`.
 - **desktop**: every Rosé Pine flavour in the theme switcher: Main (as before), Moon and Dawn (light), each with its GTK theme, Doom theme and herdr app theme.
 - **desktop**: Catppuccin Latte, a light theme, in the theme switcher. Themes now also set the GTK/KDE icon themes and the light/dark preference that libadwaita apps follow, and Catppuccin's Doom flavour.
 - **desktop**: Quickshell app launcher (`Super + D`, in `quickshell/Menu.qml`): installed apps with their icons, searched by name, description or keyword, best matches first. rofi stays as the fallback when the bar isn't running.

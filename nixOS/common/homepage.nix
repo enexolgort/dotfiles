@@ -139,6 +139,10 @@ in
             style = "row";
             columns = 3;
           };
+          janus = {
+            style = "row";
+            columns = 3;
+          };
         };
       };
 
@@ -162,145 +166,161 @@ in
         }
       ];
 
-      services = [
-        {
-          mnemosyne = [
-            (tile {
-              name = "Jellyfin";
-              host = "mnemosyne";
-              port = 8096;
-              description = "Media server";
-              icon = "jellyfin.png";
-            })
-            (tile {
-              name = "Immich";
-              host = "mnemosyne";
-              port = 2283;
-              description = "Photos and videos";
-              icon = "immich.png";
-            })
-            (tile {
-              name = "Torrent UI";
-              host = "mnemosyne";
-              port = 4173;
-              description = "transmission-webUi";
-              icon = "transmission.png";
-            })
-            (tile {
-              name = "Video UI";
-              host = "mnemosyne";
-              port = 4174;
-              description = "yt-dlp-webUi";
-              icon = "si-youtube";
-            })
-            (tile {
-              name = "Forgejo";
-              host = "mnemosyne";
-              port = 3000;
-              description = "Git server";
-              icon = "forgejo.png";
-            })
-            (tile {
-              name = "Git Dashboard";
-              host = "mnemosyne";
-              port = 3004;
-              description = "Forgejo git activity";
-              icon = "si-git";
-              path = "/";
-              monitorPath = "/health";
-            })
-            (tile {
-              name = "Backups";
-              host = "mnemosyne";
-              port = 3005;
-              description = "restic backup health";
-              icon = "mdi-backup-restore";
-              path = "/api/status";
-              monitorPath = "/health";
-              widget = backupWidget;
-            })
-            (tile {
-              name = "Dockhand";
-              host = "mnemosyne";
-              port = 3006;
-              description = "Docker management";
-              icon = "dockhand.png";
-            })
+      services =
+        [
+          {
+            mnemosyne = [
+              (tile {
+                name = "Jellyfin";
+                host = "mnemosyne";
+                port = 8096;
+                description = "Media server";
+                icon = "jellyfin.png";
+              })
+              (tile {
+                name = "Immich";
+                host = "mnemosyne";
+                port = 2283;
+                description = "Photos and videos";
+                icon = "immich.png";
+              })
+              (tile {
+                name = "Torrent UI";
+                host = "mnemosyne";
+                port = 4173;
+                description = "transmission-webUi";
+                icon = "transmission.png";
+              })
+              (tile {
+                name = "Video UI";
+                host = "mnemosyne";
+                port = 4174;
+                description = "yt-dlp-webUi";
+                icon = "si-youtube";
+              })
+              (tile {
+                name = "Forgejo";
+                host = "mnemosyne";
+                port = 3000;
+                description = "Git server";
+                icon = "forgejo.png";
+              })
+              (tile {
+                name = "Git Dashboard";
+                host = "mnemosyne";
+                port = 3004;
+                description = "Forgejo git activity";
+                icon = "si-git";
+                path = "/";
+                monitorPath = "/health";
+              })
+              (tile {
+                name = "Backups";
+                host = "mnemosyne";
+                port = 3005;
+                description = "restic backup health";
+                icon = "mdi-backup-restore";
+                path = "/api/status";
+                monitorPath = "/health";
+                widget = backupWidget;
+              })
+              (tile {
+                name = "Dockhand";
+                host = "mnemosyne";
+                port = 3006;
+                description = "Docker management";
+                icon = "dockhand.png";
+              })
+            ];
+          }
+          {
+            hermes = [
+              (tile {
+                name = "transmission-API";
+                host = "hermes";
+                port = 3002;
+                description = "API + SFTP push";
+                icon = "transmission.png";
+                path = "/";
+                monitorPath = "/health";
+              })
+              (tile {
+                name = "Transmission";
+                host = "hermes";
+                port = 9091;
+                description = "Daemon web UI / RPC";
+                icon = "transmission.png";
+                path = "/transmission/web/";
+              })
+              (tile {
+                name = "yt-dlp-API";
+                host = "hermes";
+                port = 3003;
+                description = "Video downloads + SFTP push";
+                icon = "si-youtube";
+                path = "/";
+                monitorPath = "/health";
+              })
+            ];
+          }
+          {
+            athena = [
+              (tile {
+                name = "Open WebUI";
+                host = "athena";
+                port = 8080;
+                description = "Chat with local models";
+                icon = "open-webui.png";
+              })
+              (tile {
+                name = "Ollama";
+                host = "athena";
+                port = 11434;
+                description = "Model runner API";
+                icon = "ollama.png";
+              })
+              (tile {
+                name = "n8n";
+                host = "athena";
+                port = 5678;
+                description = "Workflow automation";
+                icon = "n8n.png";
+              })
+              (tile {
+                name = "AI usage";
+                host = "athena";
+                port = 3007;
+                description = "Open WebUI token usage";
+                icon = "mdi-chart-bar";
+                monitorPath = "/health";
+                widget = usageWidget;
+              })
+              (tile {
+                name = "Vault gardener";
+                host = "athena";
+                port = 3010;
+                description = "Tends the vault; review and requests";
+                icon = "mdi-sprout";
+                widget = gardenerWidget;
+              })
+            ];
+          }
+        ]
+        # The overlay project's OBS dashboard, behind janus's `tailscale serve`
+        # (HTTPS on the MagicDNS name), so it has no host:port tile. The dot is
+        # green only while obs-stream serves it.
+        ++ lib.optional (vars ? homepageObsUrl) {
+          janus = [
+            {
+              OBS = {
+                icon = "obs-studio.png";
+                description = "Stream control panel";
+                href = vars.homepageObsUrl;
+                siteMonitor = vars.homepageObsUrl;
+              };
+            }
           ];
-        }
-        {
-          hermes = [
-            (tile {
-              name = "transmission-API";
-              host = "hermes";
-              port = 3002;
-              description = "API + SFTP push";
-              icon = "transmission.png";
-              path = "/";
-              monitorPath = "/health";
-            })
-            (tile {
-              name = "Transmission";
-              host = "hermes";
-              port = 9091;
-              description = "Daemon web UI / RPC";
-              icon = "transmission.png";
-              path = "/transmission/web/";
-            })
-            (tile {
-              name = "yt-dlp-API";
-              host = "hermes";
-              port = 3003;
-              description = "Video downloads + SFTP push";
-              icon = "si-youtube";
-              path = "/";
-              monitorPath = "/health";
-            })
-          ];
-        }
-        {
-          athena = [
-            (tile {
-              name = "Open WebUI";
-              host = "athena";
-              port = 8080;
-              description = "Chat with local models";
-              icon = "open-webui.png";
-            })
-            (tile {
-              name = "Ollama";
-              host = "athena";
-              port = 11434;
-              description = "Model runner API";
-              icon = "ollama.png";
-            })
-            (tile {
-              name = "n8n";
-              host = "athena";
-              port = 5678;
-              description = "Workflow automation";
-              icon = "n8n.png";
-            })
-            (tile {
-              name = "AI usage";
-              host = "athena";
-              port = 3007;
-              description = "Open WebUI token usage";
-              icon = "mdi-chart-bar";
-              monitorPath = "/health";
-              widget = usageWidget;
-            })
-            (tile {
-              name = "Vault gardener";
-              host = "athena";
-              port = 3010;
-              description = "Tends the vault; review and requests";
-              icon = "mdi-sprout";
-              widget = gardenerWidget;
-            })
-          ];
-        }
-      ];
+        };
     };
 
     systemd.services.homepage-dashboard = {

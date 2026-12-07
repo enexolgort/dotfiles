@@ -13,6 +13,7 @@
   sftpEnable = true;
   n8nEnable = false;
   homepageEnable = true;
+  homepageObsUrl = "https://janus.tailf126c6.ts.net/control/dashboard.html";
   dockhandEnable = true;
   desktopEnable = false;
   nvidiaEnable = false;

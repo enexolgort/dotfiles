@@ -31,7 +31,7 @@ Pulled directly from the [43PR/dotfiles](https://github.com/43PR/dotfiles) `hypr
 | Shortcut | Action |
 |---|---|
 | `Super + G` | Switch the live OBS scene (menu — `hypr/scripts/obs-scene-menu.sh`, via obs-websocket; needs OBS's WebSocket server on) |
-| `Super + Shift + G` | Open the OBS control dashboard (`~/Projects/OBS/dashboard.html`) in a new browser window; OBS can't dock it on Wayland |
+| `Super + Shift + G` | Open the OBS control dashboard (`~/Projects/OBS/dashboard.html`) in a new browser window; OBS can't dock it on Wayland. It is also the *OBS* tile on mnemosyne's Homepage (and in `Super + H`), through janus's `tailscale serve` (`homepageObsUrl`) |
 | `Super + M` | Mute / unmute the mic in OBS (`hypr/scripts/obs-stream.mjs mic`); state shown in the bar |
 
 `hypr/scripts/obs-stream.mjs daemon` (started by `hyprland.lua`) runs alongside OBS:

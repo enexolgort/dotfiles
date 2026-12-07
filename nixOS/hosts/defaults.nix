@@ -81,6 +81,7 @@
   # n8nCatppuccin     = true;                         # optional, if n8nEnable: Catppuccin Mocha dark theme
   # n8nCommunityNodes = [ "n8n-nodes-forgejo@0.2.0" ];  # optional, if n8nEnable: pinned community node packages
   # n8nPublicUrl      = "https://<host>.<tailnet>.ts.net/";  # optional, if n8nEnable: WEBHOOK_URL + Tailscale Funnel on /webhook only
+  # homepageObsUrl    = "https://janus.<tailnet>.ts.net/control/dashboard.html";  # optional, if homepageEnable: OBS control panel tile
   # vaultGardenerSchedule = "Mon *-*-* 07:00:00";  # optional, systemd OnCalendar for the weekly run
   # vaultGardenerSource   = "http://mnemosyne:3000/<user>/Vault";  # optional, the vault repo
   # vaultGardenerModel    = "qwen3:14b";  # optional, an Ollama model in aiModels

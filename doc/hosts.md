@@ -68,6 +68,7 @@ aiEnable = true | false;         # Ollama + Open WebUI, see common/ai.nix
 sftpEnable = true | false;       # chrooted upload account, see common/sftp.nix
 n8nEnable = true | false;        # workflow automation, see common/n8n.nix
 homepageEnable = true | false;   # fleet dashboard on :8082, see common/homepage.nix
+# homepageObsUrl = "https://janus.<tailnet>.ts.net/control/dashboard.html";  # optional: OBS control panel tile in a janus group
 dockhandEnable = true | false;   # Dockhand Docker UI on :3006, see common/dockhand.nix
 desktopEnable = true | false;    # Hyprland desktop, see common/desktop.nix + home-desktop.nix
 nvidiaEnable = true | false;     # NVIDIA driver, see common/nvidia.nix
