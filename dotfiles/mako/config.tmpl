@@ -1,10 +1,10 @@
-# Reload with `makoctl reload`.
+# Reload with `makoctl reload`. Template: hypr/scripts/theme-apply.sh fills the colour slots from the current theme.
 
 font=JetBrainsMono Nerd Font 10
-background-color=#1e1e2e
-text-color=#cdd6f4
-border-color=#cba6f7
-progress-color=over #313244
+background-color={{base}}
+text-color={{text}}
+border-color={{mauve}}
+progress-color=over {{surface0}}
 border-size=2
 border-radius=10
 padding=12
@@ -17,10 +17,10 @@ max-icon-size=48
 anchor=top-right
 
 [urgency=low]
-border-color=#45475a
+border-color={{surface1}}
 
 [urgency=high]
-border-color=#f38ba8
+border-color={{red}}
 default-timeout=0
 
 # While live (set by hypr/scripts/obs-stream.mjs): hide everything but Twitch

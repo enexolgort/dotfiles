@@ -1,22 +1,22 @@
 # Docs: https://wiki.hypr.land/Hypr-Ecosystem/hyprlock/
 # `#` starts a comment, so pango colours are written `##rrggbb`.
 
-# --- Catppuccin Mocha ----------------------------------------------------
-$base     = rgb(1e1e2e)
-$mantle   = rgb(181825)
-$crust    = rgb(11111b)
-$surface0 = rgb(313244)
-$surface1 = rgb(45475a)
-$overlay0 = rgb(6c7086)
-$subtext0 = rgb(a6adc8)
-$text     = rgb(cdd6f4)
-$mauve    = rgb(cba6f7)
-$lavender = rgb(b4befe)
-$blue     = rgb(89b4fa)
-$green    = rgb(a6e3a1)
-$yellow   = rgb(f9e2af)
-$peach    = rgb(fab387)
-$red      = rgb(f38ba8)
+# --- Colours. Template: hypr/scripts/theme-apply.sh fills the colour slots from the current theme.
+$base     = rgb({{base:hex}})
+$mantle   = rgb({{mantle:hex}})
+$crust    = rgb({{crust:hex}})
+$surface0 = rgb({{surface0:hex}})
+$surface1 = rgb({{surface1:hex}})
+$overlay0 = rgb({{overlay0:hex}})
+$subtext0 = rgb({{subtext0:hex}})
+$text     = rgb({{text:hex}})
+$mauve    = rgb({{mauve:hex}})
+$lavender = rgb({{lavender:hex}})
+$blue     = rgb({{blue:hex}})
+$green    = rgb({{green:hex}})
+$yellow   = rgb({{yellow:hex}})
+$peach    = rgb({{peach:hex}})
+$red      = rgb({{red:hex}})
 
 $font = JetBrainsMono Nerd Font
 
@@ -84,8 +84,8 @@ input-field {
 
     font_family = $font
     fade_on_empty = false
-    placeholder_text = <span foreground="##a6adc8">󰌾  <i>$USER</i></span>
-    fail_text = <span foreground="##f38ba8">$PAMFAIL$FPRINTFAIL</span>
+    placeholder_text = <span foreground="#{{subtext0}}">󰌾  <i>$USER</i></span>
+    fail_text = <span foreground="#{{red}}">$PAMFAIL$FPRINTFAIL</span>
 
     dots_size = 0.22
     dots_spacing = 0.3
@@ -111,7 +111,7 @@ label {
 # Keyboard layout — click to cycle layouts
 label {
     monitor =
-    text = <span foreground="##6c7086">󰌌  </span>$LAYOUT
+    text = <span foreground="#{{overlay0}}">󰌌  </span>$LAYOUT
     color = $subtext0
     font_size = 13
     font_family = $font

@@ -13,19 +13,10 @@ configuration {
 /* Otherwise rofi 2.0 layers this over its light default theme. */
 @theme "/dev/null"
 
-* {
-    base:     #1e1e2e;
-    mantle:   #181825;
-    crust:    #11111b;
-    surface0: #313244;
-    surface1: #45475a;
-    overlay0: #6c7086;
-    subtext0: #a6adc8;
-    text:     #cdd6f4;
-    mauve:    #cba6f7;
-    lavender: #b4befe;
-    red:      #f38ba8;
+/* Theme colours (hypr/scripts/theme-apply.sh writes colors.rasi). */
+@import "colors.rasi"
 
+* {
     background-color: transparent;
     text-color:       @text;
     margin:  0;

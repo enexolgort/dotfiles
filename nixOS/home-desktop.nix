@@ -1,12 +1,24 @@
 # home-manager config for desktopEnable hosts.
 {
-  config,
   pkgs,
   lib,
   vars,
   ...
 }: {
-  home.packages = [pkgs.curl]; # waybar fleet-status.sh
+  home.packages = [
+    pkgs.curl # quickshell/scripts/fleet-status.sh
+    # GTK themes for hypr/themes/*.theme (gtk_theme).
+    (pkgs.catppuccin-gtk.override {
+      variant = "mocha";
+      accents = ["mauve"];
+    })
+    (pkgs.catppuccin-gtk.override {
+      variant = "latte";
+      accents = ["mauve"];
+    })
+    pkgs.rose-pine-gtk-theme
+    pkgs.tokyonight-gtk-theme
+  ];
 
   # Only ships in 32/48/64/96/128 px; other sizes get blurry.
   home.pointerCursor = {
@@ -17,76 +29,8 @@
     x11.enable = true;
   };
 
-  # Catppuccin Mocha for Qt/KDE apps. Outside Plasma, KDE apps read colours
-  # only from these [Colors:*] groups.
-  xdg.configFile."kdeglobals".text = let
-    base = "30,30,46";
-    mantle = "24,24,37";
-    crust = "17,17,27";
-    surface0 = "49,50,68";
-    surface1 = "69,71,90";
-    overlay0 = "108,112,134";
-    subtext0 = "166,173,200";
-    text = "205,214,244";
-    mauve = "203,166,247";
-    lavender = "180,190,254";
-    blue = "137,180,250";
-    red = "243,139,168";
-    yellow = "249,226,175";
-    green = "166,227,161";
-    group = name: bg: alt: fg: ''
-      [Colors:${name}]
-      BackgroundNormal=${bg}
-      BackgroundAlternate=${alt}
-      ForegroundNormal=${fg}
-      ForegroundInactive=${subtext0}
-      ForegroundActive=${mauve}
-      ForegroundLink=${blue}
-      ForegroundVisited=${lavender}
-      ForegroundNegative=${red}
-      ForegroundNeutral=${yellow}
-      ForegroundPositive=${green}
-      DecorationFocus=${mauve}
-      DecorationHover=${lavender}
-    '';
-  in
-    ''
-      [General]
-      ColorScheme=CatppuccinMochaMauve
-      AccentColor=${mauve}
-      TerminalApplication=kitty
-      TerminalService=kitty.desktop
-
-      [Icons]
-      Theme=breeze-dark
-
-      [KDE]
-      contrast=4
-    ''
-    + group "Window" base mantle text
-    + group "View" base mantle text
-    + group "Button" surface0 surface1 text
-    + group "Header" mantle crust text
-    + group "Tooltip" mantle crust text
-    + group "Complementary" crust mantle text
-    + group "Selection" mauve lavender crust
-    + ''
-      [WM]
-      activeBackground=${mantle}
-      activeForeground=${text}
-      inactiveBackground=${crust}
-      inactiveForeground=${overlay0}
-    '';
-
   gtk = {
     enable = true;
-    theme = {
-      name = "catppuccin-mocha-mauve-standard";
-      package = pkgs.catppuccin-gtk.override {
-        variant = "mocha";
-        accents = ["mauve"];
-      };
-    };
     iconTheme = {
       name = "Papirus-Dark";
       package = pkgs.catppuccin-papirus-folders.override {
@@ -96,12 +40,14 @@
     };
     gtk3.extraConfig.gtk-application-prefer-dark-theme = 1;
     gtk4.extraConfig.gtk-application-prefer-dark-theme = 1;
+    # No theme here: hypr/scripts/theme-apply.sh sets it (gsettings, and
+    # gtk-4.0/gtk.css), as it does ~/.config/kdeglobals for Qt/KDE apps.
     # home-manager warns until this is set explicitly.
-    gtk4.theme = config.gtk.theme;
+    gtk4.theme = null;
   };
   # libadwaita/GTK4 apps ignore GTK themes but follow this dark preference.
   dconf.settings."org/gnome/desktop/interface".color-scheme = "prefer-dark";
-  # Waybar's bluetooth module replaces blueman's tray icon.
+  # The bar's bluetooth module replaces blueman's tray icon.
   dconf.settings."org/blueman/general".plugin-list = ["!StatusNotifierItem"];
 
   # force: apps rewrite mimeapps.list, which would otherwise break activation.
@@ -162,7 +108,7 @@
   };
 
   # networkmanagerapplet stays for nm-connection-editor, but its tray icon
-  # duplicates waybar's network module.
+  # duplicates the bar's network module.
   xdg.configFile."autostart/nm-applet.desktop".text = ''
     [Desktop Entry]
     Type=Application

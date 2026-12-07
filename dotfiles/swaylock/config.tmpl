@@ -1,5 +1,5 @@
 # swaylock-effects, used in VirtualBox instead of hyprlock (hypr/scripts/lock.sh).
-# Colours are RRGGBB[AA], no '#'.
+# Colours are RRGGBB[AA], no '#'. Template: hypr/scripts/theme-apply.sh fills the colour slots from the current theme.
 
 # --- Behaviour ---------------------------------------------------------------
 ignore-empty-password
@@ -8,11 +8,11 @@ indicator-caps-lock
 show-keyboard-layout
 daemonize
 
-# --- Background: blurred screenshot of the desktop (CPU), Mocha base fallback --
+# --- Background: blurred screenshot of the desktop (CPU), theme base fallback --
 screenshots
 effect-blur=7x4
 effect-vignette=0.4:0.8
-color=1e1e2e
+color={{base:hex}}
 fade-in=0.2
 
 # --- Clock inside the ring ----------------------------------------------------
@@ -26,30 +26,30 @@ indicator-radius=110
 indicator-thickness=8
 
 # --- Ring ---------------------------------------------------------------------
-ring-color=cba6f7
-ring-clear-color=f5e0dc
-ring-caps-lock-color=f9e2af
-ring-ver-color=fab387
-ring-wrong-color=f38ba8
-key-hl-color=b4befe
-bs-hl-color=f5e0dc
-caps-lock-key-hl-color=a6e3a1
-caps-lock-bs-hl-color=f5e0dc
+ring-color={{mauve:hex}}
+ring-clear-color={{rosewater:hex}}
+ring-caps-lock-color={{yellow:hex}}
+ring-ver-color={{peach:hex}}
+ring-wrong-color={{red:hex}}
+key-hl-color={{lavender:hex}}
+bs-hl-color={{rosewater:hex}}
+caps-lock-key-hl-color={{green:hex}}
+caps-lock-bs-hl-color={{rosewater:hex}}
 
-# --- Inside (Mocha surface, slightly transparent) --------------------------------
-inside-color=1e1e2ecc
-inside-clear-color=1e1e2ecc
-inside-caps-lock-color=1e1e2ecc
-inside-ver-color=1e1e2ecc
-inside-wrong-color=1e1e2ecc
+# --- Inside (theme base, slightly transparent) --------------------------------
+inside-color={{base:hex}}cc
+inside-clear-color={{base:hex}}cc
+inside-caps-lock-color={{base:hex}}cc
+inside-ver-color={{base:hex}}cc
+inside-wrong-color={{base:hex}}cc
 
 # --- Text ---------------------------------------------------------------------
-text-color=cdd6f4
-text-clear-color=f5e0dc
-text-caps-lock-color=f9e2af
-text-ver-color=fab387
-text-wrong-color=f38ba8
-layout-text-color=a6adc8
+text-color={{text:hex}}
+text-clear-color={{rosewater:hex}}
+text-caps-lock-color={{yellow:hex}}
+text-ver-color={{peach:hex}}
+text-wrong-color={{red:hex}}
+layout-text-color={{subtext0:hex}}
 layout-bg-color=00000000
 layout-border-color=00000000
 
