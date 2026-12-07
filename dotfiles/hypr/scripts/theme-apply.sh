@@ -20,6 +20,9 @@ palette="$THEMES/$name.theme"
 
 get() { sed -n "s/^$1=//p" "$palette"; }
 
+# The previous theme's icon theme: see the bar's reload below.
+old_icons="$(sed -n 's/^kde_icons=//p' "$THEMES/$(cat "$STATE" 2>/dev/null).theme" 2>/dev/null)"
+
 # {{slot}} -> #rrggbb, {{slot:hex}} -> rrggbb, {{slot:rgb}} -> r, g, b
 sedscript="$(mktemp)"
 trap 'rm -f "$sedscript"' EXIT
@@ -123,8 +126,14 @@ pkill -USR1 -f '^(/[^ ]*/)?kitty( |$)'
 # btop rereads its config, theme included, on SIGUSR2.
 pkill -USR2 -x btop
 # Quickshell's own reload on file changes can run while Theme.qml.new is
-# being written and keep the old colours; this one runs after.
-qs ipc call shell reload >/dev/null 2>&1
+# being written and keep the old colours; this one runs after. A running
+# Quickshell loses every app icon when the icon theme changes under it
+# (breeze <-> breeze-dark), so then the bar restarts instead.
+if [ -n "$old_icons" ] && [ "$old_icons" != "$(get kde_icons)" ]; then
+    "$HOME/.config/hypr/scripts/bar.sh" restart
+else
+    qs ipc call shell reload >/dev/null 2>&1
+fi
 # KDE apps reread kdeglobals on this signal (0 = palette changed).
 dbus-send --session --type=signal /KGlobalSettings org.kde.KGlobalSettings.notifyChange int32:0 int32:0 2>/dev/null
 if pgrep -x herdr-app >/dev/null; then

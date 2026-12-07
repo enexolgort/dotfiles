@@ -70,6 +70,7 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ### Fixed
 
+- **desktop**: every app in the launcher (`Super + D`), the overview and quick access lost its icon after switching between a light and a dark theme: the running bar can't follow an icon theme change (breeze ↔ breeze-dark). `theme-apply.sh` now restarts the bar when the icon theme changes, and reloads it otherwise.
 - **janus**: `nvidiaPrime` still held placeholder bus IDs for an Intel iGPU. It now names the real AMD iGPU (`amdgpuBusId = "PCI:194:0:0"`) and the RTX 5070 (`PCI:193:0:0`).
 - **desktop**: OrcaSlicer's first-run setup wizard was a blank gray window on NVIDIA hosts. With `nvidiaEnable`, `orca-slicer` in `extraPackages` is now wrapped with `WEBKIT_DISABLE_DMABUF_RENDERER=1`.
 - **desktop**: on janus, `monitors.lua` now targets its real outputs: `eDP-2`, and the external screen on any USB-C port (`DP-1`–`DP-4`, each port gives it a different name). Before, its screen and workspace rules didn't apply there.
