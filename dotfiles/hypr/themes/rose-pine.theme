@@ -1,5 +1,5 @@
 # Rosé Pine (main). It has no green: foam/pine stand in for it.
-label=Rosé Pine
+label=Rosé Pine Main
 doom_theme=doom-rose-pine
 # herdr has no Rosé Pine preset; "terminal" follows kitty's palette.
 herdr_tui=terminal

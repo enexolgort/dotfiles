@@ -1,0 +1,52 @@
+# Rosé Pine Dawn, the light flavour. surface2 sits between Dawn's
+# highlightHigh and muted, which Rosé Pine doesn't name.
+label=Rosé Pine Dawn
+doom_theme=doom-rose-pine-dawn
+# herdr has no Rosé Pine preset; "terminal" follows kitty's palette.
+herdr_tui=terminal
+herdr_app=rose-pine-dawn
+gtk_theme=rose-pine-dawn
+gtk_icons=Papirus-Light
+kde_icons=breeze
+color_scheme=prefer-light
+
+base=#faf4ed
+mantle=#fffaf3
+crust=#f2e9e1
+surface0=#dfdad9
+surface1=#cecacd
+surface2=#b8b4bf
+overlay0=#9893a5
+subtext0=#797593
+text=#575279
+rosewater=#d7827e
+pink=#d7827e
+mauve=#907aa9
+red=#b4637a
+peach=#d7827e
+yellow=#ea9d34
+green=#56949f
+teal=#56949f
+sapphire=#56949f
+blue=#286983
+lavender=#d7827e
+
+selection_fg=#575279
+selection=#dfdad9
+cursor=#cecacd
+ansi0=#f2e9e1
+ansi1=#b4637a
+ansi2=#286983
+ansi3=#ea9d34
+ansi4=#56949f
+ansi5=#907aa9
+ansi6=#d7827e
+ansi7=#575279
+ansi8=#9893a5
+ansi9=#b4637a
+ansi10=#286983
+ansi11=#ea9d34
+ansi12=#56949f
+ansi13=#907aa9
+ansi14=#d7827e
+ansi15=#575279
