@@ -1,0 +1,33 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+
+// Template: hypr/scripts/theme-apply.sh fills the colour slots from the current theme.
+Singleton {
+    readonly property color base: "{{base}}"
+    readonly property color mantle: "{{mantle}}"
+    readonly property color crust: "{{crust}}"
+    readonly property color surface0: "{{surface0}}"
+    readonly property color surface1: "{{surface1}}"
+    readonly property color surface2: "{{surface2}}"
+    readonly property color overlay0: "{{overlay0}}"
+    readonly property color subtext0: "{{subtext0}}"
+    readonly property color text: "{{text}}"
+    readonly property color rosewater: "{{rosewater}}"
+    readonly property color pink: "{{pink}}"
+    readonly property color mauve: "{{mauve}}"
+    readonly property color red: "{{red}}"
+    readonly property color peach: "{{peach}}"
+    readonly property color yellow: "{{yellow}}"
+    readonly property color green: "{{green}}"
+    readonly property color teal: "{{teal}}"
+    readonly property color sapphire: "{{sapphire}}"
+    readonly property color blue: "{{blue}}"
+    readonly property color lavender: "{{lavender}}"
+
+    readonly property string font: "JetBrainsMono Nerd Font"
+    readonly property int fontSize: 12
+    readonly property int barHeight: 32
+    readonly property int radius: 12
+    readonly property int anim: 180
+}

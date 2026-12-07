@@ -45,17 +45,17 @@ lib.mkIf vars.desktopEnable {
     package = lib.mkIf vars.nvidiaEnable (pkgs.obs-studio.override {cudaSupport = true;});
   };
 
-  # Without it, CSS-loaded SVGs (power menu icons) silently don't render.
+  # Without it, SVGs loaded from GTK CSS silently don't render.
   programs.gdk-pixbuf.modulePackages = [pkgs.librsvg];
 
   # Mount USB drives without root (Dolphin / GTK file dialogs).
   services.udisks2.enable = true;
   services.gvfs.enable = true;
 
-  # swayosd's udev rules let the user change the backlight.
-  services.udev.packages = [pkgs.swayosd];
+  # brightnessctl's udev rules let the video group change the backlight.
+  services.udev.packages = [pkgs.brightnessctl];
 
-  # "kde" makes Qt apps read ~/.config/kdeglobals (written by home-desktop.nix).
+  # "kde" makes Qt apps read ~/.config/kdeglobals (written by hypr/scripts/theme-apply.sh).
   qt = {
     enable = true;
     platformTheme = "kde";
@@ -82,7 +82,7 @@ lib.mkIf vars.desktopEnable {
   systemd.packages = [pkgs.hyprpolkitagent];
 
   services.upower.enable = true;
-  # Performance / balanced / power saver, switched from waybar or powerprofilesctl.
+  # Performance / balanced / power saver, switched from the bar or powerprofilesctl.
   services.power-profiles-daemon.enable = true;
 
   security.rtkit.enable = true;
@@ -118,8 +118,7 @@ lib.mkIf vars.desktopEnable {
   environment.systemPackages = with pkgs; [
     kitty
     rofi
-    waybar
-    wlogout
+    quickshell # the bar: dotfiles/quickshell, started by hypr/scripts/bar.sh
     cava
     nwg-look
 
@@ -136,7 +135,6 @@ lib.mkIf vars.desktopEnable {
     pavucontrol
     networkmanagerapplet
     brightnessctl
-    swayosd
     (catppuccin-sddm.override {
       flavor = "mocha";
       accent = "mauve";
@@ -159,7 +157,6 @@ lib.mkIf vars.desktopEnable {
     kdePackages.gwenview
     tev # HDR/EXR: exposure, layers and channels, which Gwenview lacks
     mpv
-    gsimplecal
     hoppscotch
     filezilla
     blender

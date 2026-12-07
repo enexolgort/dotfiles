@@ -5,8 +5,8 @@ Pulled directly from the [43PR/dotfiles](https://github.com/43PR/dotfiles) `hypr
 ## Launch apps
 | Shortcut | Action |
 |---|---|
-| `Super + T` | Open terminal (kitty) |
-| `Super + D` | App launcher (rofi) |
+| `Super + Enter` | Open terminal (kitty) |
+| `Super + D` | App launcher: search installed apps by name, description or keyword (the bar's menu; rofi if the bar isn't running) |
 | `Super + E` | File manager (Dolphin) |
 | `Super + B` | Browser (Firefox) |
 | `Super + C` | Claude Code (in kitty) |
@@ -14,30 +14,30 @@ Pulled directly from the [43PR/dotfiles](https://github.com/43PR/dotfiles) `hypr
 ## Controllers
 | Shortcut | Action |
 |---|---|
-| `Super + N` | WiFi picker (rofi dmenu — `hypr/scripts/wifi-menu.sh`) |
+| `Super + N` | WiFi picker (menu — `hypr/scripts/wifi-menu.sh`) |
 | `Super + Shift + N` | Full network settings (`nm-connection-editor`) |
 | `Super + A` | Audio mixer (`pavucontrol`) |
 | `Super + Shift + B` | Bluetooth manager (`blueman-manager`) |
-| `Super + Shift + L` | Idle time before the screen turns off (rofi dmenu — `hypr/scripts/screen-timeout-menu.sh`) |
-| `Super + P` | Put the external screen left, right, above or below the laptop (rofi dmenu — `hypr/scripts/screen-position-menu.sh`); the choice is kept in `~/.local/state/hypr/external-position` |
+| `Super + Shift + L` | Idle time before the screen turns off (menu — `hypr/scripts/screen-timeout-menu.sh`) |
+| `Super + P` | Put the external screen left, right, above or below the laptop (menu — `hypr/scripts/screen-position-menu.sh`); the choice is kept in `~/.local/state/hypr/external-position` |
 
 ## Homelab
 | Shortcut | Action |
 |---|---|
-| `Super + S` | SSH into a tailnet machine (rofi dmenu — `hypr/scripts/ssh-menu.sh`, opens in kitty) |
-| `Super + H` | Open a homelab service in the browser (rofi dmenu — `hypr/scripts/services-menu.sh`, list from Homepage on mnemosyne) |
+| `Super + S` | SSH into a tailnet machine (menu — `hypr/scripts/ssh-menu.sh`, opens in kitty) |
+| `Super + H` | Open a homelab service in the browser (menu — `hypr/scripts/services-menu.sh`, list from Homepage on mnemosyne) |
 
 ## Streaming
 | Shortcut | Action |
 |---|---|
-| `Super + G` | Switch the live OBS scene (rofi dmenu — `hypr/scripts/obs-scene-menu.sh`, via obs-websocket; needs OBS's WebSocket server on) |
+| `Super + G` | Switch the live OBS scene (menu — `hypr/scripts/obs-scene-menu.sh`, via obs-websocket; needs OBS's WebSocket server on) |
 | `Super + Shift + G` | Open the OBS control dashboard (`~/Projects/OBS/dashboard.html`) in a new browser window; OBS can't dock it on Wayland |
-| `Super + M` | Mute / unmute the mic in OBS (`hypr/scripts/obs-stream.mjs mic`); state shown in waybar |
+| `Super + M` | Mute / unmute the mic in OBS (`hypr/scripts/obs-stream.mjs mic`); state shown in the bar |
 
 `hypr/scripts/obs-stream.mjs daemon` (started by `hyprland.lua`) runs alongside OBS:
 
-- **Waybar stream pill**, between the clock and the status pill: `● LIVE` with duration and viewers (or `OFF`/`● REC`), then the mic. Click the first to start/stop the stream (asks first), the second to mute. Hidden while OBS is closed.
-- **Privacy cover**: while a private window has focus (Discord, Obsidian, FileZilla, nm-connection-editor, OBS, Claude Code, `ssh` kitty windows, Firefox private/mail/bank/Twitch-dev tabs) or rofi is open, OBS shows the `Néon · Confidentiel` source over the screen capture. The list is `PRIVATE` at the top of the script.
+- **Bar stream pill**, left of the status pill: `● LIVE` with duration and viewers (or `OFF`/`● REC`), then the mic. A red glow breathes around it while live. Click the first to start/stop the stream (asks first), right-click it to switch scenes, click the mic to mute. Hidden while OBS is closed. The daemon writes `$XDG_RUNTIME_DIR/obs-stream/{live,mic}.json`, which the bar watches.
+- **Privacy cover**: while a private window has focus (Discord, Obsidian, FileZilla, nm-connection-editor, OBS, Claude Code, `ssh` kitty windows, Firefox private/mail/bank/Twitch-dev tabs) or a menu (or rofi) is open, OBS shows the `Néon · Confidentiel` source over the screen capture. The list is `PRIVATE` at the top of the script.
 - **Notifications while live**: mako's `stream` mode hides everything except Twitch and OBS; Twitch follows, subs, gifts and raids arrive as notifications.
 - **Locking** (`Super + L` or idle) while live or recording switches OBS to the pause scene with the mic muted; unlocking restores both.
 - **Overlay**: real audio levels for the equalizer, and `recap.json` (duration, peak viewers, follows, subs, raids) for the end scene.
@@ -72,12 +72,13 @@ With an external screen plugged in, workspaces 1–5 open on the laptop and 6–
 | Shortcut | Action |
 |---|---|
 | `Super + L` | Lock screen (hyprlock; swaylock inside VirtualBox) |
-| `Super + Escape` | Logout menu (wlogout) |
+| `Super + Escape` | Power menu: lock `L`, sign out `E`, suspend `U`, hibernate `H`, restart `R`, shut down `S`; arrows + Enter or a click work too, Escape cancels (`quickshell/Power.qml`) |
 | `Super + Shift + E` | Exit Hyprland session |
-| `Super + W` | Wallpaper picker (rofi, from `~/Pictures/Wallpapers`) |
-| `Super + Shift + W` | Toggle waybar on/off |
+| `Super + W` | Wallpaper picker (thumbnail grid, from `~/Pictures/Wallpapers`) |
+| `Super + T` | Theme picker: Catppuccin Mocha, Catppuccin Latte (light), Rosé Pine or Tokyo Night, applied everywhere at once (menu — `hypr/scripts/theme-menu.sh`) |
+| `Super + Shift + W` | Hide/show the bar (`hypr/scripts/bar.sh toggle`) |
 | `Super + Z` | Cycle keyboard layout |
-| `Super + V` | Clipboard history picker |
+| `Super + V` | Clipboard history picker (menu) |
 
 ## Screenshots
 | Shortcut | Action |
@@ -90,27 +91,42 @@ No modifier — the actual hardware keys.
 
 | Key | Action |
 |---|---|
-| Volume Up / Down | ±5% volume |
+| Volume Up / Down | ±5% volume (`wpctl`, max 100%) |
 | Mute | Toggle mute |
 | Mic mute | Toggle microphone mute |
-| Brightness Up / Down | ±5% backlight (via `brightnessctl`) |
+| Brightness Up / Down | ±5% backlight (`quickshell/scripts/osd.sh`, via `brightnessctl`; never down to 0) |
 | Play/Pause, Next, Previous | Media control (via `playerctl`) |
+
+Each change shows the bar's OSD (`quickshell/Osd.qml`) at the bottom of the focused screen: icon, level bar and percentage, gone after 1.4 s. Volume and mute changes show whatever made them (keys, the bar, pavucontrol). OBS mic mute (`Super + M`) shows there too.
 
 ## Touchpad gestures
 | Gesture | Action |
 |---|---|
 | 4-finger swipe left / right | Previous / next workspace |
 
-## Waybar clicks
+## Bar (Quickshell)
+The bar is a Quickshell config in `dotfiles/quickshell/` (QML), started by `hypr/scripts/bar.sh` at login. It reloads itself when a file changes. Hover any module for a tooltip.
+
 | Module | Click | Right-click | Scroll |
 |---|---|---|---|
 | Workspaces | Switch to it | — | Next / previous workspace |
-| `?` (left of the clock) | Shortcut list in rofi, read from `hypr/keybinds.lua` (`hypr/scripts/keybinds-menu.sh`); click again to close | — | — |
+| CPU (with a 48 s history graph) / RAM | btop in kitty | — | — |
+| `?` | Shortcut list in the menu, read from `hypr/keybinds.lua` (`hypr/scripts/keybinds-menu.sh`) | — | — |
+| Clock | Month calendar (arrows or scroll change month) | — | — |
 | Weather (wttr.in) | Full forecast in kitty | Refresh | — |
+| OBS live / mic | Start/stop stream · mute | Switch scene | — |
+| Fleet | Homepage on mnemosyne | Refresh | — |
 | Network | WiFi picker | `nm-connection-editor` | — |
-| Bluetooth | `blueman-manager` | — | — |
-| Volume | `pavucontrol` | Toggle mute | ±5% volume |
-| Power | `wlogout` | — | — |
+| Bluetooth | Device menu | Power on/off | — |
+| Volume | Sliders for speakers and mic, mixer button | Toggle mute | ±5% volume |
+| Power profile | Next profile | — | — |
+| Tray icons | Activate | App menu | — |
+| Power | Power menu | — | — |
+
+## Menus
+Every picker above ("menu") is drawn by the bar: `dotfiles/quickshell/Menu.qml`, opened by `quickshell/scripts/qmenu.sh`. That script works like `rofi -dmenu`: lines on stdin, the choice on stdout, exit 1 when cancelled, and it takes the rofi options the scripts use (`-p`, `-password`, `-no-custom`, `-format i`, `-selected-row`, `-display-columns`, `-show-icons`). Without a running bar it hands everything to rofi instead.
+
+Type to filter (every word must match, any order), `↑`/`↓`/`Tab` or the mouse to move, `Enter` or a click to pick, `Escape` or a click outside to cancel. Entries with icons (wallpapers) show as a grid. Opening the same menu again closes it. The app launcher (`Super + D`, `qs ipc call menu apps`) is the same menu, filled from the installed `.desktop` files; names starting with what you type come first.
 
 ## Note on browser / file manager
 `dotfiles/hypr/hyprland.lua` still says `brave` and `thunar` (inherited from upstream); `scripts/post-install.sh` rewrites them to `firefox` and `dolphin` when it deploys the config, which is what the tables above reflect.

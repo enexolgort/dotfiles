@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Pick a WiFi network with rofi, connect via nmcli.
+# Pick a WiFi network in the bar's menu (quickshell/Menu.qml), connect via nmcli.
 
 # Nerd Font glyphs, spelled as escapes so they survive any editor
 LOCK=$''      # nf-fa-lock
@@ -32,7 +32,7 @@ else
     menu="$WIFI_ON  Turn WiFi on"
 fi
 
-choice="$(printf '%s\n' "$menu" | rofi -dmenu -i -p "WiFi")"
+choice="$(printf '%s\n' "$menu" | "$HOME/.config/quickshell/scripts/qmenu.sh" -i -p "WiFi")"
 [ -z "$choice" ] && exit 0
 
 case "$choice" in
@@ -46,7 +46,7 @@ ssid="${choice#*%  }"
 if nmcli -t -f NAME connection show | grep -Fxq "$ssid"; then
     connect connection up id "$ssid"
 elif [[ "$choice" == *"$LOCK"* ]]; then
-    pass="$(rofi -dmenu -password -p "Password for $ssid" < /dev/null)"
+    pass="$("$HOME/.config/quickshell/scripts/qmenu.sh" -password -p "Password for $ssid" < /dev/null)"
     [ -z "$pass" ] && exit 0
     connect device wifi connect "$ssid" password "$pass"
 else

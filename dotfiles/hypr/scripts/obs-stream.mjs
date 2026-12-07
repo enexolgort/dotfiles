@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // Streaming helper for OBS (obs-websocket v5) + Hyprland + Twitch.
 //   obs-stream.mjs daemon          background service, started by hyprland.lua
-//   obs-stream.mjs mic             toggle the mic mute (Super+M, waybar click)
-//   obs-stream.mjs live            start/stop the stream, after a rofi confirmation
+//   obs-stream.mjs mic             toggle the mic mute (Super+M, bar click)
+//   obs-stream.mjs live            start/stop the stream, after a confirmation in the bar's menu
 //   obs-stream.mjs lock | unlock   called by lock.sh: pause scene + muted mic while locked
 //
 // The daemon: hides the screen capture while a private window has focus, writes the
-// waybar status, sends Twitch notifications, feeds real audio levels to the overlay,
+// bar status, sends Twitch notifications, feeds real audio levels to the overlay,
 // keeps the end-of-stream recap, and silences other notifications while live.
 // OBS password: $OBS_PASSWORD, else obs-websocket's own config.
 import fs from 'node:fs';
@@ -25,7 +25,6 @@ const MIC = process.env.OBS_MIC || 'Mic/Aux';
 const MUSIC = process.env.OBS_MUSIC || 'Desktop Audio';
 const PAUSE_SCENE = 'Néon · Pause';
 const COVER = 'Néon · Confidentiel';
-const WAYBAR_SIGNAL = 11;
 const MAKO_MODE = 'stream';
 // The overlay dashboard for the phone: only these files, on localhost; `tailscale serve`
 // (tailnet only) proxies /control here and /obs-ws to OBS. Serving a folder would need root.
@@ -43,13 +42,13 @@ const PRIVATE = [
   { class: /^kitty$/i, title: /^ssh /i },               // ssh-menu sessions
   { class: /^firefox$/i, title: /navigation privée|private browsing|gmail|outlook|proton ?mail|messenger|whatsapp|banque|bank|paypal|twitch developers|dev\.twitch|clé de stream|stream key/i },
 ];
-// Layer surfaces (not windows): rofi shows clipboard history, Wi-Fi and SSH lists.
-const PRIVATE_LAYERS = ['rofi'];
+// Layer surfaces (not windows): the menus show clipboard history, Wi-Fi and SSH lists.
+const PRIVATE_LAYERS = ['rofi', 'quickshell-menu'];
 
 const log = (...a) => console.log(new Date().toTimeString().slice(0, 8), ...a);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const notify = (title, body = '', app = 'OBS') => execFile('notify-send', ['-a', app, title, body], () => {});
-const osd = (msg, icon) => execFile('swayosd-client', ['--custom-message', msg, '--custom-icon', icon], (e) => { if (e) notify(msg); });
+const osd = (msg, icon) => execFile('qs', ['ipc', 'call', 'osd', 'message', icon, msg], (e) => { if (e) notify(msg); });
 const sha = (s) => crypto.createHash('sha256').update(s).digest('base64');
 
 // ------------------------------------------------------------------ OBS client
@@ -103,13 +102,13 @@ async function withObs(fn, quiet = false) {
 // ------------------------------------------------------------------ one-shot commands
 const cmdMic = () => withObs(async (o) => {
   const { inputMuted } = await o.req('ToggleInputMute', { inputName: MIC });
-  osd(inputMuted ? 'Micro coupé' : 'Micro actif', inputMuted ? 'microphone-sensitivity-muted-symbolic' : 'audio-input-microphone-symbolic');
+  osd(inputMuted ? 'Micro coupé' : 'Micro actif', inputMuted ? 'mic-off' : 'mic');
 });
 
 const cmdLive = () => withObs(async (o) => {
   const { outputActive } = await o.req('GetStreamStatus');
   const yes = outputActive ? 'Oui, arrêter le live' : 'Oui, démarrer le live';
-  const r = spawnSync('rofi', ['-dmenu', '-i', '-p', outputActive ? 'Arrêter le live ?' : 'Démarrer le live ?'], { input: `${yes}\nAnnuler\n`, encoding: 'utf8' });
+  const r = spawnSync(path.join(os.homedir(), '.config/quickshell/scripts/qmenu.sh'), ['-i', '-p', outputActive ? 'Arrêter le live ?' : 'Démarrer le live ?'], { input: `${yes}\nAnnuler\n`, encoding: 'utf8' });
   if ((r.stdout || '').trim() === yes) await o.req(outputActive ? 'StopStream' : 'StartStream');
 });
 
@@ -141,13 +140,10 @@ const cmdUnlock = async () => {
 // ------------------------------------------------------------------ daemon
 const S = { obs: null, live: false, rec: false, duration: 0, kbps: 0, dropPct: 0, micMuted: false, scene: '', viewers: null, covered: false, coverItems: [] };
 
-// --- waybar: one JSON file per module, waybar re-reads them on the signal
+// --- bar: one JSON file per module; quickshell watches them (quickshell/Obs.qml)
 const fmtTime = (ms) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
 const lastOut = {};
-// A real-time signal kills a process with no handler, and waybar (started alongside
-// this daemon) installs its handler late, so the first write doesn't signal it.
-let signalWaybar = false;
-function writeWaybar() {
+function writeBar() {
   const out = {};
   if (!S.obs) out.live = out.mic = { text: '' };
   else {
@@ -173,7 +169,6 @@ function writeWaybar() {
     lastOut[k] = s;
     changed = true;
   }
-  if (changed && signalWaybar) execFile('pkill', [`-RTMIN+${WAYBAR_SIGNAL}`, 'waybar'], () => {});
 }
 
 // --- recap for the "Fin du stream" scene (OBS_DIR/recap.json)
@@ -204,7 +199,7 @@ async function findCoverItems() {
 async function applyCover(on, force = false) {
   if (S.covered === on && !force) return;
   S.covered = on;
-  writeWaybar();
+  writeBar();
   if (!S.obs) return;
   await Promise.all(S.coverItems.map((i) => S.obs.req('SetSceneItemEnabled', { ...i, sceneItemEnabled: on }).catch(() => {})));
 }
@@ -275,7 +270,7 @@ function onObsEvent(type, d) {
     if (!d.sourceName || d.sourceName === COVER) findCoverItems().then(() => applyCover(S.covered, true)).catch(() => {});
     return;
   } else return;
-  writeWaybar();
+  writeBar();
 }
 async function obsLoop() {
   for (;;) {
@@ -293,12 +288,12 @@ async function obsLoop() {
       await findCoverItems();
       await applyCover(S.covered, true);
       log('OBS connected');
-      writeWaybar();
+      writeBar();
       await o.closed;
     } catch {}
     if (S.obs) { log('OBS disconnected'); mako(false); }
     S.obs = null; S.live = S.rec = false;
-    writeWaybar();
+    writeBar();
     await sleep(5000);
   }
 }
@@ -311,7 +306,7 @@ async function statsTick() {
     S.dropPct = st.outputTotalFrames ? (100 * st.outputSkippedFrames) / st.outputTotalFrames : 0;
     if (lastBytes != null) S.kbps = Math.max(0, Math.round(((st.outputBytes - lastBytes) * 8) / 2000));
     lastBytes = st.outputBytes;
-    writeWaybar();
+    writeBar();
   } catch {}
 }
 
@@ -424,7 +419,7 @@ async function viewersTick() {
     const { data: [s] = [] } = await tw.api('streams?user_login=' + tw.cfg.channel);
     S.viewers = s ? s.viewer_count : null;
     if (s && recap && !recap.end && s.viewer_count > recap.peakViewers) { recap.peakViewers = s.viewer_count; saveRecap(); }
-    writeWaybar();
+    writeBar();
   } catch {}
 }
 
@@ -451,11 +446,10 @@ function daemon() {
     if (old && old !== process.pid) { process.kill(old, 0); log('already running, pid', old); process.exit(0); }
   } catch {}
   fs.writeFileSync(pidFile, String(process.pid));
-  const stop = () => { S.obs = null; writeWaybar(); mako(false); try { fs.rmSync(pidFile); } catch {} process.exit(0); };
+  const stop = () => { S.obs = null; writeBar(); mako(false); try { fs.rmSync(pidFile); } catch {} process.exit(0); };
   process.on('SIGTERM', stop);
   process.on('SIGINT', stop);
-  writeWaybar();
-  signalWaybar = true;
+  writeBar();
   hyprLoop();
   phoneServer();
   obsLoop();

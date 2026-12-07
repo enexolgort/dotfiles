@@ -14,7 +14,7 @@ for m in "${options[@]}"; do
     entries+="$label"$'\n'
 done
 
-choice="$(printf '%s' "$entries" | rofi -dmenu -i -p "Screen off after")"
+choice="$(printf '%s' "$entries" | "$HOME/.config/quickshell/scripts/qmenu.sh" -i -p "Screen off after")"
 [ -z "$choice" ] && exit 0
 minutes="${choice%% *}"
 case "$minutes" in '' | *[!0-9]*) exit 0 ;; esac

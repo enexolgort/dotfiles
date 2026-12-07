@@ -42,6 +42,11 @@ if [ -x "$DOOM_BIN" ]; then
         echo "    copied $f"
       fi
     done
+    # Rosé Pine for Doom (hypr/scripts/theme-apply.sh); Doom loads $DOOMDIR/themes.
+    if [ -d "$DOOM_SRC_DIR/themes" ]; then
+      cp -r "$DOOM_SRC_DIR/themes" "$DOOM_CONF/"
+      echo "    copied themes/"
+    fi
   else
     echo "!! No doom/ folder found at $DOOM_SRC_DIR — leaving \$DOOM_CONF as-is"
     echo "   (run 'mkdir ~/dotfiles/dotfiles/doom && cp ~/.config/doom/*.el ~/dotfiles/dotfiles/doom/' to start tracking it)"
@@ -184,35 +189,17 @@ if [ "$DESKTOP_ENABLE" = "true" ]; then
     if [ -d "$HOME/.config/hypr/scripts" ]; then
       find "$HOME/.config/hypr/scripts" -type f -exec chmod +x {} \;
     fi
-    if [ -d "$HOME/.config/waybar/scripts" ]; then
-      find "$HOME/.config/waybar/scripts" -type f -exec chmod +x {} \;
+    if [ -d "$HOME/.config/quickshell/scripts" ]; then
+      find "$HOME/.config/quickshell/scripts" -type f -exec chmod +x {} \;
     fi
+    # waybar, gsimplecal, swayosd and wlogout were replaced by the quickshell
+    # bar; drop the copies earlier runs deployed.
+    rm -rf "$HOME/.config/waybar" "$HOME/.config/gsimplecal" "$HOME/.config/swayosd" "$HOME/.config/wlogout"
 
     # --- Replace leftovers from the upstream dotfiles (43PR/dotfiles).
-    grep -rl "/home/rp34" "$HOME/.config/hypr" "$HOME/.config/waybar" 2>/dev/null | while read -r f; do
+    grep -rl "/home/rp34" "$HOME/.config/hypr" 2>/dev/null | while read -r f; do
       sed -i "s|/home/rp34|$HOME|g" "$f"
     done
-
-    # The battery module is pinned to one device (see config.jsonc), and
-    # laptops name it differently (BAT0/BAT1, AC/ACAD).
-    WAYBAR_CONF_FILE="$HOME/.config/waybar/config.jsonc"
-    if [ -f "$WAYBAR_CONF_FILE" ]; then
-      bat="" adapter=""
-      for ps in /sys/class/power_supply/*; do
-        [ -r "$ps/type" ] || continue
-        case "$(cat "$ps/type")" in
-          Battery) case "$(basename "$ps")" in BAT*) [ -n "$bat" ] || bat="$(basename "$ps")" ;; esac ;;
-          Mains) [ -n "$adapter" ] || adapter="$(basename "$ps")" ;;
-        esac
-      done
-      if [ -n "$bat" ]; then
-        sed -i "s|\"bat\": \"[^\"]*\"|\"bat\": \"$bat\"|" "$WAYBAR_CONF_FILE"
-        echo "    waybar battery: $bat"
-      fi
-      if [ -n "$adapter" ]; then
-        sed -i "s|\"adapter\": \"[^\"]*\"|\"adapter\": \"$adapter\"|" "$WAYBAR_CONF_FILE"
-      fi
-    fi
 
     HYPR_CONF_FILE="$HOME/.config/hypr/hyprland.lua"
     if [ -f "$HYPR_CONF_FILE" ]; then
@@ -226,6 +213,11 @@ if [ "$DESKTOP_ENABLE" = "true" ]; then
       sed -i '/awww img/d' "$HYPR_CONF_FILE"
       sed -i 's/kb_layout = "us,latam"/kb_layout = "fr"/' "$HYPR_CONF_FILE"
     fi
+
+    # Fill the copied *.tmpl colour templates with the saved theme
+    # (Super+T picks one; Catppuccin Mocha by default).
+    "$HOME/.config/hypr/scripts/theme-apply.sh" "" --no-reload \
+      && echo "    theme: $(cat "${XDG_STATE_HOME:-$HOME/.local/state}/theme")"
 
     RULES_CONF_FILE="$HOME/.config/hypr/rules.lua"
     if [ -f "$RULES_CONF_FILE" ]; then

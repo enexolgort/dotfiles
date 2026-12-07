@@ -17,14 +17,21 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ### Added
 
-- **desktop**: a `?` button left of the waybar clock opens a rofi list of every Hyprland shortcut, read live from `hypr/keybinds.lua` (`hypr/scripts/keybinds-menu.sh`).
-- **desktop**: `hypr/scripts/obs-stream.mjs`, a streaming daemon started by Hyprland: waybar stream pill (live status, viewers, mic), privacy cover over the OBS screen capture while a private window has focus, mako `stream` mode that hides non-Twitch notifications while live, Twitch notifications, OBS pause scene with muted mic while locked, audio levels and end-of-stream recap for the overlay. It also posts a thank-you message in Twitch chat for follows (grouped), subs, resubs, gifted subs, bits and raids (templates in the overlay's `config.js`); bits are also notified and counted in the recap. `Super + M` mutes the mic. The waybar right side is now two pills (`group/stream`, `group/status`).
+- **desktop**: Catppuccin Latte, a light theme, in the theme switcher. Themes now also set the GTK/KDE icon themes and the light/dark preference that libadwaita apps follow, and Catppuccin's Doom flavour.
+- **desktop**: Quickshell app launcher (`Super + D`, in `quickshell/Menu.qml`): installed apps with their icons, searched by name, description or keyword, best matches first. rofi stays as the fallback when the bar isn't running.
+- **desktop**: Quickshell power menu (`Super + Escape` or the bar's power button, `quickshell/Power.qml`), after the quickshell-examples wlogout: lock, sign out, suspend, hibernate, restart, shut down, each with a key, plus the uptime.
+- **desktop**: Quickshell OSD (`quickshell/Osd.qml`) replaces swayosd for volume, mute, mic mute and brightness: a themed pill with a level bar on the focused screen. It follows PipeWire, so any volume change shows it; brightness keys go through `quickshell/scripts/osd.sh`. Volume keys use `wpctl` (capped at 100%).
+- **desktop**: every `rofi -dmenu` picker (clipboard, WiFi, SSH, services, OBS scenes and stream confirmation, screen timeout and position, opacity, wallpaper, theme, shortcuts) now opens in the Quickshell bar's own menu (`quickshell/Menu.qml`): themed, animated, wallpapers as a thumbnail grid, and the same menu again closes it. `quickshell/scripts/qmenu.sh` takes rofi's options and falls back to rofi when the bar isn't running. The OBS privacy cover also covers these menus.
+- **desktop**: Quickshell bar (`dotfiles/quickshell/`) replaces waybar. Same three pills and the same OBS stream pill, plus a sliding workspace highlight, a CPU history graph, a calendar popup, a volume popup with speaker and mic sliders, native tray menus and tooltips everywhere. It reads Hyprland, NetworkManager, BlueZ, PipeWire and UPower directly, follows the theme switcher, and watches the OBS daemon's JSON files instead of waiting for a signal, restarting the daemon if it dies (log in `$XDG_RUNTIME_DIR/obs-stream/daemon.log`). `hypr/scripts/bar.sh` starts it; `Super + Shift + W` hides/shows it.
+- **desktop**: theme switcher. `Super + T` picks Catppuccin Mocha, Rosé Pine or Tokyo Night and applies it to the bar, Dolphin and other Qt/KDE apps, GTK apps, rofi, kitty, mako, hyprlock, swaylock, Doom Emacs and herdr (terminal UI and app) at once (`hypr/scripts/theme-menu.sh`, `theme-apply.sh`). Palettes are `dotfiles/hypr/themes/*.theme`; colour configs became `*.tmpl` templates that `post-install.sh` renders with the saved theme. Doom gains `doom-themes` and a Rosé Pine theme of its own.
+- **desktop**: a `?` button left of the bar's clock opens a list of every Hyprland shortcut, read live from `hypr/keybinds.lua` (`hypr/scripts/keybinds-menu.sh`).
+- **desktop**: `hypr/scripts/obs-stream.mjs`, a streaming daemon started by Hyprland: bar stream pill (live status, viewers, mic), privacy cover over the OBS screen capture while a private window has focus, mako `stream` mode that hides non-Twitch notifications while live, Twitch notifications, OBS pause scene with muted mic while locked, audio levels and end-of-stream recap for the overlay. It also posts a thank-you message in Twitch chat for follows (grouped), subs, resubs, gifted subs, bits and raids (templates in the overlay's `config.js`); bits are also notified and counted in the recap. `Super + M` mutes the mic.
 - **desktop**: `Super + Shift + G` opens the OBS control dashboard of the overlay project in a new browser window.
-- **desktop**: `Super + G` opens a rofi menu of OBS scenes and switches the live scene through obs-websocket (`hypr/scripts/obs-scene-menu.sh`).
+- **desktop**: `Super + G` opens a menu of OBS scenes and switches the live scene through obs-websocket (`hypr/scripts/obs-scene-menu.sh`).
 - **desktop**: `Super + Shift + L` opens a rofi menu to pick how long the screen stays on when idle (1–30 min); it edits `hypridle.conf` and restarts hypridle.
-- **desktop**: `Super + P` opens a rofi menu to put the external screen left, right, above or below the laptop (`hypr/scripts/screen-position-menu.sh`). The choice is saved in `~/.local/state/hypr/external-position` and read by `monitors.lua`; waybar is restarted so its bar follows the screen.
+- **desktop**: `Super + P` opens a rofi menu to put the external screen left, right, above or below the laptop (`hypr/scripts/screen-position-menu.sh`). The choice is saved in `~/.local/state/hypr/external-position` and read by `monitors.lua`; the bar is restarted so it follows the screen.
 - **desktop**: NVIDIA Dynamic Boost (`nvidia-powerd`) on hybrid laptops (`nvidiaPrime`), so janus's GPU can take power from the CPU under load.
-- **desktop**: power profiles (performance, balanced, power saver) through power-profiles-daemon, with a waybar button that cycles them.
+- **desktop**: power profiles (performance, balanced, power saver) through power-profiles-daemon, with a bar button that cycles them.
 - **herdr**: the herdr desktop app uses a Catppuccin Mocha theme (`dotfiles/herdr-app/themes/catppuccin-mocha.json`). On `herdrEnable` hosts `post-install.sh` copies it to `~/.config/herdr-app` and sets `theme` in the app's `settings.json`.
 - **desktop**: Solaar for Logitech devices (MX Master buttons, gestures, battery), started hidden in the tray at login.
 - **desktop**: tev, an HDR image viewer, opens `.exr` files.
@@ -38,14 +45,20 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 - **desktop**: OBS couldn't use NVENC on NVIDIA hosts ("Cannot load libnvidia-encode.so.1"): its wrapper left the driver dir out of `LD_LIBRARY_PATH`. `nvidiaEnable` hosts now get OBS built with `cudaSupport`.
 - **desktop**: double-clicking a file in Dolphin did nothing and "Open with" was empty: outside Plasma there was no `applications.menu` for KDE to list apps from. `home-desktop.nix` now provides one.
 - **desktop**: the external screen started at x=1536, inside janus's 2048-wide laptop screen. Its position now follows the laptop's width and scale.
-- **desktop**: waybar's battery module showed nothing on laptops whose battery isn't `BAT0` (janus has `BAT1`/`ACAD`). `post-install.sh` now fills in the detected battery and adapter names.
 
 ### Changed
 
+- **desktop**: `Super + Enter` opens kitty instead of `Super + T`, which is now free.
 - **desktop**: the external screen now sits to the left of the laptop by default instead of the right.
 - **janus**: the Zed editor and BeeRef via `extraPackages`.
 - **janus**: laptop screen scale 1.25 → 1.6 (bigger text and UI); other hosts keep 1.25.
 - **janus**: the Modrinth App comes from Flathub through the new optional `flatpakApps` key (`common/flatpak.nix`), instead of `extraPackages`, whose source build kept timing out on npm downloads.
+
+### Removed
+
+- **desktop**: wlogout, replaced by the Quickshell power menu.
+- **desktop**: swayosd, replaced by the Quickshell OSD.
+- **desktop**: waybar and gsimplecal, replaced by the Quickshell bar and its calendar. Its weather and fleet scripts moved to `dotfiles/quickshell/scripts/`; `post-install.sh` deletes the old `~/.config/waybar` and `~/.config/gsimplecal`. The OBS daemon no longer signals waybar.
 
 ## [0.25.2] — 2026-11-28
 

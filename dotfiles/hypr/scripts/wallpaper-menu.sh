@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Pick a wallpaper from ~/Pictures/Wallpapers with rofi and apply it.
+# Pick a wallpaper from ~/Pictures/Wallpapers in the bar's menu (quickshell/Menu.qml) and apply it.
 
 DIR="$HOME/Pictures/Wallpapers"
 CONF="$HOME/.config/hypr/hyprpaper.conf"
@@ -10,7 +10,7 @@ notify() { notify-send -a "Wallpaper" "$1" "${2:-}"; }
 
 mkdir -p "$THUMBS"
 
-# Small cached thumbnails: rofi decodes full-size images (some are 15 MB) slowly.
+# Small cached thumbnails: the menu decodes full-size images (some are 15 MB) slowly.
 entries() {
     find "$DIR" -maxdepth 1 -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \) -printf '%f\n' 2>/dev/null |
         sort | while IFS= read -r name; do
@@ -22,7 +22,7 @@ entries() {
         done
 }
 
-choice="$(entries | rofi -dmenu -i -p "Wallpaper" -show-icons -theme-str '
+choice="$(entries | "$HOME/.config/quickshell/scripts/qmenu.sh" -i -p "Wallpaper" -show-icons -theme-str '
     window { width: 1000px; }
     listview { columns: 4; lines: 3; }
     element { orientation: vertical; children: [element-icon, element-text]; }

@@ -14,7 +14,7 @@ for p in left right above below; do
     entries+="$label"$'\n'
 done
 
-choice="$(printf '%s' "$entries" | rofi -dmenu -i -p "External screen")"
+choice="$(printf '%s' "$entries" | "$HOME/.config/quickshell/scripts/qmenu.sh" -i -p "External screen")"
 choice="${choice%% *}"
 case "$choice" in left | right | above | below) ;; *) exit 0 ;; esac
 
@@ -22,10 +22,7 @@ mkdir -p "$(dirname "$STATE")"
 printf '%s\n' "$choice" >"$STATE"
 hyprctl reload >/dev/null
 
-# Waybar keeps its bars at the old screen position; restart it if it's on.
-if pkill -f "^waybar( |$)"; then
-    sleep 0.5
-    setsid -f waybar >/dev/null 2>&1
-fi
+# The bar keeps its old screen position; restart it if it's on.
+"$HOME/.config/hypr/scripts/bar.sh" restart
 
 notify-send -a "Screens" "External screen is now $choice the laptop"

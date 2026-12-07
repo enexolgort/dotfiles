@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Waybar module: current weather and 3-day forecast from wttr.in.
+# Bar module (quickshell/Feeds.qml): current weather and 3-day forecast from wttr.in.
 # WEATHER_LOCATION empty = wttr.in guesses from the public IP.
 set -uo pipefail
 

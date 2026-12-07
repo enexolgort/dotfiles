@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Pick a Linux machine on the tailnet with rofi, SSH into it in kitty.
+# Pick a Linux machine on the tailnet in the bar's menu (quickshell/Menu.qml), SSH into it in kitty.
 
 ONLINE=$'\U000f0318'  # nf-md-lan_connect
 OFFLINE=$'\U000f0319' # nf-md-lan_disconnect
@@ -18,7 +18,7 @@ if [ -z "$hosts" ]; then
     exit 1
 fi
 
-choice="$(printf '%s\n' "$hosts" | rofi -dmenu -i -p "SSH")"
+choice="$(printf '%s\n' "$hosts" | "$HOME/.config/quickshell/scripts/qmenu.sh" -i -p "SSH")"
 [ -z "$choice" ] && exit 0
 
 host="${choice##* }"

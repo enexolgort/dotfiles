@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Pick an OBS scene with rofi and switch the live (program) scene to it.
+# Pick an OBS scene in the bar's menu (quickshell/Menu.qml) and switch the live (program) scene to it.
 # Talks to obs-websocket v5 (OBS >= 28, Tools > WebSocket Server Settings > Enable).
 # Password: $OBS_PASSWORD, else read from obs-websocket's own config.
 
@@ -61,7 +61,7 @@ if ! scenes="$(obs list)"; then
 fi
 
 current="$(grep -n "^$CURRENT_MARK" <<<"$scenes" | cut -d: -f1)"
-choice="$(printf '%s\n' "$scenes" | rofi -dmenu -i -p "OBS scene" ${current:+-selected-row "$((current - 1))"})"
+choice="$(printf '%s\n' "$scenes" | "$HOME/.config/quickshell/scripts/qmenu.sh" -i -p "OBS scene" ${current:+-selected-row "$((current - 1))"})"
 [ -z "$choice" ] && exit 0
 choice="${choice#"$CURRENT_MARK"}"
 

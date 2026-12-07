@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Waybar module: fleet health from the Homepage dashboard API on mnemosyne.
+# Bar module (quickshell/Feeds.qml): fleet health from the Homepage dashboard API on mnemosyne.
 set -uo pipefail
 
 HOMEPAGE_URL="${HOMEPAGE_URL:-http://mnemosyne:8082}"

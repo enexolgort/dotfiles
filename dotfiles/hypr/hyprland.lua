@@ -5,7 +5,7 @@ require("monitors")
 
 mainMod    = "SUPER"
 terminal   = "kitty"
-menu       = "rofi -show drun"
+menu       = "qs ipc call menu apps || rofi -show drun" -- quickshell/Menu.qml
 fileManager = "thunar"
 browser    = "brave"
 
@@ -15,9 +15,8 @@ browser    = "brave"
 -- hl.exec_cmd() runs immediately, so autostart goes in hyprland.start.
 
 hl.on("hyprland.start", function()
-    hl.exec_cmd("waybar")
+    hl.exec_cmd("~/.config/hypr/scripts/bar.sh start") -- quickshell
     hl.exec_cmd("mako")
-    hl.exec_cmd("swayosd-server")
     -- Kept for its pairing agent; its tray icon is off (home-desktop.nix).
     hl.exec_cmd("blueman-applet")
     hl.exec_cmd("solaar --window=hide")
