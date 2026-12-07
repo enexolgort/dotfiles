@@ -23,6 +23,8 @@
     ./sftp.nix
     ./backups.nix
     ./monitoring.nix
+    ./metrics.nix
+    ./share.nix
     ./packages.nix
   ];
 }

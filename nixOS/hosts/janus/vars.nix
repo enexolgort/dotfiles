@@ -18,6 +18,8 @@
   desktopEnable = true;
   nvidiaEnable = true;
   gamingEnable = true;
+  metricsEnable = false;
+  shareEnable = false;
   herdrEnable = true;
 
   extraPackages = ["godot" "orca-slicer" "zed-editor" "beeref"];

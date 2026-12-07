@@ -53,6 +53,8 @@
   # desktopEnable     = true | false;
   # nvidiaEnable      = true | false;  # NVIDIA driver, real hosts only
   # gamingEnable      = true | false;  # Steam + Proton
+  # metricsEnable     = true | false;  # node-exporter on :9100 for the bar's constellation
+  # shareEnable       = true | false;  # file share on :8788 for the screenshot studio
   #
   # --- Real-machine (targetType = "real") hosts only ----------------------
   # bootloader        = "systemd-boot" | "grub";  # grub for legacy BIOS
@@ -67,6 +69,7 @@
   # --- Per-host, only needed if the matching *Enable above is true -------
   # sftpDir           = "/data/sftp";                    # if sftpEnable
   # sftpPublicKeys    = [ "ssh-ed25519 ..." ];            # if sftpEnable
+  # shareDir          = "/data/share";                   # if shareEnable
   # couchdbAdminUser  = "admin";                          # if obsidianEnable
   # couchdbAdminPass  = "...";                            # if obsidianEnable
   # gitAdminUser      = "gituser"; # "admin" is reserved   # if gitServerEnable

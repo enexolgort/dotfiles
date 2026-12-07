@@ -18,6 +18,9 @@
   desktopEnable = false;
   nvidiaEnable = false;
   gamingEnable = false;
+  metricsEnable = true;
+  shareEnable = true;
+  shareDir = "/data/share";
 
   sftpDir = "/data/sftp";
   sftpPublicKeys = [

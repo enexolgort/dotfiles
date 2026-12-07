@@ -28,6 +28,8 @@
   desktopEnable = false;
   nvidiaEnable = false;
   gamingEnable = false;
+  metricsEnable = true;
+  shareEnable = false;
   bc250Enable = true;
   hermesAgentEnable = true;
 

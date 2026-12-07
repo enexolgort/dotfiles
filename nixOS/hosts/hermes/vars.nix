@@ -16,6 +16,8 @@
   desktopEnable = false;
   nvidiaEnable = false;
   gamingEnable = false;
+  metricsEnable = true;
+  shareEnable = false;
   ytdlpEnable = true; # used by yt-dlp-API
 
   backupEnable = false;
