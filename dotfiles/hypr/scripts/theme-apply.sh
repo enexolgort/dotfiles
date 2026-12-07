@@ -8,7 +8,7 @@ set -u
 
 THEMES="$HOME/.config/hypr/themes"
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}/theme"
-APPS="hypr quickshell rofi kitty mako swaylock"
+APPS="hypr quickshell rofi kitty"
 
 name="${1:-$(cat "$STATE" 2>/dev/null)}"
 name="${name:-catppuccin-mocha}"
@@ -110,7 +110,6 @@ printf '%s\n' "$name" >"$STATE"
 # kitty rereads its config on SIGUSR1; NixOS wraps it (.kitty-wrapped), so
 # match the command line.
 pkill -USR1 -f '^(/[^ ]*/)?kitty( |$)'
-command -v makoctl >/dev/null && makoctl reload
 # Quickshell's own reload on file changes can run while Theme.qml.new is
 # being written and keep the old colours; this one runs after.
 qs ipc call shell reload >/dev/null 2>&1

@@ -24,21 +24,23 @@ Pulled directly from the [43PR/dotfiles](https://github.com/43PR/dotfiles) `hypr
 ## Homelab
 | Shortcut | Action |
 |---|---|
-| `Super + S` | SSH into a tailnet machine (menu — `hypr/scripts/ssh-menu.sh`, opens in kitty) |
+| `Super + S` | SSH into a tailnet machine (menu — `hypr/scripts/ssh-menu.sh`, opens in kitty; machines offline for over a week are hidden) |
 | `Super + H` | Open a homelab service in the browser (menu — `hypr/scripts/services-menu.sh`, list from Homepage on mnemosyne) |
+| `Super + I` | Ask athena's local model (`quickshell/Ask.qml`, Ollama `qwen3.5:9b`): the answer streams into a card over the screen; Enter asks a follow-up, Ctrl+C copies, Ctrl+N starts over. Hidden from the stream by the privacy cover. `qs ipc call ask question "…"` asks from a script |
+| `Super + Shift + I` | Same, with the selected text sent along as context |
 
 ## Streaming
 | Shortcut | Action |
 |---|---|
 | `Super + G` | Switch the live OBS scene (menu — `hypr/scripts/obs-scene-menu.sh`, via obs-websocket; needs OBS's WebSocket server on) |
-| `Super + Shift + G` | Open the OBS control dashboard (`~/Projects/OBS/dashboard.html`) in a new browser window; OBS can't dock it on Wayland. It is also the *OBS* tile on mnemosyne's Homepage (and in `Super + H`), through janus's `tailscale serve` (`homepageObsUrl`) |
+| `Super + Shift + G` | Stream cockpit (`quickshell/Cockpit.qml`, `hypr/scripts/stream-cockpit.sh`), since OBS can't dock a browser on Wayland: status and start/stop, mic, bitrate, viewer graph, mic and desktop audio meters, scene buttons, last follower and recent Twitch events, and the chat (read anonymously). Without the bar it opens the overlay's `dashboard.html` in the browser; that dashboard is also the *OBS* tile on mnemosyne's Homepage (and in `Super + H`), through janus's `tailscale serve` (`homepageObsUrl`) |
 | `Super + M` | Mute / unmute the mic in OBS (`hypr/scripts/obs-stream.mjs mic`); state shown in the bar |
 
 `hypr/scripts/obs-stream.mjs daemon` (started by `hyprland.lua`) runs alongside OBS:
 
 - **Bar stream pill**, left of the status pill: `● LIVE` with duration and viewers (or `OFF`/`● REC`), then the mic. A red glow breathes around it while live. Click the first to start/stop the stream (asks first), right-click it to switch scenes, click the mic to mute. Hidden while OBS is closed. The daemon writes `$XDG_RUNTIME_DIR/obs-stream/{live,mic}.json`, which the bar watches.
 - **Privacy cover**: while a private window has focus (Discord, Obsidian, FileZilla, nm-connection-editor, OBS, Claude Code, `ssh` kitty windows, Firefox private/mail/bank/Twitch-dev tabs) or a menu (or rofi) is open, OBS shows the `Néon · Confidentiel` source over the screen capture. The list is `PRIVATE` at the top of the script.
-- **Notifications while live**: mako's `stream` mode hides everything except Twitch and OBS; Twitch follows, subs, gifts and raids arrive as notifications.
+- **Notifications while live**: only Twitch and OBS pop up (the bar's notification center); the rest wait in the drawer. Twitch follows, subs, gifts and raids arrive as notifications, and fill the hype meter under the stream pill.
 - **Locking** (`Super + L` or idle) while live or recording switches OBS to the pause scene with the mic muted; unlocking restores both.
 - **Overlay**: real audio levels for the equalizer, and `recap.json` (duration, peak viewers, follows, subs, raids) for the end scene.
 
@@ -71,11 +73,12 @@ With an external screen plugged in, workspaces 1–5 open on the laptop and 6–
 ## System / session
 | Shortcut | Action |
 |---|---|
-| `Super + L` | Lock screen (hyprlock; swaylock inside VirtualBox) |
+| `Super + L` | Lock screen (the bar's, `quickshell/Lock.qml`; hyprlock when the bar isn't running). If it ever gets stuck, switch to a console with `Ctrl + Alt + F2`, log in and run `hyprctl --instance 0 dispatch 'hl.dsp.exec_cmd("hyprlock")'` |
 | `Super + Escape` | Power menu: lock `L`, sign out `E`, suspend `U`, hibernate `H`, restart `R`, shut down `S`; arrows + Enter or a click work too, Escape cancels (`quickshell/Power.qml`) |
 | `Super + Shift + E` | Exit Hyprland session |
-| `Super + W` | Wallpaper picker (thumbnail grid, from `~/Pictures/Wallpapers`) |
-| `Super + T` | Theme picker: Catppuccin Mocha, Catppuccin Latte (light), Rosé Pine or Tokyo Night, applied everywhere at once (menu — `hypr/scripts/theme-menu.sh`) |
+| `Super + W` | Wallpaper carousel (`quickshell/WallpaperPicker.qml`): a card per image in `~/Pictures/Wallpapers`, the selected one previewed full screen behind them; arrows or scroll to move, Enter to apply (`hypr/scripts/wallpaper-menu.sh --set`). A thumbnail grid in the menu when the bar isn't running |
+| `Super + T` | Theme carousel (`quickshell/ThemePicker.qml`, `hypr/scripts/theme-menu.sh`): Catppuccin Mocha or Latte, Rosé Pine Main, Moon or Dawn, Tokyo Night, each card a small desktop in its palette; Enter applies it everywhere at once. A menu when the bar isn't running |
+| `Super + Tab` | Workspace overview (`quickshell/Overview.qml`): live miniatures of the screen's workspaces. Click a workspace to go there or a window to focus it; drag a window onto another workspace, or the empty one at the end, to move it; type to filter windows, Enter focuses the first match, Escape closes |
 | `Super + Shift + W` | Hide/show the bar (`hypr/scripts/bar.sh toggle`) |
 | `Super + Z` | Cycle keyboard layout |
 | `Super + V` | Clipboard history picker (menu) |
@@ -115,7 +118,9 @@ The bar is a Quickshell config in `dotfiles/quickshell/` (QML), started by `hypr
 | Clock | Month calendar (arrows or scroll change month) | — | — |
 | Weather (wttr.in) | Full forecast in kitty | Refresh | — |
 | OBS live / mic | Start/stop stream · mute | Switch scene | — |
-| Fleet | Homepage on mnemosyne | Refresh | — |
+| Fleet | Constellation map of the tailnet (middle-click: Homepage) | Refresh | — |
+| Jellyfin (film) | Continue watching / Recently added; a poster opens it in Jellyfin. Needs `~/.config/quickshell/jellyfin.json`: `{"url": "http://mnemosyne:8096", "apiKey": "…", "user": "…"}` (key from Dashboard › API Keys) | Jellyfin web | — |
+| Bell | Notification drawer | Do not disturb | — |
 | Network | WiFi picker | `nm-connection-editor` | — |
 | Bluetooth | Device menu | Power on/off | — |
 | Volume | Sliders for speakers and mic, mixer button | Toggle mute | ±5% volume |

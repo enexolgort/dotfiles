@@ -1,4 +1,5 @@
-// Runs a script printing one JSON line (text, class, tooltip) on a timer.
+// Runs a script printing one JSON line (text, class, tooltip, and anything
+// else in `data`) on a timer.
 import QtQuick
 import Quickshell.Io
 
@@ -9,6 +10,7 @@ Item {
     property string text: ""
     property string tooltip: ""
     property var classes: []
+    property var data: ({})
 
     function refresh() {
         proc.running = true;
@@ -27,6 +29,7 @@ Item {
                     src.text = j.text ?? "";
                     src.tooltip = j.tooltip ?? "";
                     src.classes = [].concat(j.class ?? []);
+                    src.data = j;
                 } catch (e) {
                     src.text = "";
                 }

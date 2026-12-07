@@ -192,9 +192,10 @@ if [ "$DESKTOP_ENABLE" = "true" ]; then
     if [ -d "$HOME/.config/quickshell/scripts" ]; then
       find "$HOME/.config/quickshell/scripts" -type f -exec chmod +x {} \;
     fi
-    # waybar, gsimplecal, swayosd and wlogout were replaced by the quickshell
-    # bar; drop the copies earlier runs deployed.
-    rm -rf "$HOME/.config/waybar" "$HOME/.config/gsimplecal" "$HOME/.config/swayosd" "$HOME/.config/wlogout"
+    # waybar, gsimplecal, swayosd, wlogout, mako and swaylock were replaced by
+    # the quickshell bar or dropped; remove the copies earlier runs deployed.
+    rm -rf "$HOME/.config/waybar" "$HOME/.config/gsimplecal" "$HOME/.config/swayosd" "$HOME/.config/wlogout" \
+      "$HOME/.config/mako" "$HOME/.config/swaylock"
 
     # --- Replace leftovers from the upstream dotfiles (43PR/dotfiles).
     grep -rl "/home/rp34" "$HOME/.config/hypr" 2>/dev/null | while read -r f; do
@@ -205,7 +206,6 @@ if [ "$DESKTOP_ENABLE" = "true" ]; then
     if [ -f "$HYPR_CONF_FILE" ]; then
       sed -i 's/fileManager = "thunar"/fileManager = "dolphin"/' "$HYPR_CONF_FILE"
       sed -i 's/browser    = "brave"/browser    = "firefox"/' "$HYPR_CONF_FILE"
-      sed -i 's/hl.exec_cmd("dunst")/hl.exec_cmd("mako")/' "$HYPR_CONF_FILE"
       # Arch-only polkit path.
       sed -i '/polkit-kde-authentication-agent/d' "$HYPR_CONF_FILE"
       # awww -> hyprpaper (configured via hyprpaper.conf below).

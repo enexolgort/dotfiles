@@ -1,0 +1,119 @@
+// A large clock drawn on the wallpaper, under every window: one per screen,
+// with the current weather (Weather.qml). The clock's colour follows the time
+// of day within the current theme; both dim behind windows and stop under a
+// fullscreen one. Clicks go through.
+pragma ComponentBehavior: Bound
+import QtQuick
+import Quickshell
+import Quickshell.Wayland
+import Quickshell.Hyprland
+
+Variants {
+    model: Quickshell.screens
+
+    delegate: Component {
+        PanelWindow {
+            id: desk
+            required property var modelData
+            screen: modelData
+            anchors {
+                top: true
+                bottom: true
+                left: true
+                right: true
+            }
+            exclusionMode: ExclusionMode.Ignore
+            WlrLayershell.layer: WlrLayer.Bottom
+            WlrLayershell.namespace: "quickshell-desk"
+            color: "transparent"
+            mask: Region {}
+
+            readonly property var workspace: Hyprland.monitorFor(modelData)?.activeWorkspace ?? null
+            readonly property bool fullscreen: workspace?.hasFullscreen ?? false
+            readonly property bool busy: (workspace?.toplevels?.values?.length ?? 0) > 0
+            readonly property int hour: clock.date.getHours()
+            // Dawn, day, dusk, night.
+            readonly property color tone: hour >= 5 && hour < 10 ? Theme.peach
+                : hour < 17 && hour >= 10 ? Theme.text
+                : hour < 21 && hour >= 17 ? Theme.mauve : Theme.blue
+
+            SystemClock {
+                id: clock
+                precision: SystemClock.Seconds
+            }
+
+            Weather {
+                anchors.fill: parent
+                running: !desk.fullscreen
+                opacity: desk.fullscreen ? 0 : desk.busy ? 0.5 : 1
+                Behavior on opacity { NumberAnimation { duration: 600 } }
+            }
+
+            Item {
+                id: face
+                anchors.left: parent.left
+                anchors.bottom: parent.bottom
+                anchors.leftMargin: Math.round(desk.height * 0.07)
+                anchors.bottomMargin: Math.round(desk.height * 0.09)
+                width: time.implicitWidth
+                height: time.implicitHeight + date.implicitHeight + 24
+                opacity: desk.fullscreen ? 0 : desk.busy ? 0.3 : 1
+                Behavior on opacity { NumberAnimation { duration: 600; easing.type: Easing.InOutQuad } }
+
+                // Soft shadow, so it reads on any wallpaper.
+                Text {
+                    x: time.x + 3
+                    y: time.y + 4
+                    text: time.text
+                    color: Qt.alpha(Theme.crust, 0.55)
+                    font: time.font
+                }
+                Text {
+                    id: time
+                    text: clock.date.toLocaleTimeString(Qt.locale(), "HH:mm")
+                    color: desk.tone
+                    font.family: Theme.font
+                    font.pixelSize: Math.round(desk.height * 0.15)
+                    font.weight: Font.Thin
+                    font.letterSpacing: -4
+                    Behavior on color { ColorAnimation { duration: 4000 } }
+                }
+
+                // The minute filling up.
+                Rectangle {
+                    id: track
+                    anchors.top: time.bottom
+                    anchors.topMargin: 4
+                    x: 8
+                    width: time.width - 16
+                    height: 2
+                    radius: 1
+                    color: Qt.alpha(desk.tone, 0.2)
+                    Rectangle {
+                        width: parent.width * clock.date.getSeconds() / 59
+                        height: parent.height
+                        radius: 1
+                        color: desk.tone
+                        Behavior on width {
+                            enabled: clock.date.getSeconds() !== 0
+                            NumberAnimation { duration: 900 }
+                        }
+                    }
+                }
+
+                Text {
+                    id: date
+                    anchors.top: track.bottom
+                    anchors.topMargin: 14
+                    x: 10
+                    text: clock.date.toLocaleDateString(Qt.locale(), "dddd d MMMM").toUpperCase()
+                    color: Qt.alpha(desk.tone, 0.85)
+                    font.family: Theme.font
+                    font.pixelSize: Math.round(desk.height * 0.022)
+                    font.letterSpacing: 6
+                    font.weight: Font.Light
+                }
+            }
+        }
+    }
+}

@@ -29,6 +29,7 @@ function label(a,   s, m) {
         sub(/\.(sh|mjs)/, "", s); gsub(/-/, " ", s)
         sub(/^obs stream mic$/, "OBS mic mute", s); sub(/^obs/, "OBS", s)
         sub(/^ssh/, "SSH", s); sub(/^wifi/, "WiFi", s)
+        sub(/^ask athena +selection$/, "ask athena about the selection", s)
         sub(/^bar toggle$/, "hide/show the bar", s);
         return toupper(substr(s, 1, 1)) substr(s, 2)
     }

@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
-# Pick a theme in the bar's menu (quickshell/Menu.qml) and apply it everywhere (hypr/scripts/theme-apply.sh).
+# Pick a theme in the bar's carousel (quickshell/ThemePicker.qml), or in its
+# menu (quickshell/Menu.qml, rofi without the bar), and apply it everywhere
+# (hypr/scripts/theme-apply.sh).
+
+qs ipc call themes toggle >/dev/null 2>&1 && exit 0
 
 THEMES="$HOME/.config/hypr/themes"
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}/theme"

@@ -1,15 +1,10 @@
 #!/bin/sh
-# hyprlock, or swaylock-effects in VirtualBox: hyprlock's GPU path crashes
-# there and wedges the VM's 3D until reboot.
+# The bar's lock screen (quickshell/Lock.qml), or hyprlock without the bar.
+# Either way OBS shows its pause scene with the mic muted until unlock.
 
-# Don't stack lock screens.
+# Don't stack lock screens; the bar's ignores a second call.
 pidof hyprlock >/dev/null 2>&1 && exit 0
-pidof swaylock >/dev/null 2>&1 && exit 0
-
-if [ "$(systemd-detect-virt 2>/dev/null)" = "oracle" ]; then
-    # -f so hypridle's lock_cmd returns
-    exec swaylock -f
-fi
+qs ipc call lock lock >/dev/null 2>&1 && exit 0
 
 # While live or recording, OBS shows the pause scene with the mic muted until unlock.
 STREAM="$HOME/.config/hypr/scripts/obs-stream.mjs"

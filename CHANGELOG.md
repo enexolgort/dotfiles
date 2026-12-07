@@ -17,6 +17,25 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ### Added
 
+- **desktop**: nine Quickshell widgets:
+  - **fleet constellation**: clicking the bar's fleet count opens a star map of the Linux tailnet hosts seen in the last week around this one. Each host glows with its Homepage health, its services orbit it as green/red moons, its link carries particles in step with its tailnet traffic (dashed when relayed), and this host breathes at its CPU load. Click a host for its services; middle-click the count for Homepage.
+  - **backup heartbeat** along the bottom edge of the bar: one beat per restic snapshot over the past week, flat and red once the last one is over 26 h old. backup-health only reports the last snapshot, so `quickshell/scripts/backup-beats.sh` remembers each one; the trace fills in over the first week.
+  - **stream cockpit** on `Super + Shift + G` instead of the browser dashboard (see `doc/hyprland-keybinds.md`). `obs-stream.mjs` gains a `scene` command and writes `cockpit.json` and, while the cockpit is open, `levels.json`.
+  - **wallpaper clock**: a large clock and date on the desktop layer of each screen. Its colour follows the time of day within the theme; it dims behind windows and hides under a fullscreen one.
+  - **theme carousel**: `Super + T` shows one card per theme, a small desktop in its palette, and the picker takes the selected palette as you move. The old menu stays as the fallback.
+  - **wallpaper carousel**: `Super + W` shows a card per wallpaper and previews the selected one full screen; Enter applies it. `wallpaper-menu.sh` gains `--list` and `--set`; the thumbnail grid stays as the fallback.
+  - **now playing**: a pill in the bar's centre for any MPRIS player, with spinning cover art, a small visualiser (cava) and the cover's colour; click for the full card (cover, visualiser, seek bar, controls).
+  - **Ask athena** on `Super + I` / `Super + Shift + I` (see `doc/hyprland-keybinds.md`). Added to the OBS privacy cover.
+  - **vault inbox**: a sprout with a count in the bar while vault-gardener waits for you; its popup accepts or rejects run groups and request previews.
+- **desktop**: more Quickshell widgets:
+  - **workspace overview** on `Super + Tab`: live miniatures of every workspace on the screen. Click one to go there or a window to focus it, drag a window onto another workspace (or the empty one at the end) to move it, type to find a window and Enter to focus it.
+  - **notification center** replaces mako: themed popups with a countdown that pauses on hover, action buttons, an animated card for Twitch alerts, and a drawer from the bar's bell with the history grouped by app, do not disturb (right-click the bell) and clear. While live, only Twitch and OBS pop up; the rest wait in the drawer.
+  - **lock screen** replaces hyprlock (`quickshell/Lock.qml`): blurred wallpaper, big clock, weather, now playing with controls, a password pill checked by PAM (hyprlock's service). `lock.sh` falls back to hyprlock when the bar isn't running; `misc.allow_session_lock_restore` lets a restarted bar or hyprlock take the lock back after a crash.
+  - **desktop weather**: rain, snow, sleet, fog and storm flashes drawn over the wallpaper from wttr.in's current conditions (`weather.sh` gains `sky`); `qs ipc call sky force <kind>` previews one.
+  - **Jellyfin shelf**: a film button in the bar's centre pill shows Continue watching and Recently added posters; one opens its page in Jellyfin. Needs `~/.config/quickshell/jellyfin.json` (see `doc/hyprland-keybinds.md`).
+  - **hype meter**: while live, chat, follows, subs, bits and raids fill a bar under the stream pill; it decays over time, and a full bar bursts into sparks on screen.
+- **desktop**: the SSH menu (`Super + S`) hides tailnet machines offline for over a week, as the constellation does, so retired hosts drop out.
+- **backup heartbeat**: draws the whole past week from the start, using backup-health's new `recentSnapshots` (needs backup-health 0b0d776 or later).
 - **homepage**: an *OBS* tile, in a new janus group, links the overlay project's stream control panel through janus's `tailscale serve` (`homepageObsUrl` in mnemosyne's vars); its dot is green while the obs-stream service serves it. It also shows up in `Super + H`.
 - **desktop**: every Rosé Pine flavour in the theme switcher: Main (as before), Moon and Dawn (light), each with its GTK theme, Doom theme and herdr app theme.
 - **desktop**: Catppuccin Latte, a light theme, in the theme switcher. Themes now also set the GTK/KDE icon themes and the light/dark preference that libadwaita apps follow, and Catppuccin's Doom flavour.
@@ -59,6 +78,9 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ### Removed
 
+- **desktop**: mako and its theme template; the bar's notification center does its job, including stream mode. `post-install.sh` deletes `~/.config/mako` and `~/.config/swaylock`.
+- **proteus** host (WSL laptop) and its n8n SSH check. `usbipAutoAttach` stays for any WSL host.
+- **janus-vm** host, with what only it needed: swaylock and its themed config (`lock.sh` always uses hyprlock), the VirtualBox branch of `wallpaper.sh` (swaybg stays as hyprpaper's fallback), its monitor rule and its n8n SSH check.
 - **desktop**: wlogout, replaced by the Quickshell power menu.
 - **desktop**: swayosd, replaced by the Quickshell OSD.
 - **desktop**: waybar and gsimplecal, replaced by the Quickshell bar and its calendar. Its weather and fleet scripts moved to `dotfiles/quickshell/scripts/`; `post-install.sh` deletes the old `~/.config/waybar` and `~/.config/gsimplecal`. The OBS daemon no longer signals waybar.

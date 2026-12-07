@@ -18,6 +18,7 @@ hl.bind(mainMod .. " + P", hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/screen
 hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/power-menu.sh"))
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/wallpaper-menu.sh"))
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/theme-menu.sh"))
+hl.bind(mainMod .. " + Tab", hl.dsp.exec_cmd("qs ipc call overview toggle")) -- Workspace overview
 
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = 0 }))
 
@@ -26,8 +27,8 @@ hl.bind(mainMod .. " + O", hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/opacit
 -- OBS scene switcher, mic mute (state in the bar, via hypr/scripts/obs-stream.mjs)
 hl.bind(mainMod .. " + G", hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/obs-scene-menu.sh"))
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/obs-stream.mjs mic"))
--- OBS control dashboard from the overlay project; OBS has no browser docks on Wayland.
-hl.bind(mainMod .. " + SHIFT + G", hl.dsp.exec_cmd(browser .. " --new-window " .. home .. "/Projects/OBS/dashboard.html"))
+-- Stream cockpit (quickshell/Cockpit.qml); OBS has no browser docks on Wayland.
+hl.bind(mainMod .. " + SHIFT + G", hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/stream-cockpit.sh"))
 
 -- Hide/show the bar (quickshell).
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/bar.sh toggle"))
@@ -50,6 +51,9 @@ hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("pavucontrol"))
 hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/bluetooth-menu.sh"))
 
 -- Homelab
+-- Ask athena's local model (quickshell/Ask.qml); Shift sends the selected text along.
+hl.bind(mainMod .. " + I", hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/ask-athena.sh"))
+hl.bind(mainMod .. " + SHIFT + I", hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/ask-athena.sh --selection"))
 hl.bind(mainMod .. " + S", hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/ssh-menu.sh"))
 hl.bind(mainMod .. " + H", hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/services-menu.sh"))
 

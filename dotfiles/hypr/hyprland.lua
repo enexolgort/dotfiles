@@ -16,7 +16,6 @@ browser    = "brave"
 
 hl.on("hyprland.start", function()
     hl.exec_cmd("~/.config/hypr/scripts/bar.sh start") -- quickshell
-    hl.exec_cmd("mako")
     -- Kept for its pairing agent; its tray icon is off (home-desktop.nix).
     hl.exec_cmd("blueman-applet")
     hl.exec_cmd("solaar --window=hide")
@@ -41,7 +40,7 @@ hl.env("MOZ_ENABLE_WAYLAND", "1")
 
 hl.config({
     input = {
-        kb_layout = "us,latam",
+        kb_layout = "fr,us,latam",
         follow_mouse = 1,
         sensitivity = 0.5,
         touchpad = {
@@ -108,6 +107,9 @@ hl.config({
     misc = {
         disable_hyprland_logo = true,
         disable_splash_rendering = true,
+        -- If the lock screen (quickshell/Lock.qml) crashes, the session stays
+        -- locked; this lets a restarted bar or hyprlock take the lock back.
+        allow_session_lock_restore = true,
     },
 })
 

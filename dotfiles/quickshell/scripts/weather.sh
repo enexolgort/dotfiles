@@ -30,11 +30,23 @@ jq -c '
       elif ($c | IN("179", "182", "185", "281", "284", "311", "314", "317", "350", "362", "365", "374", "377")) then "󰙿"
       elif ($c | IN("299", "302", "305", "308", "356", "359")) then "󰖖"
       else "󰖗" end;
+  # What the wallpaper layer draws (quickshell/Desk.qml).
+  def sky:
+    tostring as $c
+    | if ($c | IN("200", "386", "389", "392", "395")) then "storm"
+      elif ($c | IN("299", "302", "305", "308", "356", "359")) then "heavy"
+      elif ($c | IN("176", "263", "266", "293", "296", "353")) then "rain"
+      elif ($c | IN("179", "227", "230", "323", "326", "329", "332", "335", "338", "368", "371")) then "snow"
+      elif ($c | IN("182", "185", "281", "284", "311", "314", "317", "350", "362", "365", "374", "377")) then "sleet"
+      elif ($c | IN("143", "248", "260")) then "fog"
+      elif $c == "113" then "clear"
+      else "cloud" end;
   .current_condition[0] as $now
   | (.nearest_area[0].areaName[0].value // "") as $area
   | {
       text: "\($now.weatherCode | icon) \($now.temp_C)°C",
       class: "ok",
+      sky: ($now.weatherCode | sky),
       tooltip: (
         "<b>\($area | esc)</b>  \($now.weatherDesc[0].value | esc)\n"
         + "Feels like \($now.FeelsLikeC)°C · Humidity \($now.humidity)%\n"

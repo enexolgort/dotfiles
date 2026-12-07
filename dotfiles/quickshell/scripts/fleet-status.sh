@@ -19,16 +19,16 @@ curl -fsS -m 8 "$BACKUP_URL" >"$tmp/backup" 2>/dev/null &
 # Checks run in parallel with a timeout: Homepage never answers for a
 # service whose host is offline.
 count=0
-while IFS=$'\t' read -r group name; do
+while IFS=$'\t' read -r group name href; do
   count=$((count + 1))
   (
     body="$(curl -sS -m 8 -G "$HOMEPAGE_URL/api/siteMonitor" \
       --data-urlencode "groupName=$group" \
       --data-urlencode "serviceName=$name" 2>/dev/null)" || body=""
-    jq -nc --arg g "$group" --arg n "$name" --arg body "$body" \
-      '{group: $g, name: $n} + (($body | fromjson?) // {})' >"$tmp/$count.json"
+    jq -nc --arg g "$group" --arg n "$name" --arg h "$href" --arg body "$body" \
+      '{group: $g, name: $n, href: $h} + (($body | fromjson?) // {})' >"$tmp/$count.json"
   ) &
-done < <(jq -r '.[] | .name as $g | .services[]? | [$g, .name] | @tsv' <<<"$services" 2>/dev/null)
+done < <(jq -r '.[] | .name as $g | .services[]? | [$g, .name, (.href // "")] | @tsv' <<<"$services" 2>/dev/null)
 wait
 
 backup="$(jq -c . "$tmp/backup" 2>/dev/null)"
@@ -45,6 +45,8 @@ done | jq -sc --arg icon "$ICON" --argjson backup "$backup" '
   | ($s | length) as $total
   | ($backup.status // "unknown") as $bs
   | {
+      # For the constellation (quickshell/FleetMap.qml).
+      services: ($s | map({group, name, href, up, latency: ((.latency // 0) | round)})),
       text: "\($icon) \($up)/\($total)" + (if $bs == "error" then " 󰁯!" else "" end),
       class: (if $total == 0 then "unreachable"
               elif $up == 0 or $bs == "error" then "down"
@@ -75,6 +77,5 @@ done | jq -sc --arg icon "$ICON" --argjson backup "$backup" '
                else "  (no answer)" end)
           ) | join("\n"))
         ) | join("\n\n"))
-        + "\n\nClick: open Homepage · Right-click: refresh"
       ))
     }'

@@ -3,6 +3,7 @@
 //   obs-stream.mjs daemon          background service, started by hyprland.lua
 //   obs-stream.mjs mic             toggle the mic mute (Super+M, bar click)
 //   obs-stream.mjs live            start/stop the stream, after a confirmation in the bar's menu
+//   obs-stream.mjs scene <name>    switch the live scene (quickshell/Cockpit.qml)
 //   obs-stream.mjs lock | unlock   called by lock.sh: pause scene + muted mic while locked
 //
 // The daemon: hides the screen capture while a private window has focus, writes the
@@ -25,7 +26,6 @@ const MIC = process.env.OBS_MIC || 'Mic/Aux';
 const MUSIC = process.env.OBS_MUSIC || 'Desktop Audio';
 const PAUSE_SCENE = 'Néon · Pause';
 const COVER = 'Néon · Confidentiel';
-const MAKO_MODE = 'stream';
 // The overlay dashboard for the phone: only these files, on localhost; `tailscale serve`
 // (tailnet only) proxies /control here and /obs-ws to OBS. Serving a folder would need root.
 const PHONE_PORT = 4456;
@@ -42,8 +42,9 @@ const PRIVATE = [
   { class: /^kitty$/i, title: /^ssh /i },               // ssh-menu sessions
   { class: /^firefox$/i, title: /navigation privée|private browsing|gmail|outlook|proton ?mail|messenger|whatsapp|banque|bank|paypal|twitch developers|dev\.twitch|clé de stream|stream key/i },
 ];
-// Layer surfaces (not windows): the menus show clipboard history, Wi-Fi and SSH lists.
-const PRIVATE_LAYERS = ['rofi', 'quickshell-menu'];
+// Layer surfaces (not windows): the menus show clipboard history, Wi-Fi and SSH lists;
+// Ask (quickshell/Ask.qml) shows questions to the local model.
+const PRIVATE_LAYERS = ['rofi', 'quickshell-menu', 'quickshell-ask'];
 
 const log = (...a) => console.log(new Date().toTimeString().slice(0, 8), ...a);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -112,6 +113,11 @@ const cmdLive = () => withObs(async (o) => {
   if ((r.stdout || '').trim() === yes) await o.req(outputActive ? 'StopStream' : 'StartStream');
 });
 
+const cmdScene = () => withObs(async (o) => {
+  const sceneName = process.argv[3];
+  if (sceneName) await o.req('SetCurrentProgramScene', { sceneName });
+});
+
 const LOCK_STATE = path.join(RUN, 'lock.json');
 const cmdLock = () => withObs(async (o) => {
   const [s, r] = await Promise.all([o.req('GetStreamStatus'), o.req('GetRecordStatus')]);
@@ -169,6 +175,60 @@ function writeBar() {
     lastOut[k] = s;
     changed = true;
   }
+}
+
+// --- cockpit (quickshell/Cockpit.qml): scenes, viewer history, Twitch events and chat.
+// Audio levels go to levels.json, ~10 times a second, only while the cockpit is open
+// (it creates cockpit.open).
+const C = { scenes: [], viewers: [], events: [], chat: [] };
+let cockpitTimer = null;
+function writeCockpit() {
+  if (cockpitTimer) return;
+  cockpitTimer = setTimeout(() => {
+    cockpitTimer = null;
+    const lastFollow = C.events.find((e) => e.type === 'follow') || null;
+    try { fs.writeFileSync(path.join(RUN, 'cockpit.json'), JSON.stringify({ ...C, scene: S.scene, lastFollow }) + '\n'); } catch {}
+  }, 250);
+}
+function cockpitEvent(type, name, detail = '') {
+  C.events = [{ type, name, detail, t: Date.now() }, ...C.events].slice(0, 20);
+  writeCockpit();
+}
+async function loadScenes() {
+  try { C.scenes = (await S.obs.req('GetSceneList')).scenes.map((x) => x.sceneName).reverse(); } catch {}
+  writeCockpit();
+}
+let lastLevels = 0;
+function writeLevels() {
+  const now = Date.now();
+  if (now - lastLevels < 100 || !fs.existsSync(path.join(RUN, 'cockpit.open'))) return;
+  lastLevels = now;
+  try { fs.writeFileSync(path.join(RUN, 'levels.json'), JSON.stringify(audio) + '\n'); } catch {}
+}
+
+// Twitch chat, read-only: anonymous IRC needs no token.
+function chatLoop() {
+  const channel = twitchConfig().channel;
+  if (!channel) return;
+  const ws = new WebSocket('wss://irc-ws.chat.twitch.tv:443');
+  ws.onopen = () => {
+    ws.send('CAP REQ :twitch.tv/tags');
+    ws.send('PASS SCHMOOPIIE');
+    ws.send(`NICK justinfan${Math.floor(Math.random() * 80000 + 1000)}`);
+    ws.send(`JOIN #${channel}`);
+  };
+  ws.onmessage = (ev) => {
+    for (const line of String(ev.data).split('\r\n')) {
+      if (line.startsWith('PING')) { ws.send('PONG :tmi.twitch.tv'); continue; }
+      const m = line.match(/^@(\S+) :(\w+)!\S+ PRIVMSG #\S+ :(.*)$/);
+      if (!m) continue;
+      const tags = Object.fromEntries(m[1].split(';').map((kv) => kv.split('=')));
+      C.chat = [...C.chat, { user: tags['display-name'] || m[2], color: tags.color || '', text: m[3], t: Date.now() }].slice(-30);
+      writeCockpit();
+    }
+  };
+  ws.onclose = () => setTimeout(chatLoop, 10000);
+  ws.onerror = () => {};
 }
 
 // --- recap for the "Fin du stream" scene (OBS_DIR/recap.json)
@@ -246,26 +306,26 @@ function onMeters(inputs) {
     if (i.inputName === MUSIC) audio.music = level(i.inputLevelsMul);
     else if (i.inputName === MIC) audio.mic = level(i.inputLevelsMul);
   }
+  writeLevels();
   const now = Date.now();
   if (!S.obs || now - lastEmit < 66) return;
   lastEmit = now;
   S.obs.req('CallVendorRequest', { vendorName: 'obs-browser', requestType: 'emit_event', requestData: { event_name: 'neon-audio', event_data: audio } }).catch(() => {});
 }
 
-const mako = (on) => execFile('makoctl', ['mode', on ? '-a' : '-r', MAKO_MODE], () => {});
-
 // --- OBS connection, kept alive
 function onObsEvent(type, d) {
   if (type === 'InputVolumeMeters') return onMeters(d.inputs || []);
   if (type === 'StreamStateChanged') {
-    if (d.outputState === 'OBS_WEBSOCKET_OUTPUT_STARTED') { S.live = true; S.viewers = null; startRecap(); mako(true); }
+    if (d.outputState === 'OBS_WEBSOCKET_OUTPUT_STARTED') { S.live = true; S.viewers = null; C.viewers = []; writeCockpit(); startRecap(); }
     else if (d.outputState === 'OBS_WEBSOCKET_OUTPUT_STOPPED') {
-      S.live = false; S.viewers = null; mako(false);
+      S.live = false; S.viewers = null;
       if (recap && !recap.end) { recap.end = Date.now(); saveRecap(); }
     }
   } else if (type === 'RecordStateChanged') S.rec = !!d.outputActive;
   else if (type === 'InputMuteStateChanged' && d.inputName === MIC) S.micMuted = d.inputMuted;
-  else if (type === 'CurrentProgramSceneChanged') S.scene = d.sceneName;
+  else if (type === 'CurrentProgramSceneChanged') { S.scene = d.sceneName; writeCockpit(); }
+  else if (type === 'SceneListChanged') { loadScenes(); return; }
   else if (type === 'SceneItemCreated' || type === 'SceneItemRemoved' || type === 'SceneRemoved') {
     if (!d.sourceName || d.sourceName === COVER) findCoverItems().then(() => applyCover(S.covered, true)).catch(() => {});
     return;
@@ -284,14 +344,14 @@ async function obsLoop() {
       ]);
       S.live = st.outputActive; S.rec = rec.outputActive; S.micMuted = mic.inputMuted; S.scene = scene.currentProgramSceneName;
       if (S.live && (!recap || recap.end)) startRecap(Date.now() - st.outputDuration);
-      mako(S.live);
       await findCoverItems();
       await applyCover(S.covered, true);
+      await loadScenes();
       log('OBS connected');
       writeBar();
       await o.closed;
     } catch {}
-    if (S.obs) { log('OBS disconnected'); mako(false); }
+    if (S.obs) log('OBS disconnected');
     S.obs = null; S.live = S.rec = false;
     writeBar();
     await sleep(5000);
@@ -348,28 +408,34 @@ function thankFollow(name) {
 function onTwitch(type, e) {
   if (type === 'channel.follow') {
     notify('Nouveau follow', e.user_name, 'Twitch');
+    cockpitEvent('follow', e.user_name);
     thankFollow(e.user_name);
     if (recap && !recap.follows.includes(e.user_name)) addRecap('follows', e.user_name);
   } else if (type === 'channel.subscribe') {
     notify(e.is_gift ? 'Sub offert' : 'Nouvel abonné', `${e.user_name} · tier ${TIERS[e.tier] || 1}`, 'Twitch');
+    cockpitEvent('sub', e.user_name, `tier ${TIERS[e.tier] || 1}`);
     addRecap('subs', { name: e.user_name, gift: !!e.is_gift });
     if (!e.is_gift) sayThanks('sub', { user: e.user_name }); // gifted subs: the gifter is thanked instead
   } else if (type === 'channel.subscription.message') {
     notify('Réabonnement', `${e.user_name} · ${e.cumulative_months} mois${e.message?.text ? '\n' + e.message.text : ''}`, 'Twitch');
+    cockpitEvent('sub', e.user_name, `${e.cumulative_months} mois`);
     addRecap('subs', { name: e.user_name, months: e.cumulative_months });
     sayThanks('resub', { user: e.user_name, months: e.cumulative_months });
   } else if (type === 'channel.subscription.gift') {
     const who = e.is_anonymous ? 'Anonyme' : e.user_name;
     notify('Subs offerts', `${who} offre ${e.total} sub${e.total > 1 ? 's' : ''}`, 'Twitch');
+    cockpitEvent('gift', who, `${e.total} sub${e.total > 1 ? 's' : ''}`);
     addRecap('gifts', { name: who, total: e.total });
     sayThanks('gift', { user: who, total: e.total });
   } else if (type === 'channel.cheer') {
     const who = e.is_anonymous ? 'Anonyme' : e.user_name;
     notify('Bits !', `${who} · ${e.bits} bits${e.message ? '\n' + e.message : ''}`, 'Twitch');
+    cockpitEvent('bits', who, `${e.bits} bits`);
     addRecap('bits', { name: who, bits: e.bits });
     sayThanks('bits', { user: who, bits: e.bits });
   } else if (type === 'channel.raid') {
     notify('Raid !', `${e.from_broadcaster_user_name} arrive avec ${e.viewers} viewers`, 'Twitch');
+    cockpitEvent('raid', e.from_broadcaster_user_name, `${e.viewers} viewers`);
     addRecap('raids', { name: e.from_broadcaster_user_name, viewers: e.viewers });
     sayThanks('raid', { user: e.from_broadcaster_user_name, viewers: e.viewers });
   }
@@ -418,6 +484,7 @@ async function viewersTick() {
   try {
     const { data: [s] = [] } = await tw.api('streams?user_login=' + tw.cfg.channel);
     S.viewers = s ? s.viewer_count : null;
+    if (s) { C.viewers = [...C.viewers, { t: Date.now(), v: s.viewer_count }].slice(-240); writeCockpit(); }
     if (s && recap && !recap.end && s.viewer_count > recap.peakViewers) { recap.peakViewers = s.viewer_count; saveRecap(); }
     writeBar();
   } catch {}
@@ -446,7 +513,7 @@ function daemon() {
     if (old && old !== process.pid) { process.kill(old, 0); log('already running, pid', old); process.exit(0); }
   } catch {}
   fs.writeFileSync(pidFile, String(process.pid));
-  const stop = () => { S.obs = null; writeBar(); mako(false); try { fs.rmSync(pidFile); } catch {} process.exit(0); };
+  const stop = () => { S.obs = null; writeBar(); try { fs.rmSync(pidFile); } catch {} process.exit(0); };
   process.on('SIGTERM', stop);
   process.on('SIGINT', stop);
   writeBar();
@@ -454,6 +521,7 @@ function daemon() {
   phoneServer();
   obsLoop();
   twitchStart();
+  chatLoop();
   setInterval(statsTick, 2000);
   setInterval(viewersTick, 60000);
   setInterval(() => { if (S.live && !S.viewers) viewersTick(); }, 15000); // first count soon after going live
@@ -461,7 +529,7 @@ function daemon() {
 
 // ------------------------------------------------------------------
 const cmd = process.argv[2];
-const run = { daemon, mic: cmdMic, live: cmdLive, lock: cmdLock, unlock: cmdUnlock }[cmd];
-if (!run) { console.error('usage: obs-stream.mjs daemon | mic | live | lock | unlock'); process.exit(2); }
+const run = { daemon, mic: cmdMic, live: cmdLive, scene: cmdScene, lock: cmdLock, unlock: cmdUnlock }[cmd];
+if (!run) { console.error('usage: obs-stream.mjs daemon | mic | live | scene <name> | lock | unlock'); process.exit(2); }
 const r = run();
 if (cmd !== 'daemon') Promise.resolve(r).then((code) => process.exit(code || 0));

@@ -1,5 +1,6 @@
-// One bar per screen: left (workspaces, stats), centre (shortcuts,
-// clock, weather), right (OBS pill, status pill).
+// One bar per screen: left (workspaces, stats), centre (shortcuts, clock,
+// weather, now playing), right (OBS pill, status pill), and the backup
+// heartbeat along the bottom edge.
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
@@ -14,15 +15,24 @@ PanelWindow {
         left: true
         right: true
     }
-    implicitHeight: Theme.barHeight + 6
+    implicitHeight: Theme.barHeight + 13
     exclusiveZone: implicitHeight
     color: "transparent"
     WlrLayershell.namespace: "quickshell-bar"
 
+    BackupPulse {
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.leftMargin: 10
+        anchors.rightMargin: 10
+    }
+
     Pill {
         anchors.left: parent.left
         anchors.leftMargin: 6
-        anchors.verticalCenter: parent.verticalCenter
+        anchors.top: parent.top
+        anchors.topMargin: 3
 
         Workspaces {}
         SysStats {}
@@ -30,7 +40,8 @@ PanelWindow {
 
     Pill {
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.verticalCenter: parent.verticalCenter
+        anchors.top: parent.top
+        anchors.topMargin: 3
 
         BarButton {
             text: ""
@@ -47,25 +58,45 @@ PanelWindow {
             onLeftClicked: Run.sh("kitty --title weather --hold " + Run.scripts + "weather.sh --full")
             onRightClicked: Feeds.weather.refresh()
         }
+        JellyfinShelf {}
+        MediaIsland {}
     }
 
     Row {
         anchors.right: parent.right
         anchors.rightMargin: 6
-        anchors.verticalCenter: parent.verticalCenter
+        anchors.top: parent.top
+        anchors.topMargin: 3
         spacing: 6
 
         ObsPill {}
 
         Pill {
             BarButton {
+                text: (Notifs.dnd ? "\u{f009b}" : Notifs.stream ? "\u{f0567}" : "\u{f009a}") + (Notifs.count > 0 ? " " + Notifs.count : "")
+                color: Notifs.dnd ? Theme.overlay0 : Notifs.stream ? Theme.red : Notifs.count > 0 ? Theme.mauve : Theme.subtext0
+                tooltip: (Notifs.count > 0 ? Notifs.count + " notifications" : "No notifications")
+                    + (Notifs.dnd ? " · do not disturb" : Notifs.stream ? " · live: only Twitch and OBS pop up" : "")
+                    + "\nClick: open · Right-click: do not disturb"
+                onLeftClicked: Notifs.drawer = !Notifs.drawer
+                onRightClicked: Notifs.dnd = !Notifs.dnd
+            }
+            VaultInbox {}
+            BarButton {
+                id: fleetButton
                 visible: Feeds.fleet.text !== ""
                 text: Feeds.fleet.text
                 color: Feeds.fleet.hasClass("ok") ? Theme.green
                      : Feeds.fleet.hasClass("degraded") ? Theme.peach : Theme.red
-                tooltip: Feeds.fleet.tooltip + "\n\nClick: Homepage · Right-click: refresh"
-                onLeftClicked: Run.sh("xdg-open http://mnemosyne:8082")
+                tooltip: fleetMap.open ? "" : Feeds.fleet.tooltip + "\n\nClick: constellation · Middle-click: Homepage · Right-click: refresh"
+                onLeftClicked: fleetMap.open = !fleetMap.open
+                onMiddleClicked: Run.sh("xdg-open http://mnemosyne:8082")
                 onRightClicked: Feeds.fleet.refresh()
+
+                FleetMap {
+                    id: fleetMap
+                    target: fleetButton
+                }
             }
             NetworkWidget {}
             BluetoothWidget {}

@@ -123,10 +123,9 @@ lib.mkIf vars.desktopEnable {
     nwg-look
 
     hyprpaper
-    swaybg # fallback when hyprpaper can't start (janus-vm), see hypr/scripts/wallpaper.sh
+    swaybg # fallback when hyprpaper can't start, see hypr/scripts/wallpaper.sh
     hypridle
     hyprpolkitagent
-    mako
     libnotify
     grim
     slurp
