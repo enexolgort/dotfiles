@@ -36,6 +36,18 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
   - *Ask athena* sends a host's state to the local model;
   - the bar's fleet count becomes a miniature constellation.
 - **desktop**: productivity dashboard on `Super + K` and in the bar: a Pomodoro timer with focus time per day (`Super + Shift + K` starts or pauses it, the bar shows the countdown), tasks kept on the machine with optional reminders (`@18:30`), and quick access to the apps launched most from `Super + D`, recent launches weighing more.
+- **desktop**: screenshot and recording studio on `Print` (`quickshell/Studio.qml`): region, window or screen; screenshot or record (wf-recorder, optional mic); then annotate (satty), upload to mnemosyne for a link, or delete. `Super + Shift + S`, `Super + Delete` and the new `Super + Shift + R` go through it.
+- **desktop**: sticky notes on the wallpaper (`Super + J`, `quickshell/Notes.qml`), frosted like the clock, Markdown, movable and resizable.
+- **desktop**: the network module opens a WiFi card: the current connection's details, captive-portal warning, and the networks around with join, password and forget.
+- **desktop**: the Bluetooth module opens device cards with batteries, one-click connect, and scan-and-pair.
+- **desktop**: the battery module opens a 24 h charge and power chart, battery health and the busiest apps.
+- **desktop**: CPU, memory, disk, temperature and uptime per host in the constellation, with an alert when a disk passes 90%.
+- **desktop**: the constellation lights athena up for a prompt that loads its model, not only for one to a model already loaded.
+- **nixos**: `metricsEnable` (`common/metrics.nix`): node-exporter on :9100, tailnet only; on for mnemosyne, athena and hermes.
+- **nixos**: `shareEnable` (`common/share.nix`): a read-only file share on :8788 (static-web-server, no listing), tailnet only; on for mnemosyne, in `/data/share`.
+- **desktop**: search on `Super + R` (`quickshell/Search.qml`): apps, maths, unit and currency conversion (qalc, new in the desktop packages, set to answer in one unit by `dotfiles/qalculate/qalc.cfg`), tailnet hosts, files, the Jellyfin library and Ask athena in one box.
+- **desktop**: clipboard panel on `Super + V` (`quickshell/Clipboard.qml`) instead of the text menu: image previews, search, and pinned snippets that outlive the history.
+- **desktop**: the volume popup becomes a mixer: output and input device switchers and a slider per app.
 - **desktop**: btop follows the theme switcher (`btop/themes/palette.theme.tmpl`, reloaded with SIGUSR2).
 - **desktop**: more Quickshell widgets:
   - **workspace overview** on `Super + Tab`: live miniatures of every workspace on the screen. Click one to go there or a window to focus it, drag a window onto another workspace (or the empty one at the end) to move it, type to find a window and Enter to focus it.

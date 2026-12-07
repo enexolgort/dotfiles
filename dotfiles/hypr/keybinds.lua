@@ -20,6 +20,8 @@ hl.bind(mainMod .. " + W", hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/wallpa
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/theme-menu.sh"))
 hl.bind(mainMod .. " + Tab", hl.dsp.exec_cmd("qs ipc call overview toggle")) -- Workspace overview
 hl.bind(mainMod .. " + K", hl.dsp.exec_cmd("qs ipc call focus toggle")) -- Productivity dashboard
+hl.bind(mainMod .. " + J", hl.dsp.exec_cmd("qs ipc call notes add")) -- Sticky note on the wallpaper
+hl.bind(mainMod .. " + R", hl.dsp.exec_cmd("qs ipc call search toggle")) -- Search: apps, files, hosts, Jellyfin, maths
 hl.bind(mainMod .. " + SHIFT + K", hl.dsp.exec_cmd("qs ipc call focus timer")) -- Start/pause the focus timer
 
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = 0 }))
@@ -36,12 +38,15 @@ hl.bind(mainMod .. " + SHIFT + G", hl.dsp.exec_cmd(home .. "/.config/hypr/script
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/bar.sh toggle"))
 
 -- Screenshots
-hl.bind(mainMod .. " + Delete", hl.dsp.exec_cmd("grim " .. home .. "/Pictures/$(date +%s).png"))
-hl.bind("Print", hl.dsp.exec_cmd('grim -g "$(slurp)" ' .. home .. '/Pictures/$(date +%s).png'))
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd('grim -g "$(slurp)" ' .. home .. '/Pictures/$(date +%s).png'))
+-- The bar's studio (quickshell/Studio.qml); plain grim when the bar isn't running.
+hl.bind("Print", hl.dsp.exec_cmd('qs ipc call studio toggle || grim -g "$(slurp)" ' .. home .. '/Pictures/$(date +%s).png'))
+hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd('qs ipc call studio shot region || grim -g "$(slurp)" ' .. home .. '/Pictures/$(date +%s).png'))
+hl.bind(mainMod .. " + Delete", hl.dsp.exec_cmd("qs ipc call studio shot screen || grim " .. home .. "/Pictures/$(date +%s).png"))
+hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("qs ipc call studio record region")) -- again to stop
 
 -- Clipboard
-hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("cliphist list | " .. home .. "/.config/quickshell/scripts/qmenu.sh -p Clipboard -display-columns 2 | cliphist decode | wl-copy"))
+-- The bar's clipboard panel; the plain menu when the bar isn't running.
+hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("qs ipc call clipboard toggle || cliphist list | " .. home .. "/.config/quickshell/scripts/qmenu.sh -p Clipboard -display-columns 2 | cliphist decode | wl-copy"))
 
 -- Keyboard layout
 hl.bind(mainMod .. " + Z", hl.dsp.exec_cmd("hyprctl switchxkblayout current next"))

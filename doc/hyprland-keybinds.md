@@ -83,13 +83,17 @@ With an external screen plugged in, workspaces 1–5 open on the laptop and 6–
 | `Super + Shift + K` | Start/pause the focus timer (the bar's button shows the countdown) |
 | `Super + Shift + W` | Hide/show the bar (`hypr/scripts/bar.sh toggle`) |
 | `Super + Z` | Cycle keyboard layout |
-| `Super + V` | Clipboard history picker (menu) |
+| `Super + V` | Clipboard panel (`quickshell/Clipboard.qml`): the cliphist history with image previews, searchable; Enter copies, `Ctrl + P` pins an entry for good (`~/.local/state/quickshell/clipboard-pins.json`), Delete removes. The plain menu when the bar isn't running |
+| `Super + R` | Search (`quickshell/Search.qml`): apps (most launched first), maths, unit and currency conversion (`5 km to mi`, `20 EUR in USD`; qalc), tailnet hosts to SSH into, files under `~` (fd), the Jellyfin library, and *Ask athena* |
 
 ## Screenshots
 | Shortcut | Action |
 |---|---|
-| `Super + Delete` | Full screenshot → `~/Pictures/` |
-| `Print` or `Super + Shift + S` | Region screenshot (drag-select) → `~/Pictures/` |
+| `Print` | Studio (`quickshell/Studio.qml`): region, window or screen (`1`–`3`), then screenshot (`Enter`) or record (`R`), mic with `M`. Shots go to `~/Pictures/Screenshots` and the clipboard, recordings (wf-recorder) to `~/Videos/Recordings`. A card in the corner then offers *Annotate* (satty), *Upload* (to mnemosyne's share, the link copied), the folder and *Delete* |
+| `Super + Shift + S` | Region screenshot straight away, with the same card |
+| `Super + Delete` | Screen screenshot straight away, with the same card |
+| `Super + Shift + R` | Record a region; again (or the pill's *Stop*) to stop |
+| `Super + J` | New sticky note on the wallpaper (`quickshell/Notes.qml`): frosted, Markdown; drag its top strip to move it, its corner to resize, click to edit, pick a colour with the dots; an empty note goes away. Saved in `~/.local/state/quickshell/notes.json` |
 
 ## Media keys
 No modifier — the actual hardware keys.
@@ -120,13 +124,14 @@ The bar is a Quickshell config in `dotfiles/quickshell/` (QML), started by `hypr
 | Clock | Month calendar (arrows or scroll change month) | — | — |
 | Weather (wttr.in) | Full forecast in kitty | Refresh | — |
 | OBS live / mic | Start/stop stream · mute | Switch scene | — |
-| Fleet (miniature constellation: a dot per host, blinking red when a server is down) | Constellation: hosts and services float like Obsidian's graph and can be dragged; link width and label give the latency (dashed: relayed), particles the traffic; rings show Ollama models, Jellyfin streams and downloads; events pulse into this host. Click a host for details and *Ask athena* (middle-click: Homepage) | Refresh | — |
+| Fleet (miniature constellation: a dot per host, blinking red when a server is down) | Constellation: hosts and services float like Obsidian's graph and can be dragged; link width and label give the latency (dashed: relayed), particles the traffic; rings show Ollama models, Jellyfin streams and downloads; two gauges around a star show its CPU (outside) and memory, and its details its disks, temperature and uptime (hosts with `metricsEnable`, alert when a disk passes 90%); events pulse into this host. Click a host for details and *Ask athena* (middle-click: Homepage) | Refresh | — |
 | Jellyfin (film) | Continue watching / Recently added; a poster opens it in Jellyfin. Needs `~/.config/quickshell/jellyfin.json`: `{"url": "http://mnemosyne:8096", "apiKey": "…", "user": "…"}` (key from Dashboard › API Keys) | Jellyfin web | — |
 | Bell | Notification drawer | Do not disturb | — |
-| Network | WiFi picker | `nm-connection-editor` | — |
-| Bluetooth | Device menu | Power on/off | — |
-| Volume | Sliders for speakers and mic, mixer button | Toggle mute | ±5% volume |
+| Network | WiFi card: the current network (signal, band and channel, link rate, address, router; a captive portal or no internet is flagged), then the networks around, saved first: click to join, a password field opens for a new secured one (wrong password said so); forget, disconnect, WiFi on/off | `nm-connection-editor` | — |
+| Bluetooth | A card per paired device with its battery: click to connect or disconnect; *Scan* finds new ones to pair; Blueman button | Power on/off | — |
+| Volume | Mixer: speaker and mic sliders, each with a device switcher, then a slider per app playing or recording (click its icon to mute it); pavucontrol button | Toggle mute | ±5% volume |
 | Power profile | Next profile | — | — |
+| Battery | The last 24 h of charge and power draw (hover for values, shaded while plugged in), battery health, and the apps using the most CPU right now | — | — |
 | Tray icons | Activate | App menu | — |
 | Power | Power menu | — | — |
 

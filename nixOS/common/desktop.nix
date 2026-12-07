@@ -131,6 +131,9 @@ lib.mkIf vars.desktopEnable {
     slurp
     wl-clipboard
     cliphist
+    libqalculate # qalc: unit and currency conversion in the bar's search (Super+R)
+    satty # annotation in the screenshot studio (quickshell/Studio.qml)
+    wf-recorder # screen recording in the studio
     pavucontrol
     networkmanagerapplet
     brightnessctl
