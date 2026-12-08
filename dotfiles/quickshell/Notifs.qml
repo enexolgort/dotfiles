@@ -7,8 +7,10 @@ import Quickshell.Services.Notifications
 
 // The notification server (replaces mako): popups (NotifCenter.qml), history
 // for the drawer, do not disturb, and stream mode: while live (Obs.isLive) only
-// Twitch and OBS pop up, so DMs and mail never show on stream. Hidden ones
-// still land in the history.
+// Twitch and OBS pop up, so DMs and mail never show on stream; during a
+// Pomodoro focus (Productivity.qml) only the timer, reminders and critical
+// ones do, and a card at the break says what came in. Hidden ones still land
+// in the history.
 Singleton {
     id: notifs
 
@@ -21,10 +23,15 @@ Singleton {
     readonly property var history: server.trackedNotifications.values
     readonly property int count: history.length
     readonly property var streamApps: ["Twitch", "OBS"]
+    readonly property bool focus: Productivity.running && Productivity.phase === "focus"
+    readonly property var focusApps: ["Focus", "Reminder"]
+    property var held: []        // app names of the ones held back during this focus
 
     function pops(n) {
         if (stream)
             return streamApps.includes(n.appName);
+        if (focus)
+            return focusApps.includes(n.appName) || n.urgency === NotificationUrgency.Critical;
         return !dnd || n.urgency === NotificationUrgency.Critical;
     }
     function drop(n) {
@@ -73,6 +80,28 @@ Singleton {
             notifs.times = t;
             if (notifs.pops(n) && !notifs.drawer)
                 notifs.popups = [n].concat(notifs.popups.filter(p => p.id !== n.id)).slice(0, 5);
+            else if (notifs.focus)
+                notifs.held = notifs.held.concat([n.appName || "Unknown"]);
+        }
+    }
+
+    // The break: what came in while you focused.
+    onFocusChanged: {
+        if (focus || held.length === 0) {
+            held = [];
+            return;
+        }
+        const apps = [...new Set(held)];
+        summary.command = ["notify-send", "-a", "Focus", "-A", "open=Show them",
+            "\u{f009a}  " + held.length + (held.length === 1 ? " notification" : " notifications") + " while you focused",
+            "From " + (apps.length > 3 ? apps.slice(0, 3).join(", ") + " and " + (apps.length - 3) + " more" : apps.join(", ")) + "."];
+        summary.running = true;
+        held = [];
+    }
+    Process {
+        id: summary
+        stdout: StdioCollector {
+            onStreamFinished: if (text.trim() === "open") notifs.drawer = true
         }
     }
 

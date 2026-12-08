@@ -57,7 +57,7 @@ Variants {
                 anchors.leftMargin: Math.round(desk.height * 0.07)
                 anchors.bottomMargin: Math.round(desk.height * 0.09)
                 width: time.implicitWidth
-                height: time.implicitHeight + date.implicitHeight + 24
+                height: time.implicitHeight + date.implicitHeight + 24 + (focusLine.visible ? focusLine.implicitHeight + 12 : 0)
                 opacity: desk.fullscreen ? 0 : desk.busy ? 0.3 : 1
                 Behavior on opacity { NumberAnimation { duration: 600; easing.type: Easing.InOutQuad } }
 
@@ -139,6 +139,40 @@ Variants {
                     font.pixelSize: Math.round(desk.height * 0.022)
                     font.letterSpacing: 6
                     font.weight: Font.Light
+                }
+
+                // The Pomodoro, while it runs (Productivity.qml).
+                Row {
+                    id: focusLine
+                    readonly property bool focusing: Productivity.phase === "focus"
+                    readonly property int s: Math.ceil(Productivity.left / 1000)
+                    visible: Productivity.running
+                    anchors.top: date.bottom
+                    anchors.topMargin: 12
+                    x: 10
+                    spacing: 12
+                    Rectangle {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Math.round(desk.height * 0.12)
+                        height: 3
+                        radius: 1.5
+                        color: Qt.alpha(desk.tone, 0.2)
+                        Rectangle {
+                            width: parent.width * (1 - Productivity.left / Productivity.length)
+                            height: parent.height
+                            radius: 1.5
+                            color: focusLine.focusing ? Theme.red : Theme.green
+                        }
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: (focusLine.focusing ? "FOCUS" : "BREAK") + "  " + Math.floor(focusLine.s / 60) + ":" + String(focusLine.s % 60).padStart(2, "0")
+                        color: focusLine.focusing ? Theme.red : Theme.green
+                        font.family: Theme.font
+                        font.pixelSize: Math.round(desk.height * 0.02)
+                        font.letterSpacing: 4
+                        font.features: { "tnum": 1 }
+                    }
                 }
             }
         }
