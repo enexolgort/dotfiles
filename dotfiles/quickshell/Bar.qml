@@ -1,6 +1,5 @@
 // One bar per screen: left (workspaces, stats), centre (shortcuts, clock,
-// weather, now playing), right (OBS pill, status pill), and the backup
-// heartbeat along the bottom edge.
+// weather, now playing), right (OBS pill, status pill).
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
@@ -15,18 +14,10 @@ PanelWindow {
         left: true
         right: true
     }
-    implicitHeight: Theme.barHeight + 13
+    implicitHeight: Theme.barHeight + 6
     exclusiveZone: implicitHeight
     color: "transparent"
     WlrLayershell.namespace: "quickshell-bar"
-
-    BackupPulse {
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        anchors.leftMargin: 10
-        anchors.rightMargin: 10
-    }
 
     Pill {
         anchors.left: parent.left

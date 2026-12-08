@@ -6,7 +6,6 @@ import Quickshell
 Singleton {
     readonly property alias weather: weather
     readonly property alias fleet: fleet
-    readonly property alias backups: backups
 
     ScriptJson {
         id: weather
@@ -17,10 +16,5 @@ Singleton {
         id: fleet
         command: Run.scripts + "fleet-status.sh"
         interval: 60000
-    }
-    ScriptJson {
-        id: backups
-        command: Run.scripts + "backup-beats.sh"
-        interval: 600000
     }
 }
