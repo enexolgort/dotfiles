@@ -1,7 +1,8 @@
 // Ask athena (Super+I, hypr/scripts/ask-athena.sh): a prompt over the screen
 // whose answer streams from Ollama on athena, without a browser. Super+Shift+I
-// opens it with the selected text as context. Follow-ups keep the
-// conversation until "New" or the next opening. athena's model has one slot,
+// opens it with the selected text as context. Esc only hides it: the answer
+// keeps coming, and Super+I brings back the conversation, to read it or follow
+// up, until Ctrl+N, a selection or a question from a script. athena's model has one slot,
 // shared with Open WebUI and vault-gardener: an answer may wait for its turn.
 // The OBS privacy cover hides it (namespace quickshell-ask).
 pragma ComponentBehavior: Bound
@@ -24,14 +25,22 @@ Scope {
     property string answer: ""
     property bool waiting: false
     property string error: ""
+    property string lastQuestion: ""
 
-    function open(withSelection) {
+    function reset() {
+        req.running = false;
+        waiting = false;
         messages = [];
         answer = "";
         error = "";
         context = "";
-        if (withSelection)
+        lastQuestion = "";
+    }
+    function open(withSelection) {
+        if (withSelection) {
+            reset();
             selection.running = true;
+        }
         active = true;
     }
 
@@ -42,6 +51,7 @@ Scope {
             messages = messages.concat([{ role: "assistant", content: answer }]);
         const content = messages.length === 0 && context !== "" ? "Context:\n```\n" + context + "\n```\n\n" + question : question;
         messages = messages.concat([{ role: "user", content }]);
+        lastQuestion = question.trim();
         answer = "";
         error = "";
         waiting = true;
@@ -55,8 +65,6 @@ Scope {
     }
 
     function close() {
-        req.running = false;
-        waiting = false;
         active = false;
     }
 
@@ -73,6 +81,7 @@ Scope {
         }
         // Opens it already asking, e.g. from a script.
         function question(text: string): void {
+            ask.reset();
             ask.open(false);
             ask.send(text);
         }
@@ -216,7 +225,7 @@ Scope {
                                 } else if (ctrl && event.key === Qt.Key_C && field.selectedText === "" && ask.answer !== "")
                                     Quickshell.execDetached(["wl-copy", ask.answer]);
                                 else if (ctrl && event.key === Qt.Key_N)
-                                    ask.open(false);
+                                    ask.reset();
                                 else
                                     return;
                                 event.accepted = true;
@@ -232,6 +241,22 @@ Scope {
                             font.family: Theme.font
                             font.pixelSize: Theme.fontSize - 1
                         }
+                    }
+
+                    // The question being answered.
+                    Text {
+                        visible: ask.lastQuestion !== ""
+                        width: parent.width
+                        leftPadding: 4
+                        text: "\u{f0369}  " + ask.lastQuestion
+                        textFormat: Text.PlainText
+                        wrapMode: Text.Wrap
+                        maximumLineCount: 3
+                        elide: Text.ElideRight
+                        color: Theme.subtext0
+                        font.family: Theme.font
+                        font.pixelSize: Theme.fontSize
+                        font.italic: true
                     }
 
                     // The selection sent as context.
@@ -293,7 +318,7 @@ Scope {
                         anchors.top: answerText.bottom
                         anchors.topMargin: 12
                         visible: !ask.waiting && ask.answer !== ""
-                        text: "Enter: follow-up    Ctrl+C: copy answer    Ctrl+N: new    Esc: close"
+                        text: "Enter: follow-up    Ctrl+C: copy answer    Ctrl+N: new    Esc: hide"
                         color: Theme.overlay0
                         font.family: Theme.font
                         font.pixelSize: Theme.fontSize - 2
