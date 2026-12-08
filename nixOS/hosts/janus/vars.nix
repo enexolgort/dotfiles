@@ -20,6 +20,7 @@
   gamingEnable = true;
   metricsEnable = false;
   shareEnable = false;
+  quickshellGreeterEnable = true;
   herdrEnable = true;
 
   extraPackages = ["godot" "orca-slicer" "zed-editor" "beeref"];

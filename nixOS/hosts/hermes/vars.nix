@@ -18,6 +18,7 @@
   gamingEnable = false;
   metricsEnable = true;
   shareEnable = false;
+  quickshellGreeterEnable = false;
   ytdlpEnable = true; # used by yt-dlp-API
 
   backupEnable = false;

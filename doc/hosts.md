@@ -71,8 +71,9 @@ dockhandEnable = true | false;   # Dockhand Docker UI on :3006, see common/dockh
 desktopEnable = true | false;    # Hyprland desktop, see common/desktop.nix + home-desktop.nix
 nvidiaEnable = true | false;     # NVIDIA driver, see common/nvidia.nix
 gamingEnable = true | false;     # Steam + Proton, see common/gaming.nix
-metricsEnable = true | false;    # node-exporter on :9100 (tailnet only): CPU, memory, disks in the bar's constellation, see common/metrics.nix
+metricsEnable = true | false;    # node-exporter on :9100 (tailnet only) for the bar's constellation, and lets the main user start/restart services and read their logs without sudo (its Services list), see common/metrics.nix
 shareEnable = true | false;      # read-only file share on :8788 (tailnet only) for the screenshot studio's Upload, see common/share.nix
+quickshellGreeterEnable = true | false; # desktop hosts: Quickshell login screen (greetd + cage, nixOS/greeter/) instead of SDDM, see common/greeter.nix
 # shareDir = "/data/share";      # if shareEnable: where uploads land (scp as the main user)
 herdrEnable = true | false;      # optional (default false): herdr desktop app, installed by post-install.sh into ~/.local (nix-ld + graphics on)
                                  # herdr-core (hc) is installed by post-install.sh on every host, toggle or not

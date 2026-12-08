@@ -15,6 +15,7 @@
     ./dockhand.nix
     ./homepage.nix
     ./desktop.nix
+    ./greeter.nix
     ./nvidia.nix
     ./gaming.nix
     ./flatpak.nix

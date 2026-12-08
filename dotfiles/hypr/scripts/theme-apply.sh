@@ -118,6 +118,9 @@ fi
 mkdir -p "$(dirname "$STATE")"
 printf '%s\n' "$name" >"$STATE"
 
+# The login screen's copy of the colours (nixOS/greeter).
+"$HOME/.config/hypr/scripts/greeter-sync.sh" &
+
 [ "$reload" = 1 ] || exit 0
 
 # kitty rereads its config on SIGUSR1; NixOS wraps it (.kitty-wrapped), so

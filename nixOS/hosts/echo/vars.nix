@@ -20,6 +20,7 @@
   gamingEnable = true;
   metricsEnable = false;
   shareEnable = false;
+  quickshellGreeterEnable = false;
   herdrEnable = true;
 
   extraPackages = ["godot" "orca-slicer"];

@@ -192,6 +192,8 @@ if [ "$DESKTOP_ENABLE" = "true" ]; then
     if [ -d "$HOME/.config/quickshell/scripts" ]; then
       find "$HOME/.config/quickshell/scripts" -type f -exec chmod +x {} \;
     fi
+    # The login screen's copy of the wallpaper and colours (quickshellGreeterEnable).
+    "$HOME/.config/hypr/scripts/greeter-sync.sh" || true
     # waybar, gsimplecal, swayosd, wlogout, mako and swaylock were replaced by
     # the quickshell bar or dropped; remove the copies earlier runs deployed.
     rm -rf "$HOME/.config/waybar" "$HOME/.config/gsimplecal" "$HOME/.config/swayosd" "$HOME/.config/wlogout" \

@@ -30,6 +30,7 @@
   gamingEnable = false;
   metricsEnable = true;
   shareEnable = false;
+  quickshellGreeterEnable = false;
   bc250Enable = true;
   hermesAgentEnable = true;
 

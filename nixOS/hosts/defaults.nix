@@ -56,6 +56,7 @@
   # gamingEnable      = true | false;  # Steam + Proton
   # metricsEnable     = true | false;  # node-exporter on :9100 for the bar's constellation
   # shareEnable       = true | false;  # file share on :8788 for the screenshot studio
+  # quickshellGreeterEnable = true | false;  # desktop hosts: Quickshell login screen instead of SDDM
   #
   # --- Real-machine (targetType = "real") hosts only ----------------------
   # bootloader        = "systemd-boot" | "grub";  # grub for legacy BIOS

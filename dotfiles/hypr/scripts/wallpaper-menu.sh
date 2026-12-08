@@ -44,6 +44,7 @@ set_wallpaper() {
         pkill -x swaybg
         setsid -f swaybg -m fill -i "$img" >/dev/null 2>&1
     fi
+    "$HOME/.config/hypr/scripts/greeter-sync.sh" &
 }
 
 case "${1:-}" in

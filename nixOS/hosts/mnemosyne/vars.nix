@@ -22,6 +22,7 @@
   gamingEnable = false;
   metricsEnable = true;
   shareEnable = true;
+  quickshellGreeterEnable = false;
   shareDir = "/data/share";
 
   sftpDir = "/data/sftp";
