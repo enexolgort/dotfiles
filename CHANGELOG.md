@@ -38,6 +38,15 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 - **desktop**: productivity dashboard on `Super + K` and in the bar: a Pomodoro timer with focus time per day (`Super + Shift + K` starts or pauses it, the bar shows the countdown), tasks kept on the machine with optional reminders (`@18:30`), and quick access to the apps launched most from `Super + D`, recent launches weighing more.
 - **desktop**: screenshot and recording studio on `Print` (`quickshell/Studio.qml`): region, window or screen; screenshot or record (wf-recorder, optional mic); then annotate (satty), upload to mnemosyne for a link, or delete. `Super + Shift + S`, `Super + Delete` and the new `Super + Shift + R` go through it.
 - **desktop**: sticky notes on the wallpaper (`Super + J`, `quickshell/Notes.qml`), frosted like the clock, Markdown, movable and resizable.
+- **desktop**: login screen in Quickshell (`quickshellGreeterEnable`, on for janus; `common/greeter.nix`, `nixOS/greeter/shell.qml`): greetd runs it in cage, it matches the lock screen and starts Hyprland through uwsm like SDDM did. The session keeps its wallpaper and colours in `/var/lib/qs-greeter` (`hypr/scripts/greeter-sync.sh`).
+- **desktop**: focus mode: during a Pomodoro focus, notifications are held back (the timer, reminders and critical ones still show), a card at the break says what came in, and the wallpaper clock shows the countdown.
+- **desktop**: *Services* in a server's details in the constellation lists its systemd services to restart one or read its logs (`scripts/fleet-units.sh`).
+- **nixos**: `metricsEnable` also lets the main user start and restart services (polkit) and read the journal without sudo.
+- **desktop**: colour picker on `Super + Shift + C` (`quickshell/Colors.qml`, hyprpicker, new in the desktop packages) and emoji in the search (`:` then a name).
+- **desktop**: window switcher on `Alt + Tab` (`quickshell/Switcher.qml`), most recently used first, with live thumbnails.
+- **desktop**: the backup heartbeat under the bar is gone; the bar is 7 px shorter.
+- **desktop**: Ask athena (`Super + I`) keeps the conversation when hidden: Esc hides it, the answer keeps coming, and reopening shows the last question and answer; `Ctrl + N` starts over.
+- **desktop**: the constellation's host details list CPU, memory and disks in a column.
 - **desktop**: the network module opens a WiFi card: the current connection's details, captive-portal warning, and the networks around with join, password and forget.
 - **desktop**: the Bluetooth module opens device cards with batteries, one-click connect, and scan-and-pair.
 - **desktop**: the battery module opens a 24 h charge and power chart, battery health and the busiest apps.

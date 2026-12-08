@@ -21,6 +21,10 @@ hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/theme-
 hl.bind(mainMod .. " + Tab", hl.dsp.exec_cmd("qs ipc call overview toggle")) -- Workspace overview
 hl.bind(mainMod .. " + K", hl.dsp.exec_cmd("qs ipc call focus toggle")) -- Productivity dashboard
 hl.bind(mainMod .. " + J", hl.dsp.exec_cmd("qs ipc call notes add")) -- Sticky note on the wallpaper
+hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("qs ipc call colors pick")) -- Colour picker
+-- Window switcher (quickshell/Switcher.qml); letting go of Alt switches.
+hl.bind("ALT + Tab", hl.dsp.exec_cmd("qs ipc call switcher next"))
+hl.bind("ALT + SHIFT + Tab", hl.dsp.exec_cmd("qs ipc call switcher prev"))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd("qs ipc call search toggle")) -- Search: apps, files, hosts, Jellyfin, maths
 hl.bind(mainMod .. " + SHIFT + K", hl.dsp.exec_cmd("qs ipc call focus timer")) -- Start/pause the focus timer
 

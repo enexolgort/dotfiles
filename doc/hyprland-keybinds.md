@@ -26,7 +26,7 @@ Pulled directly from the [43PR/dotfiles](https://github.com/43PR/dotfiles) `hypr
 |---|---|
 | `Super + S` | SSH into a tailnet machine (menu — `hypr/scripts/ssh-menu.sh`, opens in kitty; machines offline for over a week are hidden) |
 | `Super + H` | Open a homelab service in the browser (menu — `hypr/scripts/services-menu.sh`, list from Homepage on mnemosyne) |
-| `Super + I` | Ask athena's local model (`quickshell/Ask.qml`, Ollama `qwen3.5:9b`): the answer streams into a card over the screen; Enter asks a follow-up, Ctrl+C copies, Ctrl+N starts over. Hidden from the stream by the privacy cover. `qs ipc call ask question "…"` asks from a script |
+| `Super + I` | Ask athena's local model (`quickshell/Ask.qml`, Ollama `qwen3.5:9b`): the answer streams into a card over the screen; Enter asks a follow-up, Ctrl+C copies, Ctrl+N starts over. Esc only hides it: the answer keeps coming, and `Super + I` brings back the last question and answer. Hidden from the stream by the privacy cover. `qs ipc call ask question "…"` asks from a script |
 | `Super + Shift + I` | Same, with the selected text sent along as context |
 
 ## Streaming
@@ -79,12 +79,14 @@ With an external screen plugged in, workspaces 1–5 open on the laptop and 6–
 | `Super + W` | Wallpaper carousel (`quickshell/WallpaperPicker.qml`): a card per image in `~/Pictures/Wallpapers`, the selected one previewed full screen behind them; arrows or scroll to move, Enter to apply (`hypr/scripts/wallpaper-menu.sh --set`). A thumbnail grid in the menu when the bar isn't running |
 | `Super + T` | Theme carousel (`quickshell/ThemePicker.qml`, `hypr/scripts/theme-menu.sh`): Catppuccin Mocha or Latte, Rosé Pine Main, Moon or Dawn, Tokyo Night, each card a small desktop in its palette; Enter applies it everywhere at once. A menu when the bar isn't running |
 | `Super + Tab` | Workspace overview (`quickshell/Overview.qml`): live miniatures of the screen's workspaces. Click a workspace to go there or a window to focus it; drag a window onto another workspace, or the empty one at the end, to move it; type to filter windows, Enter focuses the first match, Escape closes |
-| `Super + K` | Productivity dashboard (`quickshell/Dashboard.qml`, also the bar's checklist button): today's numbers, a Pomodoro timer (25 min focus, 5 min breaks, 15 after four) with the week's focus time, tasks (end one with `@18:30` for a reminder with Done/Snooze), and the apps you launch most from `Super + D`. Saved in `~/.local/state/quickshell/productivity.json` |
+| `Alt + Tab` / `Alt + Shift + Tab` | Window switcher (`quickshell/Switcher.qml`): every window, most recently used first, with live thumbnails; Tab moves, letting go of Alt switches, Escape cancels |
+| `Super + Shift + C` | Colour picker (`quickshell/Colors.qml`, hyprpicker): the colour is copied as hex and a panel shows it as RGB, HSL and `Qt.rgba`, the last 24 picks and the theme's palette, all a click to copy |
+| `Super + K` | Productivity dashboard (`quickshell/Dashboard.qml`, also the bar's checklist button): today's numbers, a Pomodoro timer (25 min focus, 5 min breaks, 15 after four) with the week's focus time, tasks (end one with `@18:30` for a reminder with Done/Snooze), and the apps you launch most from `Super + D`. Saved in `~/.local/state/quickshell/productivity.json`. While a focus session runs, notifications are held back (the timer, reminders and critical ones still show), a card at the break says what came in, and the wallpaper clock shows the countdown |
 | `Super + Shift + K` | Start/pause the focus timer (the bar's button shows the countdown) |
 | `Super + Shift + W` | Hide/show the bar (`hypr/scripts/bar.sh toggle`) |
 | `Super + Z` | Cycle keyboard layout |
 | `Super + V` | Clipboard panel (`quickshell/Clipboard.qml`): the cliphist history with image previews, searchable; Enter copies, `Ctrl + P` pins an entry for good (`~/.local/state/quickshell/clipboard-pins.json`), Delete removes. The plain menu when the bar isn't running |
-| `Super + R` | Search (`quickshell/Search.qml`): apps (most launched first), maths, unit and currency conversion (`5 km to mi`, `20 EUR in USD`; qalc), tailnet hosts to SSH into, files under `~` (fd), the Jellyfin library, and *Ask athena* |
+| `Super + R` | Search (`quickshell/Search.qml`): apps (most launched first), maths, unit and currency conversion (`5 km to mi`, `20 EUR in USD`; qalc), tailnet hosts to SSH into, files under `~` (fd), the Jellyfin library, and *Ask athena*. Start with `:` for emoji (`:heart`); Enter copies one |
 
 ## Screenshots
 | Shortcut | Action |
@@ -124,7 +126,7 @@ The bar is a Quickshell config in `dotfiles/quickshell/` (QML), started by `hypr
 | Clock | Month calendar (arrows or scroll change month) | — | — |
 | Weather (wttr.in) | Full forecast in kitty | Refresh | — |
 | OBS live / mic | Start/stop stream · mute | Switch scene | — |
-| Fleet (miniature constellation: a dot per host, blinking red when a server is down) | Constellation: hosts and services float like Obsidian's graph and can be dragged; link width and label give the latency (dashed: relayed), particles the traffic; rings show Ollama models, Jellyfin streams and downloads; two gauges around a star show its CPU (outside) and memory, and its details its disks, temperature and uptime (hosts with `metricsEnable`, alert when a disk passes 90%); events pulse into this host. Click a host for details and *Ask athena* (middle-click: Homepage) | Refresh | — |
+| Fleet (miniature constellation: a dot per host, blinking red when a server is down) | Constellation: hosts and services float like Obsidian's graph and can be dragged; link width and label give the latency (dashed: relayed), particles the traffic; rings show Ollama models, Jellyfin streams and downloads; two gauges around a star show its CPU (outside) and memory, and its details its disks, temperature and uptime (hosts with `metricsEnable`, alert when a disk passes 90%); events pulse into this host. Click a host for details and *Ask athena*; *Services* lists a server's systemd services (over SSH, `scripts/fleet-units.sh`) to restart one or read its last 60 log lines (middle-click: Homepage) | Refresh | — |
 | Jellyfin (film) | Continue watching / Recently added; a poster opens it in Jellyfin. Needs `~/.config/quickshell/jellyfin.json`: `{"url": "http://mnemosyne:8096", "apiKey": "…", "user": "…"}` (key from Dashboard › API Keys) | Jellyfin web | — |
 | Bell | Notification drawer | Do not disturb | — |
 | Network | WiFi card: the current network (signal, band and channel, link rate, address, router; a captive portal or no internet is flagged), then the networks around, saved first: click to join, a password field opens for a new secured one (wrong password said so); forget, disconnect, WiFi on/off | `nm-connection-editor` | — |

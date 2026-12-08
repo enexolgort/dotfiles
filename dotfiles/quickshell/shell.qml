@@ -32,6 +32,8 @@ ShellRoot {
     Clipboard {}
     Notes {}
     Studio {}
+    Colors {}
+    Switcher {}
 
     Variants {
         model: Quickshell.screens

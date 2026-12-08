@@ -2,6 +2,8 @@
 // (most launched first), maths, unit and currency conversion (qalc, with
 // dotfiles/qalculate/qalc.cfg), tailnet hosts to SSH into, files under ~ (fd),
 // the Jellyfin library (scripts/jellyfin-search.sh), and asking athena.
+// A query starting with ":" searches emoji instead (data/emoji.tsv, from
+// Unicode's emoji-test.txt); Enter copies one.
 // Arrows move, Enter acts, Escape closes. Slow sources fill in as they answer.
 pragma ComponentBehavior: Bound
 import QtQuick
@@ -19,6 +21,7 @@ Scope {
     property var files: []
     property var media: []
     property string calc: ""        // qalc's answer for `query`
+    property var emoji: []          // [char, name, group]
     property int current: 0
     readonly property string q: query.trim()
 
@@ -46,6 +49,14 @@ Scope {
         const s = q;
         if (s === "")
             return out;
+        if (s.startsWith(":")) {
+            const ew = s.slice(1).toLowerCase().split(/\s+/).filter(w => w !== "");
+            emoji.filter(e => ew.every(w => e[1].includes(w) || e[2].toLowerCase().includes(w)))
+                .sort((a, b) => (ew.length && !a[1].startsWith(ew[0])) - (ew.length && !b[1].startsWith(ew[0])))
+                .slice(0, 40)
+                .forEach(e => out.push({ section: "Emoji", glyph: e[0], emoji: true, title: e[1], sub: e[2], act: () => Quickshell.execDetached(["wl-copy", e[0]]) }));
+            return out;
+        }
         const words = s.toLowerCase().split(/\s+/);
 
         const math = calc !== "" ? calc : arithmetic(s);
@@ -108,6 +119,8 @@ Scope {
         interval: 220
         onTriggered: {
             const s = search.q;
+            if (s.startsWith(":"))
+                return;
             if (s.length >= 2) {
                 fd.asked = s;
                 fd.command = ["fd", "--max-results", "6", "--ignore-case", "--fixed-strings", "--exclude", ".cache", "--exclude", "node_modules", s, Quickshell.env("HOME")];
@@ -163,6 +176,11 @@ Scope {
                     search.calc = a;
             }
         }
+    }
+
+    FileView {
+        path: Quickshell.shellDir + "/data/emoji.tsv"
+        onLoaded: search.emoji = text().split("\n").filter(l => l !== "").map(l => l.split("\t"))
     }
 
     IpcHandler {
@@ -269,7 +287,7 @@ Scope {
                         Text {
                             visible: input.text === ""
                             anchors.verticalCenter: parent.verticalCenter
-                            text: "Apps, files, hosts, films, 12*7, 5 km to mi…"
+                            text: "Apps, files, hosts, films, 12*7, 5 km to mi, :emoji…"
                             color: Theme.overlay0
                             font: input.font
                         }
@@ -367,7 +385,7 @@ Scope {
                                     text: item.modelData.glyph ?? ""
                                     color: item.modelData.section === "Ask" ? Theme.mauve : item.modelData.section === "Calculator" ? Theme.green : Theme.subtext0
                                     font.family: Theme.font
-                                    font.pixelSize: Theme.fontSize + 6
+                                    font.pixelSize: Theme.fontSize + (item.modelData.emoji ? 12 : 6)
                                 }
                             }
                             Text {
