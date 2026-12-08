@@ -1,7 +1,7 @@
 // Theme carousel (Super+T, hypr/scripts/theme-menu.sh): one card per
 // hypr/themes/*.theme, each a small desktop in its palette. The picker itself
 // takes the selected palette as you move; Enter applies it for real with
-// theme-apply.sh, which reloads the shell.
+// theme-apply.sh, which restarts the shell.
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell

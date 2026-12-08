@@ -155,7 +155,10 @@ lib.mkIf vars.desktopEnable {
 
     firefox
     obsidian
-    spotify
+    # Spicetify-patched; theme-apply.sh writes the colours (nixOS/spotify).
+    (callPackage ../spotify/package.nix {
+      colorsPath = "/home/${vars.username}/.local/state/spotify-theme/colors.css";
+    })
     neovim
     kdePackages.gwenview
     tev # HDR/EXR: exposure, layers and channels, which Gwenview lacks
@@ -168,6 +171,36 @@ lib.mkIf vars.desktopEnable {
       then blender.override {cudaSupport = true;}
       else blender
     )
-    discord
+    # Vencord loads ~/.config/Vencord/settings/quickCss.css, which
+    # theme-apply.sh renders from the current palette. Discord's web client
+    # updates itself, and an older Vencord breaks it (blank window): bump this
+    # pin when that happens.
+    (discord.override {
+      withVencord = true;
+      # Since 1.15.20 upstream uses pnpm 12 and a catalog for @types/react,
+      # so nixpkgs' lockfile patch no longer applies (nor is needed).
+      vencord = vencord.overrideAttrs (final: prev: {
+        version = "1.15.21";
+        src = fetchFromGitHub {
+          owner = "Vendicated";
+          repo = "Vencord";
+          tag = "v${final.version}";
+          hash = "sha256-VQby2QDQ7qu3d0AbOzq1APieWyZhawLNeHfuxYJrAMc=";
+        };
+        patches = [];
+        postPatch = "";
+        nativeBuildInputs = map (p:
+          if p == pnpm_11
+          then pnpm_12
+          else p)
+        prev.nativeBuildInputs;
+        pnpmDeps = fetchPnpmDeps {
+          inherit (final) pname src;
+          pnpm = pnpm_12;
+          fetcherVersion = 4;
+          hash = "sha256-3b45LAJfknpWMItWOVnLRaFA3mfI4hk0sZ27h2QqlhI=";
+        };
+      });
+    })
   ];
 }

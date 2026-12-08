@@ -8,7 +8,7 @@ import Quickshell
 import Quickshell.Io
 
 ShellRoot {
-    // hypr/scripts/theme-apply.sh calls it once every file is written.
+    // `qs ipc call shell reload`, by hand: theme-apply.sh restarts the bar instead.
     IpcHandler {
         target: "shell"
         function reload(): void {

@@ -130,6 +130,10 @@ in {
 
   programs.bash = {
     enable = true;
+    historySize = 50000;
+    historyFileSize = 100000;
+    historyControl = ["ignoreboth" "erasedups"];
+    shellOptions = ["histappend" "checkwinsize" "globstar" "autocd" "cdspell"];
 
     # Non-login shells (herdr panes, terminal tabs) only read .bashrc, so load
     # home.sessionPath / sessionVariables here too. The script guards against double-sourcing.
@@ -245,6 +249,103 @@ in {
       }
     '';
   };
+
+  # Terminal: every colour below is an ANSI name, so it comes from kitty's
+  # palette and follows theme-apply.sh (and the local theme over SSH).
+  programs.starship = {
+    enable = true;
+    settings = {
+      add_newline = true;
+      format = "[╭─](bright-black)$username$hostname$os$directory$git_branch$git_state$git_status$nix_shell$python$nodejs$rust$cmd_duration$line_break[╰─](bright-black)$character";
+      os = {
+        disabled = false;
+        style = "bold blue";
+        format = "[$symbol]($style)";
+        symbols.NixOS = " ";
+      };
+      username = {
+        style_user = "bold green";
+        format = "[$user]($style)@";
+      };
+      hostname = {
+        style = "bold green";
+        ssh_symbol = " ";
+        format = "[$ssh_symbol$hostname]($style) ";
+      };
+      directory = {
+        style = "bold blue";
+        truncation_length = 3;
+        truncation_symbol = "…/";
+        read_only = " 󰌾";
+        format = "[$path]($style)[$read_only]($read_only_style) ";
+      };
+      git_branch = {
+        symbol = " ";
+        style = "bold purple";
+        format = "[$symbol$branch]($style) ";
+      };
+      git_status = {
+        style = "yellow";
+        format = "([$all_status$ahead_behind]($style) )";
+      };
+      nix_shell = {
+        symbol = " ";
+        style = "cyan";
+        format = "[$symbol$state]($style) ";
+      };
+      python.format = "[$symbol$virtualenv]($style) ";
+      nodejs.format = "[$symbol$version]($style) ";
+      rust.format = "[$symbol$version]($style) ";
+      cmd_duration = {
+        min_time = 2000;
+        style = "bright-black";
+        format = "[󱦟 $duration]($style) ";
+      };
+      character = {
+        success_symbol = "[❯](bold purple)";
+        error_symbol = "[❯](bold red)";
+      };
+    };
+  };
+
+  # ls, ll, la, lt, lla
+  programs.eza = {
+    enable = true;
+    icons = "auto";
+    git = true;
+    extraOptions = ["--group-directories-first"];
+  };
+
+  programs.bat = {
+    enable = true;
+    config = {
+      theme = "ansi";
+      style = "numbers,changes,header";
+    };
+  };
+
+  programs.fzf = {
+    enable = true;
+    defaultOptions = ["--height=40%" "--layout=reverse" "--border=rounded" "--prompt=❯ " "--pointer=▌" "--marker=+"];
+    colors = {
+      fg = "-1";
+      bg = "-1";
+      hl = "magenta";
+      "fg+" = "-1";
+      "bg+" = "0";
+      "hl+" = "magenta";
+      info = "cyan";
+      prompt = "blue";
+      pointer = "magenta";
+      marker = "green";
+      spinner = "cyan";
+      header = "blue";
+      border = "8";
+    };
+  };
+
+  # z <part of a path>, zi to pick with fzf.
+  programs.zoxide.enable = true;
 
   programs.git = {
     enable = true;

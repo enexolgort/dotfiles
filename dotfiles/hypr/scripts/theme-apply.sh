@@ -20,9 +20,6 @@ palette="$THEMES/$name.theme"
 
 get() { sed -n "s/^$1=//p" "$palette"; }
 
-# The previous theme's icon theme: see the bar's reload below.
-old_icons="$(sed -n 's/^kde_icons=//p' "$THEMES/$(cat "$STATE" 2>/dev/null).theme" 2>/dev/null)"
-
 # {{slot}} -> #rrggbb, {{slot:hex}} -> rrggbb, {{slot:rgb}} -> r, g, b
 sedscript="$(mktemp)"
 trap 'rm -f "$sedscript"' EXIT
@@ -54,6 +51,20 @@ done
 if [ -f "$THEMES/kdeglobals" ]; then
     rm -f "$HOME/.config/kdeglobals"
     cp "$THEMES/kdeglobals" "$HOME/.config/kdeglobals"
+fi
+
+# Discord (Vencord build): written in place, not replaced, because Vencord
+# watches the file itself and recolours a running Discord on change.
+if [ -f "$THEMES/discord.css" ]; then
+    mkdir -p "$HOME/.config/Vencord/settings"
+    cat "$THEMES/discord.css" >"$HOME/.config/Vencord/settings/quickCss.css"
+fi
+
+# Spotify (Spicetify build, nixOS/spotify): its colors.css links here, and a
+# script inside it reloads the stylesheet when this changes.
+if [ -f "$THEMES/spotify.css" ]; then
+    mkdir -p "$HOME/.local/state/spotify-theme"
+    cat "$THEMES/spotify.css" >"$HOME/.local/state/spotify-theme/colors.css"
 fi
 
 # GTK 3 follows the gsettings theme name, live on Wayland. GTK 4 ignores it
@@ -128,18 +139,10 @@ printf '%s\n' "$name" >"$STATE"
 pkill -USR1 -f '^(/[^ ]*/)?kitty( |$)'
 # btop rereads its config, theme included, on SIGUSR2.
 pkill -USR2 -x btop
-# Quickshell's own reload on file changes can run while Theme.qml.new is
-# being written and keep the old colours; this one runs after. A running
-# Quickshell loses every app icon when the icon theme changes under it
-# (breeze <-> breeze-dark), so then the bar restarts instead: compared with
-# the icon theme it started with (bar.sh), else with the previous theme's.
-seen="$(cat "${XDG_RUNTIME_DIR:-/tmp}/quickshell-icon-theme" 2>/dev/null)"
-seen="${seen:-$old_icons}"
-if [ -n "$seen" ] && [ "$seen" != "$(get kde_icons)" ]; then
-    "$HOME/.config/hypr/scripts/bar.sh" restart
-else
-    qs ipc call shell reload >/dev/null 2>&1
-fi
+# Quickshell restarts rather than reloads: a reloaded instance sometimes
+# loses every app icon after a theme change (launcher icons go generic), and
+# no narrower trigger (icon theme name, kdeglobals rewrite) reproduced it.
+"$HOME/.config/hypr/scripts/bar.sh" restart
 # KDE apps reread kdeglobals on this signal (0 = palette changed).
 dbus-send --session --type=signal /KGlobalSettings org.kde.KGlobalSettings.notifyChange int32:0 int32:0 2>/dev/null
 if pgrep -x herdr-app >/dev/null; then
