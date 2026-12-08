@@ -6,7 +6,8 @@
 // show Ollama, Jellyfin streams and downloads; two gauges around a star show
 // its CPU and memory (node-exporter); a server that goes down collapses.
 // "Services" lists a server's units over SSH (scripts/fleet-units.sh), to
-// restart one or read its logs. Click a host for its details and "Ask athena".
+// restart one or read its logs. Click a host for its details and "Ask athena",
+// empty sky to deselect it.
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
@@ -319,6 +320,11 @@ PopupPanel {
                     GradientStop { position: 0; color: Theme.crust }
                     GradientStop { position: 1; color: Theme.base }
                 }
+            }
+            // Under the nodes: a click on empty sky deselects.
+            MouseArea {
+                anchors.fill: parent
+                onClicked: map.selected = ""
             }
 
             // Background stars.

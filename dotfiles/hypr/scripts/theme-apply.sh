@@ -131,8 +131,11 @@ pkill -USR2 -x btop
 # Quickshell's own reload on file changes can run while Theme.qml.new is
 # being written and keep the old colours; this one runs after. A running
 # Quickshell loses every app icon when the icon theme changes under it
-# (breeze <-> breeze-dark), so then the bar restarts instead.
-if [ -n "$old_icons" ] && [ "$old_icons" != "$(get kde_icons)" ]; then
+# (breeze <-> breeze-dark), so then the bar restarts instead: compared with
+# the icon theme it started with (bar.sh), else with the previous theme's.
+seen="$(cat "${XDG_RUNTIME_DIR:-/tmp}/quickshell-icon-theme" 2>/dev/null)"
+seen="${seen:-$old_icons}"
+if [ -n "$seen" ] && [ "$seen" != "$(get kde_icons)" ]; then
     "$HOME/.config/hypr/scripts/bar.sh" restart
 else
     qs ipc call shell reload >/dev/null 2>&1
