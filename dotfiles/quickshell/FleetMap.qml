@@ -4,11 +4,14 @@
 // Fleet.qml. Links show latency (thicker is faster, dashed when relayed) and
 // traffic (particles); events travel to this host as pulses; activity rings
 // show Ollama, Jellyfin streams and downloads; two gauges around a star show
-// its CPU and memory (node-exporter); a server that goes down collapses. Click a host for its details and "Ask athena".
+// its CPU and memory (node-exporter); a server that goes down collapses.
+// "Services" lists a server's units over SSH (scripts/fleet-units.sh), to
+// restart one or read its logs. Click a host for its details and "Ask athena".
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Io
 
 PopupPanel {
     id: map
@@ -139,6 +142,82 @@ PopupPanel {
         const how = hh.direct ? "direct" : "relayed" + (p && p.via !== "direct" ? " via " + p.via : "");
         return how + (p?.ms != null ? ", " + Math.round(p.ms) + " ms" : "");
     }
+    // --- A server's services (fleet-units.sh), while "Services" is open.
+    property bool unitsOpen: false
+    property var units: []
+    property string unitsHost: ""
+    property string busyUnit: ""
+    property string unitMsg: ""
+    property string logUnit: ""
+    property string logText: ""
+    onFocusHostChanged: {
+        if (focusHost?.name !== unitsHost) {
+            units = [];
+            logUnit = "";
+            unitMsg = "";
+            if (unitsOpen && focusHost && !focusHost.self)
+                listUnits();
+        }
+    }
+    function listUnits() {
+        if (!focusHost || focusHost.self || unitList.running)
+            return;
+        unitsHost = focusHost.name;
+        unitList.command = [Run.scripts + "fleet-units.sh", "list", unitsHost];
+        unitList.running = true;
+    }
+    function restartUnit(u) {
+        busyUnit = u;
+        unitMsg = "";
+        unitRestart.command = [Run.scripts + "fleet-units.sh", "restart", unitsHost, u];
+        unitRestart.running = true;
+    }
+    function showLogs(u) {
+        if (logUnit === u) {
+            logUnit = "";
+            return;
+        }
+        logUnit = u;
+        logText = "Loading…";
+        unitLogs.command = [Run.scripts + "fleet-units.sh", "logs", unitsHost, u];
+        unitLogs.running = true;
+    }
+    Process {
+        id: unitList
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    map.units = JSON.parse(text);
+                } catch (e) {
+                    map.unitMsg = "Couldn't reach " + map.unitsHost + " over SSH.";
+                }
+            }
+        }
+    }
+    Process {
+        id: unitRestart
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const err = text.trim();
+                map.unitMsg = err === "" ? map.busyUnit.replace(/\.service$/, "") + " restarted." : err.split("\n")[0];
+                map.busyUnit = "";
+                map.listUnits();
+            }
+        }
+    }
+    Process {
+        id: unitLogs
+        stdout: StdioCollector {
+            onStreamFinished: map.logText = text.trim() || "No log lines."
+        }
+    }
+    Timer {
+        interval: 10000
+        running: map.open && map.unitsOpen && map.unitsHost !== ""
+        repeat: true
+        onTriggered: map.listUnits()
+    }
+
     function levelColor(v) {
         return v > 0.9 ? Theme.red : v > 0.7 ? Theme.peach : v > 0.5 ? Theme.yellow : Theme.green;
     }
@@ -693,7 +772,7 @@ PopupPanel {
                 Row {
                     width: parent.width
                     Text {
-                        width: parent.width - askButton.width
+                        width: parent.width - askButton.width - (unitsButton.visible ? unitsButton.width : 0)
                         anchors.verticalCenter: parent.verticalCenter
                         readonly property var hh: map.focusHost
                         text: !hh ? "" : "<b>" + hh.name + "</b>  " + hh.ip + "  ·  "
@@ -707,6 +786,20 @@ PopupPanel {
                         font.pixelSize: Theme.fontSize - 1
                     }
                     BarButton {
+                        id: unitsButton
+                        visible: map.focusHost !== null && !map.focusHost.self && map.focusHost.online
+                        implicitHeight: 22
+                        text: "\u{f0493}  Services"
+                        color: map.unitsOpen ? Theme.crust : Theme.blue
+                        background: map.unitsOpen ? Theme.blue : Theme.surface0
+                        fontScale: 0.9
+                        onLeftClicked: {
+                            map.unitsOpen = !map.unitsOpen;
+                            if (map.unitsOpen)
+                                map.listUnits();
+                        }
+                    }
+                    BarButton {
                         id: askButton
                         visible: map.focusHost !== null && !map.focusHost.self
                         implicitHeight: 22
@@ -718,19 +811,21 @@ PopupPanel {
                     }
                 }
                 // Load, memory, disks: from its node-exporter, if it has one.
-                Flow {
+                Column {
                     id: gauges
                     readonly property var mt: map.focusHost ? Fleet.metrics[map.focusHost.name] ?? null : null
                     visible: mt !== null
                     width: parent.width
-                    spacing: 14
+                    spacing: 4
                     component Gauge: Row {
                         id: g
                         required property string label
                         required property var value
                         property string extra: ""
-                        spacing: 6
+                        spacing: 8
                         Text {
+                            width: 90
+                            elide: Text.ElideRight
                             anchors.verticalCenter: parent.verticalCenter
                             text: g.label
                             color: Theme.subtext0
@@ -739,7 +834,7 @@ PopupPanel {
                         }
                         Rectangle {
                             anchors.verticalCenter: parent.verticalCenter
-                            width: 56
+                            width: 140
                             height: 5
                             radius: 2.5
                             color: Theme.surface1
@@ -813,6 +908,120 @@ PopupPanel {
                             onLeftClicked: {
                                 map.open = false;
                                 Run.sh("xdg-open '" + modelData.href + "'");
+                            }
+                        }
+                    }
+                }
+
+                // Its systemd services: restart, logs.
+                Column {
+                    visible: map.unitsOpen && map.focusHost !== null && !map.focusHost.self
+                    width: parent.width
+                    spacing: 2
+                    Text {
+                        visible: map.units.length === 0 || map.unitMsg !== ""
+                        width: parent.width
+                        wrapMode: Text.Wrap
+                        text: map.unitMsg !== "" ? map.unitMsg : unitList.running ? "Asking " + map.unitsHost + "…" : "No service found."
+                        color: map.unitMsg.endsWith("restarted.") ? Theme.green : map.unitMsg !== "" ? Theme.red : Theme.overlay0
+                        font.family: Theme.font
+                        font.pixelSize: Theme.fontSize - 2
+                    }
+                    Flickable {
+                        width: parent.width
+                        height: Math.min(unitCol.implicitHeight, 190)
+                        contentHeight: unitCol.implicitHeight
+                        clip: true
+                        boundsBehavior: Flickable.StopAtBounds
+                        Column {
+                            id: unitCol
+                            width: parent.width
+                            Repeater {
+                                model: map.units
+                                delegate: MouseArea {
+                                    id: urow
+                                    required property var modelData
+                                    readonly property var u: modelData
+                                    readonly property bool failed: u.active === "failed" || (u.result !== "" && u.result !== "success")
+                                    width: unitCol.width
+                                    height: 24
+                                    hoverEnabled: true
+                                    Rectangle {
+                                        anchors.fill: parent
+                                        radius: 5
+                                        color: urow.containsMouse || map.logUnit === urow.u.unit ? Theme.surface0 : "transparent"
+                                    }
+                                    Text {
+                                        x: 6
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        width: parent.width - 6 - ubtns.width - 8
+                                        elide: Text.ElideRight
+                                        textFormat: Text.StyledText
+                                        text: "<font color=\"" + (urow.failed ? Theme.red : urow.u.active === "active" ? Theme.green : Theme.overlay0) + "\">●</font>  "
+                                            + urow.u.unit.replace(/\.service$/, "") + "  <font color=\"" + Theme.overlay0 + "\">"
+                                            + (urow.failed ? "failed (" + (urow.u.result || urow.u.sub) + ")" : urow.u.sub) + "</font>"
+                                        color: Theme.text
+                                        font.family: Theme.font
+                                        font.pixelSize: Theme.fontSize - 2
+                                    }
+                                    Row {
+                                        id: ubtns
+                                        anchors.right: parent.right
+                                        anchors.rightMargin: 4
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        spacing: 2
+                                        opacity: urow.containsMouse || map.busyUnit === urow.u.unit || map.logUnit === urow.u.unit ? 1 : 0.35
+                                        BarButton {
+                                            implicitHeight: 20
+                                            padding: 5
+                                            fontScale: 0.85
+                                            text: map.busyUnit === urow.u.unit ? "\u{f0450}" : "\u{f0450}  Restart"
+                                            color: Theme.peach
+                                            tooltip: ""
+                                            onLeftClicked: if (map.busyUnit === "") map.restartUnit(urow.u.unit)
+                                        }
+                                        BarButton {
+                                            implicitHeight: 20
+                                            padding: 5
+                                            fontScale: 0.85
+                                            text: "\u{f0219}  Logs"
+                                            color: map.logUnit === urow.u.unit ? Theme.crust : Theme.blue
+                                            background: map.logUnit === urow.u.unit ? Theme.blue : "transparent"
+                                            tooltip: ""
+                                            onLeftClicked: map.showLogs(urow.u.unit)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    // The logs of the one picked, newest at the bottom.
+                    Rectangle {
+                        visible: map.logUnit !== ""
+                        width: parent.width
+                        height: 200
+                        radius: 6
+                        color: Theme.crust
+                        Flickable {
+                            id: logView
+                            anchors.fill: parent
+                            anchors.margins: 8
+                            contentHeight: logBody.implicitHeight
+                            contentWidth: width
+                            clip: true
+                            boundsBehavior: Flickable.StopAtBounds
+                            onContentHeightChanged: contentY = Math.max(0, contentHeight - height)
+                            TextEdit {
+                                id: logBody
+                                width: logView.width
+                                readOnly: true
+                                selectByMouse: true
+                                text: map.logText
+                                wrapMode: TextEdit.WrapAnywhere
+                                color: Theme.subtext0
+                                selectionColor: Theme.surface2
+                                font.family: "monospace"
+                                font.pixelSize: Theme.fontSize - 3
                             }
                         }
                     }
