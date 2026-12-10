@@ -17,12 +17,13 @@ trap 'rm -rf "$tmp"' EXIT
 curl -fsS -m 8 "$BACKUP_URL" >"$tmp/backup" 2>/dev/null &
 
 # Checks run in parallel with a timeout: Homepage never answers for a
-# service whose host is offline.
+# service whose host is offline. Retries: over a lossy link (Wi-Fi, away from
+# home) a lost SYN alone can eat the timeout, and no answer counts as down.
 count=0
 while IFS=$'\t' read -r group name href; do
   count=$((count + 1))
   (
-    body="$(curl -sS -m 8 -G "$HOMEPAGE_URL/api/siteMonitor" \
+    body="$(curl -sS -m 5 --retry 1 --retry-delay 0 -G "$HOMEPAGE_URL/api/siteMonitor" \
       --data-urlencode "groupName=$group" \
       --data-urlencode "serviceName=$name" 2>/dev/null)" || body=""
     jq -nc --arg g "$group" --arg n "$name" --arg h "$href" --arg body "$body" \

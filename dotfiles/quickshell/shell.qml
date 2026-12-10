@@ -24,6 +24,7 @@ ShellRoot {
     Cockpit {}
     Ask {}
     Briefing {}
+    OwlFlight {}
     Desk {}
     Hype {}
     NotifCenter {}

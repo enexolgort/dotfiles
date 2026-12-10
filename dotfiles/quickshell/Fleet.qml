@@ -312,6 +312,14 @@ Singleton {
         triggeredOnStart: true
         onTriggered: if (fleet.hosts.length > 1) ping.running = true
     }
+    // Services too (Feeds.fleet polls every minute by itself).
+    Timer {
+        interval: 10000
+        running: fleet.watching
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: Feeds.fleet.refresh()
+    }
 
     IpcHandler {
         target: "fleet"
@@ -321,6 +329,16 @@ Singleton {
         }
         function open(host: string): void {
             fleet.showHost(host);
+        }
+        // Fakes a service going down, without touching it: `qs ipc call
+        // fleet down mnemosyne Jellyfin`. The next real check (within a
+        // minute) finds it up and announces it back.
+        function down(host: string, service: string): void {
+            const counts = Object.assign({}, fleet.svcDown);
+            counts[host + "/" + service] = 2;
+            fleet.svcDown = counts;
+            fleet.event(host, "\u{f0156}", service + " is down", Theme.red);
+            fleet.alert(host, service + " is down (test)", "on " + host + ", simulated by `qs ipc call fleet down`.", "critical");
         }
     }
 }

@@ -156,6 +156,7 @@ Variants {
                         screenX: desk.modelData.x
                         screenY: desk.modelData.y
                         watching: !desk.fullscreen && !desk.busy
+                        fullscreen: desk.fullscreen
                     }
                 }
 

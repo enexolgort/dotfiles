@@ -10,6 +10,13 @@
 // half-closes its eyes and bops to the beat (its own cava, only while the
 // desktop shows), with notes rising; in focus it just nods along. Music
 // keeps it awake at night. It names a new track, at most every 4 minutes.
+// Outfits follow the weather (Sky.qml, Feeds.weather): an umbrella in the
+// rain, a scarf when cold, sunglasses on a warm clear day; and the season: a
+// Santa hat in December, a witch's hat for Halloween, a party hat at New Year
+// and on OWL_BIRTHDAY ("MM-DD"), a beanie in the snow.
+// Lines that matter (fleet alarms, a new briefing, a break, heat) fly over the
+// windows when the wallpaper is covered (OwlFlight.qml). Drop a file, a link
+// or text on it to feed it: scripts/owl-feed.py reads it, Ask athena sums it up.
 // Its eyes follow the cursor while the desktop is in view, it glances at new
 // notifications, stretches on unlock and at the end of a focus session, and
 // says a line when the fleet changes. Left click: pet it (and a quip);
@@ -28,7 +35,15 @@ Item {
     property real screenX: 0
     property real screenY: 0
     property bool watching: true
+    property bool fullscreen: false
     property real size: 120
+    // The copy that flies over the windows (OwlFlight.qml): it looks the
+    // same but leaves reacting, listening and talking to the perched one.
+    property bool puppet: false
+    signal dismissed
+
+    opacity: !puppet && Athena.flying ? 0 : 1
+    Behavior on opacity { NumberAnimation { duration: 150 } }
 
     readonly property real s: size / 120
     implicitWidth: 100 * s
@@ -58,6 +73,79 @@ Item {
         : focusing ? "focus" : "awake"
     readonly property bool asleep: mood === "asleep"
 
+    // --- Outfits.
+    readonly property string sky: Sky.kind
+    readonly property real temp: Feeds.weather.data.temp ?? 15
+    readonly property string birthday: Quickshell.env("OWL_BIRTHDAY") ?? ""
+    readonly property string hat: {
+        const d = new Date(clock);
+        const md = String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+        if (md === birthday || md === "12-31" || md === "01-01")
+            return "party";
+        if (d.getMonth() === 11)
+            return "santa";
+        if (d.getMonth() === 9 && d.getDate() >= 24)
+            return "witch";
+        if (sky === "snow" || sky === "sleet" || temp <= 0)
+            return "beanie";
+        return "";
+    }
+    readonly property bool umbrella: ["rain", "heavy", "storm", "sleet"].includes(sky)
+    readonly property bool scarf: temp <= 6 || sky === "snow"
+    readonly property bool shades: sky === "clear" && hour >= 9 && hour < 19 && temp >= 18 && mood === "awake"
+
+    // --- Feeding: something dragged over it, then digested.
+    property bool feeding: false
+    Process {
+        id: digest
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    const j = JSON.parse(text);
+                    if (j.error)
+                        owl.say(j.error, 6000, true);
+                    else
+                        Athena.feed(j.name, j.kind, j.text);
+                } catch (e) {
+                    owl.say("Hoo. That didn't agree with me.", 5000, true);
+                }
+            }
+        }
+    }
+    SequentialAnimation {
+        id: chomp
+        loops: 3
+        NumberAnimation { target: owl; property: "beakOpen"; to: 1; duration: 90 }
+        NumberAnimation { target: owl; property: "beakOpen"; to: 0; duration: 110 }
+    }
+    DropArea {
+        anchors.fill: parent
+        enabled: !owl.puppet
+        onEntered: drag => {
+            owl.feeding = true;
+            owl.beakOpen = 1;
+            drag.accept(Qt.CopyAction);
+        }
+        onExited: {
+            owl.feeding = false;
+            owl.beakOpen = 0;
+        }
+        onDropped: drop => {
+            owl.feeding = false;
+            const what = drop.hasUrls ? drop.urls[0].toString() : drop.hasText ? drop.text : "";
+            if (what === "") {
+                owl.beakOpen = 0;
+                owl.say("Nothing in there to eat.", 4000, true);
+                return;
+            }
+            chomp.restart();
+            owl.say("Nom. Reading it…", 4000, true);
+            digest.command = ["python3", Quickshell.env("HOME") + "/.config/quickshell/scripts/owl-feed.py", what];
+            digest.running = true;
+            drop.accept(Qt.CopyAction);
+        }
+    }
+
     // --- Music.
     readonly property MprisPlayer player: Mpris.players.values.find(p => p.isPlaying) ?? null
     readonly property bool music: player !== null
@@ -85,7 +173,7 @@ Item {
     // A beat: the bass (cava's lowest bars) jumps well over its recent average.
     Process {
         id: cava
-        running: owl.grooving && owl.visible && owl.watching
+        running: owl.grooving && owl.visible && owl.watching && !owl.puppet
         command: ["cava", "-p", Quickshell.env("HOME") + "/.config/quickshell/cava.conf"]
         stdout: SplitParser {
             onRead: line => {
@@ -111,7 +199,7 @@ Item {
     readonly property string artist: player ? (player.trackArtist ?? "") : ""
     property real lastTrackLine: 0
     onTrackChanged: {
-        if (track === "" || !dancing || Date.now() - lastTrackLine < 4 * 60000)
+        if (puppet || track === "" || !dancing || Date.now() - lastTrackLine < 4 * 60000)
             return;
         lastTrackLine = Date.now();
         const name = track + (artist ? " by " + artist : "");
@@ -165,18 +253,25 @@ Item {
     Timer {
         interval: 160
         repeat: true
-        running: owl.visible && owl.watching && !owl.asleep
+        running: owl.visible && owl.watching && !owl.asleep && !owl.puppet
         onRunningChanged: if (!running) owl.tracking = false
         onTriggered: if (!cursor.running) cursor.running = true
     }
 
     // --- Speech bubble.
     property string line: ""
-    function say(text, ms, clicked) {
+    function say(text, ms, clicked, urgent, alarm) {
         // Live, it only answers clicks, so nothing pops up on stream by
         // itself; and state restored as the bar starts isn't news.
         if (!clicked && (Obs.isLive || Date.now() - owl.born < 10000))
             return;
+        // Covered by windows: fly the line over them instead.
+        if (urgent && !owl.watching && !owl.fullscreen && !owl.puppet) {
+            const p = owl.mapToItem(null, 0, 0);
+            Athena.perch = Qt.point(p.x, p.y);
+            Athena.perchSize = owl.size;
+            Athena.fly(text, alarm ?? false);
+        }
         line = text;
         bubbleTimer.interval = ms ?? 6000;
         bubbleTimer.restart();
@@ -222,6 +317,7 @@ Item {
 
     // --- Reactions.
     Connections {
+        enabled: !owl.puppet
         target: Athena
         function onWoke() {
             owl.awakeUntil = Date.now() + 2 * 60000;
@@ -233,12 +329,13 @@ Item {
         function onBriefingChanged() {
             if (Athena.briefing !== "" && Date.now() - owl.born > 10000) {
                 hop.restart();
-                owl.say("Fresh briefing's in, top left.");
+                owl.say("Fresh briefing's in, top left.", 6000, false, true);
             }
         }
     }
     property int popupCount: 0
     Connections {
+        enabled: !owl.puppet
         target: Notifs
         function onPopupsChanged() {
             if (Notifs.popups.length > owl.popupCount && !owl.asleep) {
@@ -250,6 +347,7 @@ Item {
     }
     property real lastEvent: Date.now()
     Connections {
+        enabled: !owl.puppet
         target: Fleet
         function onEventsChanged() {
             const e = Fleet.events[0];
@@ -258,25 +356,26 @@ Item {
             owl.lastEvent = e.t;
             if (e.color === Theme.red) {
                 shake.restart();
-                owl.say("Hoo! " + e.host + ": " + e.text + ".", 9000);
+                owl.say("Hoo! " + e.host + ": " + e.text + ".", 9000, false, true, true);
             } else if (e.color === Theme.green) {
                 hop.restart();
-                owl.say(e.host + ": " + e.text + ". Phew.");
+                owl.say(e.host + ": " + e.text + ". Phew.", 6000, false, true);
             }
         }
     }
     Connections {
+        enabled: !owl.puppet
         target: Productivity
         function onPhaseChanged() {
             if (Productivity.phase === "focus") {
                 owl.say("Back to it. I'll keep quiet.", 4000);
             } else {
                 stretch.restart();
-                owl.say("Break time. Stretch your wings.");
+                owl.say("Break time. Stretch your wings.", 6000, false, true);
             }
         }
     }
-    onHotChanged: if (hot) say("Toasty in here: " + Math.round(Stats.temp) + "°C.")
+    onHotChanged: if (hot && !puppet) say("Toasty in here: " + Math.round(Stats.temp) + "°C.", 6000, false, true)
 
     // --- Animated state.
     property real blinkLid: 0
@@ -287,7 +386,7 @@ Item {
     property real puff: mood === "alarmed" ? 1 : 0
     property real perkUp: 0
     readonly property real tuftUp: Math.max(perkUp, tuftRest)
-    property real tuftRest: (mood === "alarmed" || hovered) ? 1 : 0
+    property real tuftRest: (mood === "alarmed" || hovered || feeding) ? 1 : 0
     property real beakOpen: 0
     property bool happy: false
     property real breath: 0
@@ -453,7 +552,7 @@ Item {
                 width: 12
                 height: 12
                 radius: 6
-                scale: owl.mood === "alarmed" ? 0.65 : 1
+                scale: owl.mood === "alarmed" || owl.feeding ? 0.65 : 1
                 Behavior on scale { NumberAnimation { duration: 200 } }
                 x: 6 + owl.lookX * 5
                 y: 6 + owl.lookY * 5
@@ -754,6 +853,233 @@ Item {
                     NumberAnimation { from: 18; to: 34; duration: 1100; easing.type: Easing.InQuad }
                 }
             }
+
+            // Sunglasses, on a warm clear day.
+            Item {
+                visible: owl.shades
+                Repeater {
+                    model: [14, 46]
+                    Rectangle {
+                        required property int modelData
+                        x: modelData
+                        y: 20
+                        width: 28
+                        height: 19
+                        radius: 8
+                        color: Qt.alpha("#101018", 0.92)
+                        border.width: 1.5
+                        border.color: owl.inkColor
+                        Rectangle {
+                            x: 5
+                            y: 4
+                            width: 8
+                            height: 3
+                            radius: 1.5
+                            rotation: -20
+                            color: Qt.alpha("white", 0.55)
+                        }
+                    }
+                }
+                Rectangle {
+                    x: 42
+                    y: 26
+                    width: 4
+                    height: 2.5
+                    color: owl.inkColor
+                }
+            }
+
+            // Hats: the season first, else a beanie in the snow.
+            Item {
+                visible: owl.hat === "santa"
+                Shape {
+                    width: 100
+                    height: 46
+                    y: -30
+                    preferredRendererType: Shape.CurveRenderer
+                    ShapePath {
+                        fillColor: Theme.red
+                        strokeColor: "transparent"
+                        PathSvg { path: "M 18 42 C 16 6 34 -4 50 -2 C 70 0 82 14 86 30 C 80 24 74 26 72 42 Z" }
+                    }
+                }
+                Rectangle {
+                    x: 79
+                    y: -6
+                    width: 13
+                    height: 13
+                    radius: 6.5
+                    color: "#f4f1ec"
+                }
+                Rectangle {
+                    x: 14
+                    y: 6
+                    width: 62
+                    height: 11
+                    radius: 5.5
+                    color: "#f4f1ec"
+                }
+            }
+            Item {
+                visible: owl.hat === "witch"
+                Shape {
+                    width: 88
+                    height: 40
+                    y: -32
+                    preferredRendererType: Shape.CurveRenderer
+                    ShapePath {
+                        fillColor: Qt.darker(Theme.mauve, 2.2)
+                        strokeColor: "transparent"
+                        PathSvg { path: "M 28 38 L 60 38 L 54 22 Q 52 6 68 0 Q 46 4 40 22 Z" }
+                    }
+                }
+                Rectangle {
+                    x: 31
+                    y: -2
+                    width: 27
+                    height: 5
+                    color: Theme.peach
+                }
+                Rectangle {
+                    x: 10
+                    y: 4
+                    width: 68
+                    height: 9
+                    radius: 4.5
+                    color: Qt.darker(Theme.mauve, 2.2)
+                }
+            }
+            Item {
+                visible: owl.hat === "party"
+                Shape {
+                    width: 88
+                    height: 40
+                    y: -30
+                    preferredRendererType: Shape.CurveRenderer
+                    ShapePath {
+                        fillColor: Theme.yellow
+                        strokeColor: "transparent"
+                        PathSvg { path: "M 32 40 L 44 2 L 56 40 Z" }
+                    }
+                    ShapePath {
+                        fillColor: "transparent"
+                        strokeColor: Theme.pink
+                        strokeWidth: 2.5
+                        PathSvg { path: "M 38 22 L 50 16 M 35 32 L 53 25" }
+                    }
+                }
+                Rectangle {
+                    x: 38
+                    y: -34
+                    width: 12
+                    height: 12
+                    radius: 6
+                    color: Theme.pink
+                }
+            }
+            Item {
+                visible: owl.hat === "beanie"
+                Shape {
+                    width: 88
+                    height: 30
+                    y: -12
+                    preferredRendererType: Shape.CurveRenderer
+                    ShapePath {
+                        fillColor: Theme.blue
+                        strokeColor: "transparent"
+                        PathSvg { path: "M 12 30 Q 14 0 44 0 Q 74 0 76 30 Z" }
+                    }
+                }
+                Rectangle {
+                    x: 10
+                    y: 12
+                    width: 68
+                    height: 10
+                    radius: 5
+                    color: Qt.darker(Theme.blue, 1.25)
+                }
+                Rectangle {
+                    x: 37
+                    y: -20
+                    width: 14
+                    height: 14
+                    radius: 7
+                    color: Theme.rosewater
+                }
+            }
+        }
+
+        // Scarf, when cold: over the neck, one end hanging.
+        Item {
+            visible: owl.scarf
+            Rectangle {
+                x: 58
+                y: 60
+                width: 12
+                height: 30
+                radius: 4
+                rotation: -10
+                color: Qt.darker(Theme.red, 1.15)
+            }
+            Rectangle {
+                x: 18
+                y: 56
+                width: 64
+                height: 12
+                radius: 6
+                color: Theme.red
+                Repeater {
+                    model: [14, 30, 46]
+                    Rectangle {
+                        required property int modelData
+                        x: modelData
+                        width: 5
+                        height: parent.height
+                        color: Qt.alpha(Theme.rosewater, 0.8)
+                    }
+                }
+            }
+        }
+
+        // Umbrella in the rain, held by the right wing.
+        Item {
+            visible: owl.umbrella
+            Rectangle {
+                x: 89
+                y: -12
+                width: 2.5
+                height: 84
+                color: owl.inkColor
+            }
+            Shape {
+                width: 130
+                height: 90
+                preferredRendererType: Shape.CurveRenderer
+                ShapePath {
+                    strokeColor: owl.inkColor
+                    strokeWidth: 2.5
+                    fillColor: "transparent"
+                    capStyle: ShapePath.RoundCap
+                    PathSvg { path: "M 90 72 Q 90 80 85 80 Q 80 80 80 75" }
+                }
+            }
+            Shape {
+                y: -50
+                width: 130
+                height: 50
+                preferredRendererType: Shape.CurveRenderer
+                ShapePath {
+                    fillColor: Theme.blue
+                    strokeColor: "transparent"
+                    PathSvg { path: "M 54 40 Q 90 -6 126 40 Q 117 33 108 40 Q 99 33 90 40 Q 81 33 72 40 Q 63 33 54 40 Z" }
+                }
+                ShapePath {
+                    fillColor: "transparent"
+                    strokeColor: Qt.darker(Theme.blue, 1.3)
+                    strokeWidth: 1.2
+                    PathSvg { path: "M 90 17 L 90 40 M 90 17 Q 78 26 72 40 M 90 17 Q 102 26 108 40" }
+                }
+            }
         }
 
         // Notes rising while it dances.
@@ -869,6 +1195,10 @@ Item {
                 owl.lookAt(mouse.x - owl.width / 2, mouse.y - owl.height * 0.3);
         }
         onClicked: mouse => {
+            if (owl.puppet) {
+                owl.dismissed();
+                return;
+            }
             if (mouse.button === Qt.RightButton) {
                 Quickshell.execDetached(["qs", "ipc", "call", "ask", "toggle"]);
                 return;

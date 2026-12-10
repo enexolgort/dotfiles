@@ -8,6 +8,7 @@
   home.packages = [
     pkgs.curl # quickshell/scripts/fleet-status.sh
     pkgs.piper-tts # quickshell/Briefing.qml reads the briefing aloud
+    pkgs.poppler-utils # pdftotext, for PDFs fed to the owl (quickshell/scripts/owl-feed.py)
     # GTK themes for hypr/themes/*.theme (gtk_theme).
     (pkgs.catppuccin-gtk.override {
       variant = "mocha";

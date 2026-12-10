@@ -47,6 +47,7 @@ jq -c '
       text: "\($now.weatherCode | icon) \($now.temp_C)°C",
       class: "ok",
       sky: ($now.weatherCode | sky),
+      temp: ($now.temp_C | tonumber),
       tooltip: (
         "<b>\($area | esc)</b>  \($now.weatherDesc[0].value | esc)\n"
         + "Feels like \($now.FeelsLikeC)°C · Humidity \($now.humidity)%\n"

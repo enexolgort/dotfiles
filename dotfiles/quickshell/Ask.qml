@@ -92,6 +92,17 @@ Scope {
         active = false;
     }
 
+    // Fed to the owl (Owl.qml, scripts/owl-feed.py): summed up here.
+    Connections {
+        target: Athena
+        function onFed(name, kind, text) {
+            ask.reset();
+            ask.context = text;
+            ask.open(false);
+            ask.send("This is " + kind + ", \"" + name + "\". Sum it up in a few lines: what it is and what matters in it.");
+        }
+    }
+
     IpcHandler {
         target: "ask"
         function toggle(): void {
