@@ -47,6 +47,7 @@ hl.bind("Print", hl.dsp.exec_cmd('qs ipc call studio toggle || grim -g "$(slurp)
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd('qs ipc call studio shot region || grim -g "$(slurp)" ' .. home .. '/Pictures/$(date +%s).png'))
 hl.bind(mainMod .. " + Delete", hl.dsp.exec_cmd("qs ipc call studio shot screen || grim " .. home .. "/Pictures/$(date +%s).png"))
 hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("qs ipc call studio record region")) -- again to stop
+hl.bind(mainMod .. " + X", hl.dsp.exec_cmd("pkill -x wayscriber || wayscriber --active")) -- Draw on screen; again to close
 
 -- Clipboard
 -- The bar's clipboard panel; the plain menu when the bar isn't running.
@@ -66,7 +67,7 @@ hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd(home .. "/.config/hypr/script
 hl.bind(mainMod .. " + I", hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/ask-athena.sh"))
 hl.bind(mainMod .. " + SHIFT + I", hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/ask-athena.sh --selection"))
 hl.bind(mainMod .. " + S", hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/ssh-menu.sh"))
-hl.bind(mainMod .. " + H", hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/services-menu.sh"))
+hl.bind(mainMod .. " + H", hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/keybinds-menu.sh")) -- Keyboard shortcuts
 
 -- Toggle window Center and rezise
 hl.bind(mainMod .. " + Space", function()

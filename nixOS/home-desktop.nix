@@ -18,6 +18,11 @@
     })
     pkgs.rose-pine-gtk-theme
     pkgs.tokyonight-gtk-theme
+    # Papirus-Dark/-Light for gtk_icons.
+    (pkgs.catppuccin-papirus-folders.override {
+      flavor = "mocha";
+      accent = "mauve";
+    })
   ];
 
   # Only ships in 32/48/64/96/128 px; other sizes get blurry.
@@ -29,24 +34,14 @@
     x11.enable = true;
   };
 
+  # No theme, icons or dark preference here: hypr/scripts/theme-apply.sh sets
+  # them (gsettings, gtk-4.0/gtk.css, kdeglobals). home-manager activates on
+  # every boot, so anything set here would undo a light theme.
   gtk = {
     enable = true;
-    iconTheme = {
-      name = "Papirus-Dark";
-      package = pkgs.catppuccin-papirus-folders.override {
-        flavor = "mocha";
-        accent = "mauve";
-      };
-    };
-    gtk3.extraConfig.gtk-application-prefer-dark-theme = 1;
-    gtk4.extraConfig.gtk-application-prefer-dark-theme = 1;
-    # No theme here: hypr/scripts/theme-apply.sh sets it (gsettings, and
-    # gtk-4.0/gtk.css), as it does ~/.config/kdeglobals for Qt/KDE apps.
     # home-manager warns until this is set explicitly.
     gtk4.theme = null;
   };
-  # libadwaita/GTK4 apps ignore GTK themes but follow this dark preference.
-  dconf.settings."org/gnome/desktop/interface".color-scheme = "prefer-dark";
   # The bar's bluetooth module replaces blueman's tray icon.
   dconf.settings."org/blueman/general".plugin-list = ["!StatusNotifierItem"];
 
@@ -64,7 +59,7 @@
       "x-scheme-handler/https" = browser;
       "x-scheme-handler/about" = browser;
       "x-scheme-handler/unknown" = browser;
-      "application/pdf" = browser;
+      "application/pdf" = "org.pwmt.zathura.desktop";
       "text/plain" = "nvim.desktop";
       "image/png" = images;
       "image/jpeg" = images;

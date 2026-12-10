@@ -5,6 +5,7 @@ doom_theme=catppuccin
 doom_flavor=mocha
 herdr_tui=catppuccin-mocha
 herdr_app=catppuccin-mocha
+nvim_colorscheme=catppuccin-mocha
 gtk_theme=catppuccin-mocha-mauve-standard
 gtk_icons=Papirus-Dark
 kde_icons=breeze-dark

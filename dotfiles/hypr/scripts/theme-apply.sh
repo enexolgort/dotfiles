@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Applies a theme from ~/.config/hypr/themes: fills every *.tmpl in the app
-# configs with its palette, points Doom, herdr, GTK and Qt/KDE apps at the
-# matching theme, then reloads whatever is running. Usage: theme-apply.sh [name] [--no-reload]
+# configs with its palette, points Doom, Neovim, herdr, GTK and Qt/KDE apps at
+# the matching theme, writes Discord, Spotify, Zed and Obsidian colours, then reloads whatever is running. Usage: theme-apply.sh [name] [--no-reload]
 # (no name = the saved one, so post-install.sh can re-render after a copy).
 
 set -u
 
 THEMES="$HOME/.config/hypr/themes"
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}/theme"
-APPS="hypr quickshell rofi kitty btop"
+APPS="hypr quickshell rofi kitty btop cava zathura"
 
 name="${1:-$(cat "$STATE" 2>/dev/null)}"
 name="${name:-catppuccin-mocha}"
@@ -67,6 +67,37 @@ if [ -f "$THEMES/spotify.css" ]; then
     cat "$THEMES/spotify.css" >"$HOME/.local/state/spotify-theme/colors.css"
 fi
 
+# Zed reloads ~/.config/zed/themes by itself; settings.json picks "Palette".
+if [ -f "$THEMES/zed.json" ] && [ -d "$HOME/.config/zed" ]; then
+    appearance=dark
+    [ "$(get color_scheme)" = prefer-light ] && appearance=light
+    mkdir -p "$HOME/.config/zed/themes"
+    sed "s/\"appearance\": \"dark\"/\"appearance\": \"$appearance\"/" "$THEMES/zed.json" \
+        >"$HOME/.config/zed/themes/palette.json"
+fi
+
+# Obsidian: a palette snippet in every vault it knows. Obsidian rereads
+# snippets live; appearance.json (enabling it, light/dark base) only changes
+# when it needs to, since Obsidian also writes that file.
+OBS_JSON="$HOME/.config/obsidian/obsidian.json"
+if [ -f "$THEMES/obsidian.css" ] && [ -f "$OBS_JSON" ] && command -v jq >/dev/null; then
+    obs_base=obsidian
+    [ "$(get color_scheme)" = prefer-light ] && obs_base=moonstone
+    jq -r '.vaults[]?.path' "$OBS_JSON" | while read -r vault; do
+        [ -d "$vault/.obsidian" ] || continue
+        mkdir -p "$vault/.obsidian/snippets"
+        cat "$THEMES/obsidian.css" >"$vault/.obsidian/snippets/palette.css"
+        look="$vault/.obsidian/appearance.json"
+        [ -f "$look" ] || echo '{}' >"$look"
+        tmp="$(mktemp)"
+        if jq --arg b "$obs_base" '.theme = $b | .enabledCssSnippets = (((.enabledCssSnippets // []) - ["palette"]) + ["palette"])' "$look" >"$tmp" \
+            && ! cmp -s <(jq -S . "$look") <(jq -S . "$tmp"); then
+            cat "$tmp" >"$look"
+        fi
+        rm -f "$tmp"
+    done
+fi
+
 # GTK 3 follows the gsettings theme name, live on Wayland. GTK 4 ignores it
 # but loads ~/.config/gtk-4.0/gtk.css, so that imports the theme's CSS.
 gtk_theme="$(get gtk_theme)"
@@ -96,6 +127,20 @@ if [ -d "$DOOM_DIR" ]; then
         [ -n "$flavor" ] && printf "(setq catppuccin-flavor '%s)\n" "$flavor"
         printf "(setq doom-theme '%s)\n" "$(get doom_theme)"
     } >"$DOOM_DIR/theme.el"
+fi
+
+# Neovim (LazyVim): its colorscheme, as a plugin spec LazyVim merges in.
+# Catppuccin and Tokyo Night ship with LazyVim; Rosé Pine is added here.
+NVIM_DIR="$HOME/.config/nvim"
+nvim_scheme="$(get nvim_colorscheme)"
+if [ -d "$NVIM_DIR/lua/plugins" ] && [ -n "$nvim_scheme" ]; then
+    cat >"$NVIM_DIR/lua/plugins/theme.lua" <<EOF
+-- Written by hypr/scripts/theme-apply.sh ($name).
+return {
+  { "rose-pine/neovim", name = "rose-pine", lazy = true },
+  { "LazyVim/LazyVim", opts = { colorscheme = "$nvim_scheme" } },
+}
+EOF
 fi
 
 # herdr (terminal UI): only the [theme] name.
@@ -137,8 +182,15 @@ printf '%s\n' "$name" >"$STATE"
 # kitty rereads its config on SIGUSR1; NixOS wraps it (.kitty-wrapped), so
 # match the command line.
 pkill -USR1 -f '^(/[^ ]*/)?kitty( |$)'
-# btop rereads its config, theme included, on SIGUSR2.
+# btop rereads its config, theme included, on SIGUSR2; cava rereads its colours.
 pkill -USR2 -x btop
+pkill -USR2 -x cava
+# Running Neovims listen on a socket each.
+if [ -n "$nvim_scheme" ] && command -v nvim >/dev/null; then
+    for sock in "${XDG_RUNTIME_DIR:-/tmp}"/nvim.*.0; do
+        [ -S "$sock" ] && timeout 2 nvim --server "$sock" --remote-expr "execute('silent! colorscheme $nvim_scheme')" >/dev/null 2>&1
+    done
+fi
 # Quickshell restarts rather than reloads: a reloaded instance sometimes
 # loses every app icon after a theme change (launcher icons go generic), and
 # no narrower trigger (icon theme name, kdeglobals rewrite) reproduced it.

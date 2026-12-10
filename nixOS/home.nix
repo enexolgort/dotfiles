@@ -38,7 +38,6 @@ in {
     nerd-fonts.jetbrains-mono
     gnutls
     unzip
-    hyfetch # neowofetch; neofetch was removed in nixos-26.05
     python3 # herdr's Claude Code hook runs under python3
   ];
 
@@ -59,60 +58,97 @@ in {
 
   home.sessionPath = ["$HOME/.config/emacs/bin" "$HOME/.local/bin"];
 
-  # Read by neowofetch.
-  xdg.configFile."neofetch/config.conf".text = ''
-    print_info() {
-        info title
-        info underline
-        info "OS" distro
-        info "Host" model
-        info "Kernel" kernel
-        info "Uptime" uptime
-        info "Packages" packages
-        info "Shell" shell
-        info "Terminal" term
-        info "CPU" cpu
-        info "GPU" gpu
-        info "Memory" memory
-        info "Disk" disk
-        info "Local IP" local_ip
-        info "Locale" locale
-        info cols
-    }
-
-    ascii_distro="auto"
-    ascii_colors=(distro)
-    ascii_bold="on"
-
-    bold="on"
-    underline_enabled="on"
-    underline_char="-"
-    separator=" ->"
-
-    color_blocks="on"
-    block_range=(0 15)
-    block_width=3
-    block_height=1
-    col_offset="auto"
-
-    memory_percent="on"
-    memory_unit="gib"
-
-    disk_show=("/")
-    disk_subtitle="mount"
-    disk_percent="on"
-
-    speed_type="bios_limit"
-    cpu_brand="on"
-    cpu_speed="on"
-    cpu_cores="logical"
-    cpu_temp="off"
-
-    gpu_brand="on"
-    gpu_type="all"
-
-    image_backend="ascii"
-  '';
+  # The shell greeting. ANSI colours, so it follows the theme like the prompt.
+  programs.fastfetch = {
+    enable = true;
+    settings = {
+      logo = {
+        source = "nixos";
+        padding = {
+          top = 1;
+          left = 2;
+          right = 3;
+        };
+        color = {
+          "1" = "blue";
+          "2" = "cyan";
+        };
+      };
+      display = {
+        separator = "  ";
+        key.width = 13;
+        color = {
+          keys = "magenta";
+          title = "blue";
+        };
+      };
+      modules = [
+        {
+          type = "title";
+          format = "{user-name-colored}@{host-name-colored}";
+        }
+        "break"
+        {
+          type = "os";
+          key = "  OS";
+        }
+        {
+          type = "host";
+          key = "󰌢  Host";
+        }
+        {
+          type = "kernel";
+          key = "  Kernel";
+        }
+        {
+          type = "uptime";
+          key = "󰅐  Uptime";
+        }
+        {
+          type = "packages";
+          key = "󰏖  Packages";
+        }
+        {
+          type = "shell";
+          key = "  Shell";
+        }
+        {
+          type = "wm";
+          key = "  WM";
+        }
+        {
+          type = "terminal";
+          key = "  Terminal";
+        }
+        {
+          type = "cpu";
+          key = "  CPU";
+        }
+        {
+          type = "gpu";
+          key = "󰢮  GPU";
+        }
+        {
+          type = "memory";
+          key = "  Memory";
+        }
+        {
+          type = "disk";
+          key = "󰋊  Disk";
+          folders = "/";
+        }
+        {
+          type = "localip";
+          key = "󰩟  Local IP";
+        }
+        "break"
+        {
+          type = "colors";
+          symbol = "circle";
+        }
+      ];
+    };
+  };
 
   # Hermes Agent's installer (and similar ones) append this line to .bashrc,
   # .profile and .bash_profile unless they already set PATH with .local/bin;
@@ -147,7 +183,7 @@ in {
     initExtra = ''
       # Interactive shells only, so scp/rsync/git-over-ssh stay clean.
       if [[ $- == *i* ]]; then
-        neowofetch
+        fastfetch
       fi
 
       # move/copy/rename --source <path> --destination <path>

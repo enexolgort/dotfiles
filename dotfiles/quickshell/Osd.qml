@@ -63,6 +63,8 @@ Scope {
         target: osd.sink?.audio ?? null
         function onVolumeChanged() {
             osd.showVolume();
+            if (osd.ready)
+                Sound.tick("audio-volume-change");
         }
         function onMutedChanged() {
             osd.showVolume();

@@ -25,7 +25,6 @@ Pulled directly from the [43PR/dotfiles](https://github.com/43PR/dotfiles) `hypr
 | Shortcut | Action |
 |---|---|
 | `Super + S` | SSH into a tailnet machine (menu — `hypr/scripts/ssh-menu.sh`, opens in kitty; machines offline for over a week are hidden) |
-| `Super + H` | Open a homelab service in the browser (menu — `hypr/scripts/services-menu.sh`, list from Homepage on mnemosyne) |
 | `Super + I` | Ask athena's local model (`quickshell/Ask.qml`, Ollama `qwen3.5:9b`): the answer streams into a card over the screen; Enter asks a follow-up, Ctrl+C copies, Ctrl+N starts over. Esc only hides it: the answer keeps coming, and `Super + I` brings back the last question and answer. Hidden from the stream by the privacy cover. `qs ipc call ask question "…"` asks from a script |
 | `Super + Shift + I` | Same, with the selected text sent along as context |
 
@@ -33,7 +32,7 @@ Pulled directly from the [43PR/dotfiles](https://github.com/43PR/dotfiles) `hypr
 | Shortcut | Action |
 |---|---|
 | `Super + G` | Switch the live OBS scene (menu — `hypr/scripts/obs-scene-menu.sh`, via obs-websocket; needs OBS's WebSocket server on) |
-| `Super + Shift + G` | Stream cockpit (`quickshell/Cockpit.qml`, `hypr/scripts/stream-cockpit.sh`), since OBS can't dock a browser on Wayland: status and start/stop, mic, bitrate, viewer graph, mic and desktop audio meters, scene buttons, last follower and recent Twitch events, and the chat (read anonymously). Without the bar it opens the overlay's `dashboard.html` in the browser; that dashboard is also the *OBS* tile on mnemosyne's Homepage (and in `Super + H`), through janus's `tailscale serve` (`homepageObsUrl`) |
+| `Super + Shift + G` | Stream cockpit (`quickshell/Cockpit.qml`, `hypr/scripts/stream-cockpit.sh`), since OBS can't dock a browser on Wayland: status and start/stop, mic, bitrate, viewer graph, mic and desktop audio meters, scene buttons, last follower and recent Twitch events, and the chat (read anonymously). Without the bar it opens the overlay's `dashboard.html` in the browser; that dashboard is also the *OBS* tile on mnemosyne's Homepage, through janus's `tailscale serve` (`homepageObsUrl`) |
 | `Super + M` | Mute / unmute the mic in OBS (`hypr/scripts/obs-stream.mjs mic`); state shown in the bar |
 
 `hypr/scripts/obs-stream.mjs daemon` (started by `hyprland.lua`) runs alongside OBS:
@@ -42,7 +41,7 @@ Pulled directly from the [43PR/dotfiles](https://github.com/43PR/dotfiles) `hypr
 - **Privacy cover**: while a private window has focus (Discord, Obsidian, FileZilla, nm-connection-editor, OBS, Claude Code, `ssh` kitty windows, Firefox private/mail/bank/Twitch-dev tabs) or a menu (or rofi) is open, OBS shows the `Néon · Confidentiel` source over the screen capture. The list is `PRIVATE` at the top of the script.
 - **Notifications while live**: only Twitch and OBS pop up (the bar's notification center); the rest wait in the drawer. Twitch follows, subs, gifts and raids arrive as notifications, and fill the hype meter under the stream pill.
 - **Locking** (`Super + L` or idle) while live or recording switches OBS to the pause scene with the mic muted; unlocking restores both.
-- **Overlay**: real audio levels for the equalizer, and `recap.json` (duration, peak viewers, follows, subs, raids) for the end scene.
+- **Overlay**: real audio levels for the equalizer, and `recap.json` (duration, peak viewers, follows, subs, raids) for the end scene; `127.0.0.1:4456/now-playing` reports the current `playerctl` track (status, artist, title) for the « en écoute » widget.
 
 - **Phone dashboard**: serves only the overlay's `dashboard.html` and `config.js` on `127.0.0.1:4456`; `tailscale serve` (tailnet only) proxies `/control` to it and `/obs-ws` to OBS.
 
@@ -77,7 +76,8 @@ With an external screen plugged in, workspaces 1–5 open on the laptop and 6–
 | `Super + Escape` | Power menu: lock `L`, sign out `E`, suspend `U`, hibernate `H`, restart `R`, shut down `S`; arrows + Enter or a click work too, Escape cancels (`quickshell/Power.qml`) |
 | `Super + Shift + E` | Exit Hyprland session |
 | `Super + W` | Wallpaper carousel (`quickshell/WallpaperPicker.qml`): a card per image in `~/Pictures/Wallpapers`, the selected one previewed full screen behind them; arrows or scroll to move, Enter to apply (`hypr/scripts/wallpaper-menu.sh --set`). A thumbnail grid in the menu when the bar isn't running |
-| `Super + T` | Theme carousel (`quickshell/ThemePicker.qml`, `hypr/scripts/theme-menu.sh`): Catppuccin Mocha or Latte, Rosé Pine Main, Moon or Dawn, Tokyo Night, each card a small desktop in its palette; Enter applies it everywhere at once, Discord (Vencord's Quick CSS) and Spotify (Spicetify, `nixOS/spotify`) included. A menu when the bar isn't running |
+| `Super + H` | Keyboard shortcut list (the bar's `?` button, `hypr/scripts/keybinds-menu.sh`); again or `Esc` closes it |
+| `Super + T` | Theme carousel (`quickshell/ThemePicker.qml`, `hypr/scripts/theme-menu.sh`): Catppuccin Mocha or Latte, Rosé Pine Main, Moon or Dawn, Tokyo Night, each card a small desktop in its palette; Enter applies it everywhere at once, Discord (Vencord's Quick CSS), Spotify (Spicetify, `nixOS/spotify`), Neovim, Zed, Obsidian (a `palette` CSS snippet in each vault), cava and zathura (newly opened windows) included. A menu when the bar isn't running |
 | `Super + Tab` | Workspace overview (`quickshell/Overview.qml`): live miniatures of the screen's workspaces. Click a workspace to go there or a window to focus it; drag a window onto another workspace, or the empty one at the end, to move it; type to filter windows, Enter focuses the first match, Escape closes |
 | `Alt + Tab` / `Alt + Shift + Tab` | Window switcher (`quickshell/Switcher.qml`): every window, most recently used first, with live thumbnails; Tab moves, letting go of Alt switches, Escape cancels |
 | `Super + Shift + C` | Colour picker (`quickshell/Colors.qml`, hyprpicker): the colour is copied as hex and a panel shows it as RGB, HSL and `Qt.rgba`, the last 24 picks and the theme's palette, all a click to copy |
@@ -95,6 +95,7 @@ With an external screen plugged in, workspaces 1–5 open on the laptop and 6–
 | `Super + Shift + S` | Region screenshot straight away, with the same card |
 | `Super + Delete` | Screen screenshot straight away, with the same card |
 | `Super + Shift + R` | Record a region; again (or the pill's *Stop*) to stop |
+| `Super + X` | Draw on the screen (wayscriber): pen, lines, arrows, shapes and text over everything; `Esc` or `Super + X` again closes it |
 | `Super + J` | New sticky note on the wallpaper (`quickshell/Notes.qml`): frosted, Markdown; drag its top strip to move it, its corner to resize, click to edit, pick a colour with the dots; an empty note goes away. Saved in `~/.local/state/quickshell/notes.json` |
 
 ## Media keys

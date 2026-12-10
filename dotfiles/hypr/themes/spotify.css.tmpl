@@ -38,3 +38,23 @@
     --spice-rgb-notification-error: {{red:rgb}};
     --spice-rgb-misc: {{overlay0:rgb}};
 }
+
+/* Spicetify leaves these Spotify defaults (greys, whites) unmapped; on a light theme icons using them vanish. */
+.encore-dark-theme,
+.encore-dark-theme .encore-base-set {
+    --background-base: var(--spice-main);
+    --background-highlight: var(--spice-highlight);
+    --background-press: var(--spice-shadow);
+    --background-elevated-base: var(--spice-main-elevated);
+    --background-elevated-highlight: var(--spice-highlight-elevated);
+    --background-elevated-press: var(--spice-shadow);
+    --background-tinted-base: rgba(var(--spice-rgb-text), 0.1);
+    --background-tinted-highlight: rgba(var(--spice-rgb-text), 0.14);
+    --background-tinted-press: rgba(var(--spice-rgb-text), 0.21);
+    --text-base: var(--spice-text);
+    --text-subdued: var(--spice-subtext);
+    --essential-base: var(--spice-text);
+    --essential-subdued: var(--spice-subtext);
+    --decorative-base: var(--spice-text);
+    --decorative-subdued: var(--spice-highlight-elevated);
+}

@@ -34,6 +34,13 @@ Singleton {
             return focusApps.includes(n.appName) || n.urgency === NotificationUrgency.Critical;
         return !dnd || n.urgency === NotificationUrgency.Critical;
     }
+    function soundFor(n) {
+        if (focusApps.includes(n.appName))
+            return "alarm-clock-elapsed";
+        if (n.urgency === NotificationUrgency.Critical)
+            return "dialog-warning";
+        return "message-new-instant";
+    }
     function drop(n) {
         popups = popups.filter(p => p !== n);
     }
@@ -78,8 +85,11 @@ Singleton {
             const t = Object.assign({}, notifs.times);
             t[n.id] = Date.now();
             notifs.times = t;
-            if (notifs.pops(n) && !notifs.drawer)
-                notifs.popups = [n].concat(notifs.popups.filter(p => p.id !== n.id)).slice(0, 5);
+            if (notifs.pops(n)) {
+                Sound.tick(notifs.soundFor(n)); // "Focus done" and its summary arrive together
+                if (!notifs.drawer)
+                    notifs.popups = [n].concat(notifs.popups.filter(p => p.id !== n.id)).slice(0, 5);
+            }
             else if (notifs.focus)
                 notifs.held = notifs.held.concat([n.appName || "Unknown"]);
         }

@@ -4,6 +4,7 @@ doom_theme=doom-rose-pine
 # herdr has no Rosé Pine preset; "terminal" follows kitty's palette.
 herdr_tui=terminal
 herdr_app=rose-pine
+nvim_colorscheme=rose-pine-main
 gtk_theme=rose-pine
 gtk_icons=Papirus-Dark
 kde_icons=breeze-dark

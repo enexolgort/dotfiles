@@ -39,10 +39,27 @@ Row {
                 opacity: item.containsMouse ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: Theme.anim } }
             }
+            // Quickshell prefers the item's IconName over its pixmap, so a name the
+            // theme lacks (wayscriber's Nix package ships no icon) draws nothing.
+            readonly property string themeName: modelData.icon.startsWith("image://icon/") && !modelData.icon.includes("?path=")
+                ? modelData.icon.slice(13) : ""
+            readonly property bool themeMissing: themeName !== "" && Quickshell.iconPath(themeName, true) === ""
+            readonly property bool missing: themeMissing || icon.status === Image.Error
             IconImage {
+                id: icon
                 anchors.centerIn: parent
                 implicitSize: 16
-                source: item.modelData.icon
+                visible: !item.missing
+                source: item.themeMissing ? "" : item.modelData.icon
+            }
+            Text {
+                anchors.centerIn: parent
+                visible: item.missing
+                text: (item.modelData.title || item.modelData.id || "?").charAt(0).toUpperCase()
+                color: Theme.text
+                font.family: Theme.font
+                font.pixelSize: 13
+                font.bold: true
             }
             QsMenuAnchor {
                 id: menu

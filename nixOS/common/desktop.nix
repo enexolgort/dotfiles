@@ -28,6 +28,17 @@ lib.mkIf vars.desktopEnable {
   services.displayManager.sddm.package = pkgs.kdePackages.sddm;
   services.displayManager.sddm.theme = "catppuccin-mocha-mauve";
 
+  # Boot splash instead of kernel and systemd text. The initrd can't follow the
+  # theme switcher, so it's the default theme's colours.
+  boot.plymouth = {
+    enable = true;
+    theme = "catppuccin-mocha";
+    themePackages = [(pkgs.catppuccin-plymouth.override {variant = "mocha";})];
+  };
+  boot.consoleLogLevel = 3;
+  boot.initrd.verbose = false;
+  boot.kernelParams = ["quiet" "splash" "udev.log_level=3" "systemd.show_status=auto"];
+
   # The Hyprland portal has no file chooser; use the GTK one.
   xdg.portal = {
     enable = true;
@@ -117,6 +128,7 @@ lib.mkIf vars.desktopEnable {
 
   environment.systemPackages = with pkgs; [
     kitty
+    kdePackages.ocean-sound-theme # event sounds (quickshell/Sound.qml)
     rofi
     quickshell # the bar: dotfiles/quickshell, started by hypr/scripts/bar.sh
     cava
@@ -133,6 +145,7 @@ lib.mkIf vars.desktopEnable {
     cliphist
     libqalculate # qalc: unit and currency conversion in the bar's search (Super+R)
     satty # annotation in the screenshot studio (quickshell/Studio.qml)
+    wayscriber # drawing over the screen (Super+X)
     hyprpicker # the colour picker (quickshell/Colors.qml)
     wf-recorder # screen recording in the studio
     pavucontrol
@@ -163,6 +176,7 @@ lib.mkIf vars.desktopEnable {
     kdePackages.gwenview
     tev # HDR/EXR: exposure, layers and channels, which Gwenview lacks
     mpv
+    zathura # PDF/EPUB/DjVu; colours from dotfiles/zathura/palette.tmpl
     hoppscotch
     filezilla
     # The default build has no CUDA kernels: Cycles silently renders on the CPU.

@@ -3,6 +3,7 @@ label=Tokyo Night
 doom_theme=doom-tokyo-night
 herdr_tui=tokyo-night
 herdr_app=tokyo-night
+nvim_colorscheme=tokyonight-night
 gtk_theme=Tokyonight-Dark
 gtk_icons=Papirus-Dark
 kde_icons=breeze-dark

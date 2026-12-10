@@ -23,7 +23,7 @@
   quickshellGreeterEnable = true;
   herdrEnable = true;
 
-  extraPackages = ["godot" "orca-slicer" "zed-editor" "beeref"];
+  extraPackages = ["godot" "orca-slicer" "zed-editor" "beeref" "cargo" "rustc" "gcc" "rustfmt" "clippy" "rust-analyzer"];
   # The nixpkgs build times out fetching its npm dependencies.
   flatpakApps = ["com.modrinth.ModrinthApp"];
 

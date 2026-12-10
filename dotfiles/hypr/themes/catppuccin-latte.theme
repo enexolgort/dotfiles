@@ -5,6 +5,7 @@ doom_flavor=latte
 # herdr has no Latte preset; "terminal" follows kitty's palette.
 herdr_tui=terminal
 herdr_app=catppuccin-latte
+nvim_colorscheme=catppuccin-latte
 gtk_theme=catppuccin-latte-mauve-standard
 gtk_icons=Papirus-Light
 kde_icons=breeze

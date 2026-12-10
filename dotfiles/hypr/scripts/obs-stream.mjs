@@ -490,9 +490,21 @@ async function viewersTick() {
   } catch {}
 }
 
+// For the overlay's music.html (an OBS browser source, so it needs CORS).
+function nowPlaying(res) {
+  const fmt = ['status', 'artist', 'title'].map((k) => `{{${k}}}`).join('\x1f');
+  execFile('playerctl', ['metadata', '--format', fmt], { timeout: 1000 }, (err, out) => {
+    const [status = '', artist = '', title = ''] = err ? [] : out.replace(/\n$/, '').split('\x1f');
+    const playing = (status === 'Playing' || status === 'Paused') && !!(title || artist);
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' });
+    res.end(JSON.stringify(playing ? { playing, phase: status.toLowerCase(), artist, title } : { playing: false }));
+  });
+}
+
 function phoneServer() {
   const srv = http.createServer((req, res) => {
     let name = path.basename(new URL(req.url, 'http://x').pathname);
+    if (name === 'now-playing') return nowPlaying(res);
     if (!name || name === 'control') name = 'dashboard.html';
     if (!PHONE_FILES[name]) { res.writeHead(404); res.end(); return; }
     fs.readFile(path.join(OBS_DIR, name), (err, body) => {

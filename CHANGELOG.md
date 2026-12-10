@@ -17,6 +17,15 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ### Added
 
+- **janus**: Rust toolchain (`cargo`, `rustc`, `gcc`, `rustfmt`, `clippy`, `rust-analyzer`) in `extraPackages`.
+- **desktop**: `Super+X` draws on the screen with wayscriber; `Esc` or `Super+X` again closes it.
+- **desktop**: `Super+H` opens the keyboard shortcut list (the bar's `?` button).
+- **desktop**: zathura as the PDF viewer (and the default for `application/pdf`, instead of Firefox). Its config lives in `dotfiles/zathura`, and the theme switcher fills in its colours from `palette.tmpl`. `Ctrl+R` recolours the page to match.
+- **desktop**: the theme switcher also covers Neovim (LazyVim's colorscheme in `nvim/lua/plugins/theme.lua`, and running instances switch live), Zed (a generated `Palette` theme in `zed/themes`, translucent like before), Obsidian (a `palette` snippet in every vault) and cava (`dotfiles/cava/config.tmpl`, a palette gradient).
+- **desktop**: Plymouth boot splash (Catppuccin Mocha) and quiet boot output.
+- **desktop**: Hyprland animations: windows pop in on a spring and move on one, workspaces slide, the special workspace slides in vertically.
+- **desktop**: event sounds from KDE's Ocean theme (`quickshell/Sound.qml`): notifications, Pomodoro and reminders, critical alerts, volume changes and power plug/unplug; silent while live.
+- **all hosts**: fastfetch replaces neowofetch as the shell greeting, in ANSI colours like the prompt.
 - **all hosts**: terminal rice in `home.nix`: a two-line Starship prompt (NixOS logo, path, git, nix-shell, command time; user and host only over SSH), eza for `ls`/`ll`/`la`/`lt` with icons and git status, bat, fzf (`Ctrl+R`, `Ctrl+T`, `Alt+C`) and zoxide (`z`, `zi`), and a longer, deduplicated bash history. All of them use ANSI colours, so they follow the theme. kitty gets a cursor trail, roomier padding and line height, and numbered tabs.
 - **desktop**: Spotify follows the theme. `nixOS/spotify/package.nix` patches it with Spicetify at build time and links its `colors.css` to `~/.local/state/spotify-theme/colors.css`, which `theme-apply.sh` renders from `hypr/themes/spotify.css.tmpl`; a script injected into Spotify reloads the stylesheet when the file changes. If Spicetify can't patch a new Spotify, the build keeps it stock.
 - **desktop**: Discord follows the theme. It is now the Vencord build (`discord.override {withVencord = true;}`, with Vencord pinned to 1.15.21 in `common/desktop.nix`: the locked nixpkgs' 1.15.13 leaves the current Discord on a blank window), and `theme-apply.sh` renders `hypr/themes/discord.css.tmpl` into Vencord's `quickCss.css`, which recolours a running Discord live.
@@ -96,6 +105,11 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ### Fixed
 
+- **desktop**: Spotify icons no longer vanish on light themes. Spicetify left some of Spotify's dark-theme greys and whites unmapped, so `spotify.css.tmpl` now maps them to the palette.
+- **desktop**: the screenshot region and window pickers (`Super+Shift+S`, the studio) were invisible on light themes, so a press looked like it did nothing. slurp now dims the screen and draws a white border.
+- **desktop**: after closing the lid, the lock screen showed on resume but ignored the keyboard, so the only way out was a reboot. The laptop suspended before the lock screen had finished starting; hypridle now holds the suspend until the session is locked (`inhibit_sleep = 3`).
+- **desktop**: light themes (Latte, Dawn) no longer turn half dark after a reboot. home-manager, which activates at every boot, was resetting the GTK dark preference, libadwaita's `color-scheme` and the icon theme to dark ones; it no longer sets them, so `theme-apply.sh` owns them.
+- **desktop**: a tray item whose icon isn't in the icon theme (wayscriber's) showed an empty slot in the bar. It now shows the app's initial instead.
 - **desktop**: every app in the launcher (`Super + D`), the overview and quick access lost its icon after switching between a light and a dark theme: the running bar can't follow an icon theme change (breeze ↔ breeze-dark). `theme-apply.sh` now restarts the bar when the icon theme changes, and reloads it otherwise.
 - **janus**: `nvidiaPrime` still held placeholder bus IDs for an Intel iGPU. It now names the real AMD iGPU (`amdgpuBusId = "PCI:194:0:0"`) and the RTX 5070 (`PCI:193:0:0`).
 - **desktop**: OrcaSlicer's first-run setup wizard was a blank gray window on NVIDIA hosts. With `nvidiaEnable`, `orca-slicer` in `extraPackages` is now wrapped with `WEBKIT_DISABLE_DMABUF_RENDERER=1`.
@@ -118,6 +132,7 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ### Removed
 
+- **desktop**: the homelab services menu's shortcut (`Super+H`, now the shortcut list); `hypr/scripts/services-menu.sh` still runs by hand.
 - **desktop**: mako and its theme template; the bar's notification center does its job, including stream mode. `post-install.sh` deletes `~/.config/mako` and `~/.config/swaylock`.
 - **proteus** host (WSL laptop) and its n8n SSH check. `usbipAutoAttach` stays for any WSL host.
 - **janus-vm** host, with what only it needed: swaylock and its themed config (`lock.sh` always uses hyprlock), the VirtualBox branch of `wallpaper.sh` (swaybg stays as hyprpaper's fallback), its monitor rule and its n8n SSH check.
@@ -132,6 +147,9 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
   waybar's network module. `nm-connection-editor` is still installed.
 
 ## [Unreleased]
+
+### Added
+- obs-stream serves `/now-playing` on 127.0.0.1:4456: the current `playerctl` track for the overlay's « en écoute » widget
 
 ## [0.27.0] - 2026-11-28
 

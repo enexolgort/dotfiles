@@ -14,14 +14,17 @@ SHARE_URL="${STUDIO_SHARE_URL:-http://mnemosyne:8788}"
 pidfile="${XDG_RUNTIME_DIR:-/tmp}/studio-recorder.pid"
 stamp="$(date +%Y-%m-%d_%H-%M-%S)"
 
+# slurp's default faint white tint is invisible on light themes: dim the screen instead.
+look=(-b 00000066 -c ffffffee -s 00000000 -w 2)
+
 # The area to capture, as grim -g / wf-recorder -g take it, or "output:NAME".
 area() {
   case "$1" in
-    region) slurp -d ;;
+    region) slurp -d "${look[@]}" ;;
     window)
       # Windows on the visible workspaces, to pick one with a click.
       hyprctl -j clients | jq -r --argjson ws "$(hyprctl -j monitors | jq '[.[].activeWorkspace.id]')" \
-        '.[] | select(.workspace.id as $w | $ws | index($w)) | "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"' | slurp -r ;;
+        '.[] | select(.workspace.id as $w | $ws | index($w)) | "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"' | slurp -r "${look[@]}" ;;
     screen) echo "output:$(hyprctl -j monitors | jq -r '.[] | select(.focused) | .name')" ;;
     *) return 1 ;;
   esac
