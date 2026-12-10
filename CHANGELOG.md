@@ -109,6 +109,7 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ### Fixed
 
+- **mnemosyne**: SFTP uploads couldn't create folders at the top of `/upload`: a tmpfiles rule set the chroot's `upload/` mount point to `root:root 0755`, and since it's the media drive bind-mounted, that overrode `mediaDir`'s `jellyfin:media 0775`.
 - **desktop**: a service that went down stayed green on the fleet map for up to a minute: the service list now refreshes every 10 s while the map is open, like the hosts and metrics.
 - **desktop**: over a lossy link (Wi-Fi, away from home) the fleet map showed random reachable services (Forgejo…) as down: a Homepage check that got no answer in time counted as down. `scripts/fleet-status.sh` now retries it once.
 - **desktop**: Spotify icons no longer vanish on light themes. Spicetify left some of Spotify's dark-theme greys and whites unmapped, so `spotify.css.tmpl` now maps them to the palette.

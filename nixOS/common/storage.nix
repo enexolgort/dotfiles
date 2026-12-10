@@ -16,8 +16,8 @@
       "d ${vars.projectsDir} 0755 ${vars.username} users -"
     ]
     ++ lib.optionals vars.sftpEnable [
-      # sshd requires the chroot to be root-owned; upload/ is a bind mount (sftp.nix).
+      # sshd requires the chroot to be root-owned. No rule for upload/: it's
+      # mediaDir bind-mounted (sftp.nix), and a root rule there overrides mediaDir's.
       "d ${vars.sftpDir} 0755 root root -"
-      "d ${vars.sftpDir}/upload 0755 root root -"
     ];
 }
