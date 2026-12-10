@@ -1,0 +1,213 @@
+{
+  "name": "Briefing",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "briefing",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "c5c2fe02-6f19-4c10-a3c9-e6ef1914ecf3",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "686903da-7596-46f9-878e-10a902022509"
+    },
+    {
+      "parameters": {
+        "url": "=https://wttr.in/{{ encodeURIComponent($('Webhook').first().json.query.location ?? '') }}?format=j1",
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "08b243cc-c170-4885-a3ce-25e5ac021af3",
+      "name": "Weather",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        300
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "http://mnemosyne:3000/api/v1/repos/issues/search?state=open&limit=10",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "a132201b-0cce-4a91-abbc-4bafebee6abe",
+      "name": "Forgejo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        300
+      ],
+      "disabled": true,
+      "notes": "Header Auth credential: Authorization = token <Forgejo token, read scope>",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "http://mnemosyne:8096/Items/Latest?userId=YOUR_JELLYFIN_USER_ID&limit=10&fields=DateCreated",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "f7aa2519-8295-40ca-9f64-b770c5c36d3a",
+      "name": "Jellyfin",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        300
+      ],
+      "disabled": true,
+      "notes": "Header Auth credential: X-Emby-Token = <Jellyfin API key>. Put your user ID in the URL.",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// n8n Code node \"Build\" (Mode: Run Once for All Items).\n// Turns the three sources into clickable items for the card and a plain\n// list of facts for the model. A source that failed or returned nothing is\n// skipped, so one broken service never breaks the briefing.\n\nconst all = (name) => {\n  try {\n    return $(name).all().map((i) => i.json);\n  } catch (e) {\n    return [];\n  }\n};\n\nconst items = [];\nconst facts = [];\n\n// Weather (wttr.in, for the ?location= the card sent): one item.\n// wttr.in says text/plain, so without \"Response Format: JSON\" n8n keeps the\n// body as a string in `data`.\nlet w = all('Weather')[0];\nif (typeof w?.data === 'string') {\n  try {\n    w = JSON.parse(w.data);\n  } catch (e) {\n    w = null;\n  }\n}\nconst day = w?.weather?.[0];\nif (day) {\n  const place = w.nearest_area?.[0]?.areaName?.[0]?.value ?? 'here';\n  const sky = w.current_condition?.[0]?.weatherDesc?.[0]?.value ?? '';\n  const rain = Math.max(0, ...(day.hourly ?? []).map((h) => Number(h.chanceofrain) || 0));\n  const line = `${place}: ${sky ? sky.toLowerCase() + ', ' : ''}${day.mintempC}° to ${day.maxtempC}°, ${rain}% chance of rain`;\n  items.push({ icon: '\\u{f0595}', text: line, url: '' });\n  facts.push(`Weather in ${line}.`);\n} else {\n  facts.push(\"Weather: unknown today. Don't mention the weather.\");\n}\n\n// Forgejo: one item per open issue or PR.\nconst issues = all('Forgejo').filter((i) => i.number);\nconst prs = issues.filter((i) => i.pull_request);\nfor (const i of issues.slice(0, 5)) {\n  const pr = !!i.pull_request;\n  items.push({\n    icon: pr ? '\\u{f407}' : '\\u{f41b}',\n    text: `${pr ? 'PR' : 'Issue'}: ${i.title} (${i.repository?.name ?? '?'})`,\n    url: i.html_url,\n  });\n}\nfacts.push(\n  `Forgejo: ${prs.length} open pull requests, ${issues.length - prs.length} open issues.` +\n    (issues.length ? ` Titles: ${issues.slice(0, 5).map((i) => i.title).join('; ')}.` : ''),\n);\n\n// Jellyfin: what was added in the last 24 hours.\nconst since = Date.now() - 24 * 3600 * 1000;\nconst fresh = all('Jellyfin').filter((m) => m.Name && Date.parse(m.DateCreated) > since);\nfor (const m of fresh.slice(0, 4)) {\n  const name = m.SeriesName ? `${m.SeriesName}: ${m.Name}` : m.Name;\n  items.push({ icon: '\\u{f0fce}', text: `New: ${name}`, url: `http://mnemosyne:8096/web/#/details?id=${m.Id}` });\n}\nfacts.push(\n  fresh.length\n    ? `New in Jellyfin since yesterday: ${fresh.map((m) => m.SeriesName ?? m.Name).join(', ')}.`\n    : 'Nothing new in Jellyfin since yesterday.',\n);\n\nreturn [{ json: { items, facts: facts.join('\\n') } }];\n"
+      },
+      "id": "a90ee6b8-6cd4-46a2-b90d-31b6b88c3a9a",
+      "name": "Build",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: \"qwen3.5:9b\", stream: false, think: false, messages: [ { role: \"system\", content: \"You are athena, the owl that lives on a homelab server named after the goddess: sharp, warm and a little dry. Write your human's morning briefing from the facts below, in under 60 words of plain prose: no list, no heading, no markdown. Open with one or two words (\\\"Morning.\\\" is fine), then what needs their attention, then the weather in a few words, then anything fun. Don't repeat numbers they'll see anyway, never invent anything, and allow yourself one light owl-ish remark at most. If little happened, say so in one dry line.\" }, { role: \"user\", content: $json.facts } ] }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "3bd5fb32-a2b8-4897-9e5f-f90f461e1a14",
+      "name": "Ollama",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        300
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ summary: ($json.message?.content ?? \"Hoo. The model didn't answer, but here's the news.\").trim(), items: $('Build').first().json.items }) }}",
+        "options": {}
+      },
+      "id": "7aba7122-b7ff-4999-84b3-4984dfd639cd",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1320,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Weather",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Weather": {
+      "main": [
+        [
+          {
+            "node": "Forgejo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Forgejo": {
+      "main": [
+        [
+          {
+            "node": "Jellyfin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Jellyfin": {
+      "main": [
+        [
+          {
+            "node": "Build",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build": {
+      "main": [
+        [
+          {
+            "node": "Ollama",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

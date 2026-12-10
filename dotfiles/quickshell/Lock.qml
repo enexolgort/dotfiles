@@ -75,6 +75,7 @@ Scope {
             if (result === PamResult.Success) {
                 lock.locked = false;
                 Quickshell.execDetached([Run.hyprScripts + "obs-stream.mjs", "unlock"]);
+                Athena.wake();
             } else {
                 lock.error = result === PamResult.MaxTries ? "Too many tries, wait a moment" : "Wrong password";
                 lock.shakes++;

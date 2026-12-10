@@ -1,7 +1,7 @@
 //@ pragma UseQApplication
 // QApplication mode: tray icons' right-click menus need it.
 // The desktop bar, its menus and launcher (Menu.qml), OSD (Osd.qml), power
-// menu (Power.qml), theme and wallpaper carousels, stream cockpit, Ask athena, the clock
+// menu (Power.qml), theme and wallpaper carousels, stream cockpit, Ask athena and its briefing, the clock
 // and sticky notes on the wallpaper, the screenshot studio; hypr/scripts/bar.sh starts it.
 import QtQuick
 import Quickshell
@@ -23,6 +23,7 @@ ShellRoot {
     WallpaperPicker {}
     Cockpit {}
     Ask {}
+    Briefing {}
     Desk {}
     Hype {}
     NotifCenter {}

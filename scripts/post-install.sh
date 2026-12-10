@@ -221,6 +221,24 @@ if [ "$DESKTOP_ENABLE" = "true" ]; then
     "$HOME/.config/hypr/scripts/theme-apply.sh" "" --no-reload \
       && echo "    theme: $(cat "${XDG_STATE_HOME:-$HOME/.local/state}/theme")"
 
+    # --- athena's spoken voice (quickshell/Briefing.qml, S): a Piper model,
+    # too big to track. Saved as voice.onnx, whichever it is; to change it,
+    # delete it and rerun with e.g. PIPER_VOICE=en_US-lessac-medium.
+    PIPER_DIR="$HOME/.local/share/piper"
+    if [ ! -f "$PIPER_DIR/voice.onnx" ]; then
+      voice="${PIPER_VOICE:-en_GB-alba-medium}"
+      lang="${voice%%-*}"
+      rest="${voice#*-}"
+      url="https://huggingface.co/rhasspy/piper-voices/resolve/main/${lang%%_*}/$lang/${rest%-*}/${rest##*-}/$voice.onnx"
+      mkdir -p "$PIPER_DIR"
+      if curl -fsSL -o "$PIPER_DIR/voice.onnx.json" "$url.json" && curl -fsSL -o "$PIPER_DIR/voice.onnx.part" "$url"; then
+        mv "$PIPER_DIR/voice.onnx.part" "$PIPER_DIR/voice.onnx"
+        echo "==> Downloaded the Piper voice $voice to $PIPER_DIR"
+      else
+        echo "!! Piper voice download failed: $url"
+      fi
+    fi
+
     RULES_CONF_FILE="$HOME/.config/hypr/rules.lua"
     if [ -f "$RULES_CONF_FILE" ]; then
       sed -i 's/|thunar|/|dolphin|/' "$RULES_CONF_FILE"

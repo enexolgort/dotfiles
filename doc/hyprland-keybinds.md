@@ -25,7 +25,7 @@ Pulled directly from the [43PR/dotfiles](https://github.com/43PR/dotfiles) `hypr
 | Shortcut | Action |
 |---|---|
 | `Super + S` | SSH into a tailnet machine (menu — `hypr/scripts/ssh-menu.sh`, opens in kitty; machines offline for over a week are hidden) |
-| `Super + I` | Ask athena's local model (`quickshell/Ask.qml`, Ollama `qwen3.5:9b`): the answer streams into a card over the screen; Enter asks a follow-up, Ctrl+C copies, Ctrl+N starts over. Esc only hides it: the answer keeps coming, and `Super + I` brings back the last question and answer. Hidden from the stream by the privacy cover. `qs ipc call ask question "…"` asks from a script |
+| `Super + I` | Ask athena's local model (`quickshell/Ask.qml`, Ollama `qwen3.5:9b`): the answer streams into a card over the screen. athena answers as an owl with a dry wit (the `persona` system prompt), and its owl icon reacts: it tilts its head while waiting (with a rotating status where the model name sits), bobs while answering, blinks when idle and shakes on an error; a finished answer shows its token count, speed and time, and one that finishes while the card is hidden plays a chime. Enter asks a follow-up, Ctrl+C copies, Ctrl+N starts over. Esc only hides it: the answer keeps coming, and `Super + I` brings back the last question and answer. Hidden from the stream by the privacy cover. `qs ipc call ask question "…"` asks from a script |
 | `Super + Shift + I` | Same, with the selected text sent along as context |
 
 ## Streaming

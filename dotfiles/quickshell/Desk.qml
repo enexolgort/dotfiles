@@ -2,7 +2,8 @@
 // on a frosted glass pane (blurred by a layer rule in hypr/rules.lua), with
 // the current weather (Weather.qml). The clock's colour follows the time
 // of day within the current theme; both dim behind windows and stop under a
-// fullscreen one. Clicks go through.
+// fullscreen one. athena's owl (Owl.qml) perches on the first screen's pane.
+// Clicks go through, except on the owl.
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
@@ -27,7 +28,9 @@ Variants {
             WlrLayershell.layer: WlrLayer.Bottom
             WlrLayershell.namespace: "quickshell-desk"
             color: "transparent"
-            mask: Region {}
+            mask: Region {
+                item: perch.item
+            }
 
             readonly property var workspace: Hyprland.monitorFor(modelData)?.activeWorkspace ?? null
             readonly property bool fullscreen: workspace?.hasFullscreen ?? false
@@ -139,6 +142,21 @@ Variants {
                     font.pixelSize: Math.round(desk.height * 0.022)
                     font.letterSpacing: 6
                     font.weight: Font.Light
+                }
+
+                Loader {
+                    id: perch
+                    active: desk.modelData === Quickshell.screens[0]
+                    anchors.bottom: pane.top
+                    anchors.bottomMargin: -Math.round(desk.height * 0.004)
+                    anchors.right: pane.right
+                    anchors.rightMargin: Math.round(desk.height * 0.03)
+                    sourceComponent: Owl {
+                        size: Math.round(desk.height * 0.075)
+                        screenX: desk.modelData.x
+                        screenY: desk.modelData.y
+                        watching: !desk.fullscreen && !desk.busy
+                    }
                 }
 
                 // The Pomodoro, while it runs (Productivity.qml).

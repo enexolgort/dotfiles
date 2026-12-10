@@ -7,6 +7,7 @@
 }: {
   home.packages = [
     pkgs.curl # quickshell/scripts/fleet-status.sh
+    pkgs.piper-tts # quickshell/Briefing.qml reads the briefing aloud
     # GTK themes for hypr/themes/*.theme (gtk_theme).
     (pkgs.catppuccin-gtk.override {
       variant = "mocha";

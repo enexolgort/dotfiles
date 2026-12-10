@@ -24,8 +24,26 @@ Scope {
     property var messages: []   // { role, content }
     property string answer: ""
     property bool waiting: false
+    onWaitingChanged: Athena.asking = waiting
     property string error: ""
     property string lastQuestion: ""
+    property string stats: ""   // "412 tokens · 38 tok/s · 10.8s" once an answer is done
+
+    // Sent ahead of every conversation, never shown.
+    property string persona: "You are athena, the owl that lives on a homelab server named after the goddess. " + "You are sharp, warm and a little dry: you answer first, plainly, then add only what helps. " + "No filler, no \"great question\", no apologies for being an AI. A light touch of wit is welcome, never at the cost of a clear answer. " + "Use Markdown when it helps (code blocks, short lists). If you don't know, say so in one line."
+
+    // idle · thinking (no token yet) · talking · done · error
+    readonly property string mood: error !== "" ? "error" : waiting && answer === "" ? "thinking" : waiting ? "talking" : answer !== "" ? "done" : "idle"
+
+    property string quip: ""
+    function pickQuip() {
+        const h = new Date().getHours();
+        const hello = h < 5 ? "Up late. What's keeping you?" : h < 12 ? "Morning. What are we figuring out?" : h < 18 ? "Afternoon. Ask away." : "Evening. What's on your mind?";
+        const quips = [hello, hello, "Hoo's asking?", "Ask anything. I'll pretend it's easy.", "The owl is listening…", "Wisdom on tap, within reason."];
+        quip = quips[Math.floor(Math.random() * quips.length)];
+    }
+    readonly property var musings: ["Thinking…", "Consulting the scrolls…", "Ruffling feathers…", "Asking the goddess…", "Waiting for athena's slot…", "Hmm…"]
+    property int musing: 0
 
     function reset() {
         req.running = false;
@@ -35,12 +53,16 @@ Scope {
         error = "";
         context = "";
         lastQuestion = "";
+        stats = "";
+        pickQuip();
     }
     function open(withSelection) {
         if (withSelection) {
             reset();
             selection.running = true;
         }
+        if (messages.length === 0)
+            pickQuip();
         active = true;
     }
 
@@ -54,10 +76,12 @@ Scope {
         lastQuestion = question.trim();
         answer = "";
         error = "";
+        stats = "";
+        musing = Math.floor(Math.random() * musings.length);
         waiting = true;
         req.command = ["curl", "-sSN", "--max-time", "1800", ask.url, "-d", JSON.stringify({
                 model: ask.model,
-                messages: ask.messages,
+                messages: [{ role: "system", content: ask.persona }].concat(ask.messages),
                 stream: true,
                 think: false
             })];
@@ -105,13 +129,27 @@ Scope {
                         ask.error = j.error;
                     else
                         ask.answer += j.message?.content ?? "";
+                    if (j.done && j.eval_count && j.eval_duration)
+                        ask.stats = j.eval_count + " tokens · " + Math.round(j.eval_count / (j.eval_duration / 1e9)) + " tok/s · " + (j.total_duration / 1e9).toFixed(1) + "s";
                 } catch (e) {}
             }
         }
         stderr: StdioCollector {
             onStreamFinished: if (text.trim() !== "" && ask.answer === "") ask.error = "athena didn't answer (" + text.trim().replace(/^curl: \(\d+\) /, "") + ")"
         }
-        onExited: ask.waiting = false
+        onExited: {
+            ask.waiting = false;
+            // Answered while hidden: a chime says it's ready.
+            if (!ask.active && ask.answer !== "")
+                Sound.play("completion-success");
+        }
+    }
+
+    Timer {
+        running: ask.mood === "thinking"
+        interval: 1800
+        repeat: true
+        onTriggered: ask.musing = (ask.musing + 1) % ask.musings.length
     }
 
     LazyLoader {
@@ -149,8 +187,18 @@ Scope {
                 radius: Theme.radius
                 color: Theme.base
                 border.width: 1
-                border.color: ask.waiting ? Theme.mauve : Theme.surface1
+                border.color: ask.mood === "error" ? Theme.red : ask.waiting ? Theme.mauve : Theme.surface1
                 clip: true
+                Behavior on border.color { ColorAnimation { duration: Theme.anim } }
+
+                opacity: 0
+                transform: Translate { id: slide; y: -12 }
+                Component.onCompleted: entrance.start()
+                ParallelAnimation {
+                    id: entrance
+                    NumberAnimation { target: card; property: "opacity"; to: 1; duration: Theme.anim; easing.type: Easing.OutCubic }
+                    NumberAnimation { target: slide; property: "y"; to: 0; duration: Theme.anim + 60; easing.type: Easing.OutBack }
+                }
                 Behavior on height { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
 
                 // Thinking: a sweep along the top edge.
@@ -185,16 +233,72 @@ Scope {
                         radius: Theme.radius - 4
                         color: Theme.surface0
 
-                        Text {
+                        Row {
                             id: prompt
                             anchors.left: parent.left
                             anchors.leftMargin: 12
                             anchors.verticalCenter: parent.verticalCenter
-                            text: "\u{f06a9}  athena"
-                            color: Theme.mauve
-                            font.family: Theme.font
-                            font.pixelSize: Theme.fontSize + 2
-                            font.bold: true
+                            spacing: 8
+
+                            // The owl: tilts its head while thinking, bobs
+                            // while talking, shakes on errors, blinks when idle.
+                            Text {
+                                id: owl
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: "\u{f03d2}"
+                                font.family: Theme.font
+                                font.pixelSize: Theme.fontSize + 8
+                                color: ({ thinking: Theme.peach, talking: Theme.mauve, done: Theme.green, error: Theme.red })[ask.mood] ?? Theme.mauve
+                                Behavior on color { ColorAnimation { duration: Theme.anim } }
+                                transform: Translate { id: owlShift }
+
+                                SequentialAnimation on rotation {
+                                    running: ask.mood === "thinking"
+                                    loops: Animation.Infinite
+                                    onRunningChanged: if (!running) owl.rotation = 0
+                                    NumberAnimation { to: -14; duration: 500; easing.type: Easing.InOutSine }
+                                    PauseAnimation { duration: 300 }
+                                    NumberAnimation { to: 10; duration: 600; easing.type: Easing.InOutSine }
+                                    PauseAnimation { duration: 400 }
+                                }
+                                SequentialAnimation {
+                                    running: ask.mood === "talking"
+                                    loops: Animation.Infinite
+                                    onRunningChanged: if (!running) owlShift.y = 0
+                                    NumberAnimation { target: owlShift; property: "y"; to: -2; duration: 220; easing.type: Easing.OutQuad }
+                                    NumberAnimation { target: owlShift; property: "y"; to: 0; duration: 220; easing.type: Easing.InQuad }
+                                }
+                                Connections {
+                                    target: ask
+                                    function onMoodChanged() {
+                                        if (ask.mood === "error")
+                                            shake.restart();
+                                    }
+                                }
+                                SequentialAnimation {
+                                    id: shake
+                                    NumberAnimation { target: owlShift; property: "x"; to: -4; duration: 50 }
+                                    NumberAnimation { target: owlShift; property: "x"; to: 4; duration: 80 }
+                                    NumberAnimation { target: owlShift; property: "x"; to: -3; duration: 80 }
+                                    NumberAnimation { target: owlShift; property: "x"; to: 0; duration: 60 }
+                                }
+                                SequentialAnimation {
+                                    running: ask.mood === "idle" || ask.mood === "done"
+                                    loops: Animation.Infinite
+                                    onRunningChanged: if (!running) owl.opacity = 1
+                                    PauseAnimation { duration: 3200 }
+                                    NumberAnimation { target: owl; property: "opacity"; to: 0.25; duration: 70 }
+                                    NumberAnimation { target: owl; property: "opacity"; to: 1; duration: 110 }
+                                }
+                            }
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: "athena"
+                                color: Theme.mauve
+                                font.family: Theme.font
+                                font.pixelSize: Theme.fontSize + 2
+                                font.bold: true
+                            }
                         }
                         TextInput {
                             id: field
@@ -211,7 +315,7 @@ Scope {
                             font.pixelSize: Theme.fontSize + 2
                             Text {
                                 visible: field.text === ""
-                                text: ask.messages.length ? "Follow-up…" : ask.context !== "" ? "Ask about the selection…" : "Ask anything…"
+                                text: ask.messages.length ? "Follow-up…" : ask.context !== "" ? "What about this?" : ask.quip
                                 color: Theme.overlay0
                                 font: field.font
                             }
@@ -236,8 +340,9 @@ Scope {
                             anchors.right: parent.right
                             anchors.rightMargin: 12
                             anchors.verticalCenter: parent.verticalCenter
-                            text: ask.model
-                            color: Theme.overlay0
+                            text: ask.mood === "thinking" ? ask.musings[ask.musing] : ask.model
+                            color: ask.mood === "thinking" ? Theme.peach : Theme.overlay0
+                            font.italic: ask.mood === "thinking"
                             font.family: Theme.font
                             font.pixelSize: Theme.fontSize - 1
                         }
@@ -303,7 +408,7 @@ Scope {
                     Text {
                         id: answerText
                         width: parent.width
-                        text: ask.error !== "" ? ask.error : ask.answer !== "" ? ask.answer : ask.waiting ? "…" : ""
+                        text: ask.error !== "" ? "Hoo. " + ask.error : ask.answer !== "" ? ask.answer : ask.waiting ? "…" : ""
                         textFormat: ask.error !== "" ? Text.PlainText : Text.MarkdownText
                         wrapMode: Text.Wrap
                         color: ask.error !== "" ? Theme.red : Theme.text
@@ -314,14 +419,24 @@ Scope {
                         onLinkActivated: link => Qt.openUrlExternally(link)
                     }
 
-                    Text {
+                    Row {
                         anchors.top: answerText.bottom
                         anchors.topMargin: 12
                         visible: !ask.waiting && ask.answer !== ""
-                        text: "Enter: follow-up    Ctrl+C: copy answer    Ctrl+N: new    Esc: hide"
-                        color: Theme.overlay0
-                        font.family: Theme.font
-                        font.pixelSize: Theme.fontSize - 2
+                        spacing: 16
+                        Text {
+                            visible: ask.stats !== ""
+                            text: "\u{f03d2} " + ask.stats
+                            color: Theme.green
+                            font.family: Theme.font
+                            font.pixelSize: Theme.fontSize - 2
+                        }
+                        Text {
+                            text: "Enter: follow-up    Ctrl+C: copy answer    Ctrl+N: new    Esc: hide"
+                            color: Theme.overlay0
+                            font.family: Theme.font
+                            font.pixelSize: Theme.fontSize - 2
+                        }
                     }
                 }
             }

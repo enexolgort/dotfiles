@@ -29,6 +29,12 @@ hl.layer_rule({
     blur = true,
     ignore_alpha = 0.3,
 })
+-- athena's briefing on the wallpaper (quickshell/Briefing.qml), the same.
+hl.layer_rule({
+    match = { namespace = "quickshell-briefing" },
+    blur = true,
+    ignore_alpha = 0.3,
+})
 
 -- Opacity for regular apps
 hl.window_rule({
