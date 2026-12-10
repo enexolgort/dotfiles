@@ -23,7 +23,16 @@ Scope {
     property int selectedRow: 0
     property var entries: [] // { label, value, icon, index, app?, sub?, search? }
     property string query: ""
-    readonly property var matches: filter(entries, query)
+    // "f: words" in the app list searches Google instead.
+    readonly property string webQuery: apps ? (query.match(/^f:\s*(.*)$/i)?.[1].trim() ?? "") : ""
+    readonly property var matches: webQuery !== "" ? [
+        {
+            label: "Search Google: " + webQuery,
+            icon: "web-browser",
+            sub: "google.com, in a floating window",
+            web: webQuery
+        }
+    ] : filter(entries, query)
     readonly property string dir: Quickshell.env("XDG_RUNTIME_DIR") + "/qmenu/"
 
     // rofi's default matching: every word must appear, in any order.
@@ -56,7 +65,10 @@ Scope {
     }
 
     function accept(entry) {
-        if (entry?.app) {
+        if (entry?.web) {
+            close(null);
+            Quickshell.execDetached([Quickshell.env("HOME") + "/.config/hypr/scripts/web-search.sh", entry.web]);
+        } else if (entry?.app) {
             const a = entry.app;
             close(null);
             Productivity.launched(a.id);

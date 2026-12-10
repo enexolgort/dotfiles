@@ -6,7 +6,7 @@ Pulled directly from the [43PR/dotfiles](https://github.com/43PR/dotfiles) `hypr
 | Shortcut | Action |
 |---|---|
 | `Super + Enter` | Open terminal (kitty) |
-| `Super + D` | App launcher: search installed apps by name, description or keyword (the bar's menu; rofi if the bar isn't running) |
+| `Super + D` | App launcher: search installed apps by name, description or keyword (the bar's menu; rofi if the bar isn't running). `f: words` searches Google in a new floating window of the default browser (`hypr/scripts/web-search.sh`) |
 | `Super + E` | File manager (Dolphin) |
 | `Super + B` | Browser (Firefox) |
 | `Super + C` | Claude Code (in kitty) |

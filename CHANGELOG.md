@@ -17,6 +17,7 @@ at the bottom. Versions before 0.10.0 were reconstructed from the history.
 
 ### Added
 
+- **desktop**: typing `f: words` in the app launcher (`Super+D`) searches Google in a new floating browser window.
 - **janus**: Rust toolchain (`cargo`, `rustc`, `gcc`, `rustfmt`, `clippy`, `rust-analyzer`) in `extraPackages`.
 - **desktop**: `Super+X` draws on the screen with wayscriber; `Esc` or `Super+X` again closes it.
 - **desktop**: `Super+H` opens the keyboard shortcut list (the bar's `?` button).
